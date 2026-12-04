@@ -1,0 +1,33 @@
+# 预训练权重（超过 GitHub 100MB 单文件限制）
+weights/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+
+# 训练产物（700MB+）
+runs/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 压缩包
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# 环境/IDE
+.env
+venv/
+.venv/
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
+Thumbs.db
