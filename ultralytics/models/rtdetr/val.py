@@ -88,23 +88,27 @@ class RTDETRValidator(DetectionValidator):
             rect=False,  # no rect
             cache=self.args.cache or None,
             prefix=colorstr(f'{mode}: '),
+            classes=self.args.classes,
+            single_cls=self.args.single_cls,
             data=self.data)
 
     def postprocess(self, preds):
-        """Apply Non-maximum suppression to prediction outputs."""
-        bs, _, nd = preds[0].shape
-        bboxes, scores = preds[0].split((4, nd - 4), dim=-1)
-        bboxes *= self.args.imgsz
-        outputs = [torch.zeros((0, 6), device=bboxes.device)] * bs
+        """Select confident predictions without NMS, preserving the 8.0.201 output protocol."""
+        if isinstance(preds, (tuple, list)):
+            preds = preds[0]
+        bs, _, nd = preds.shape
+        bboxes, scores = preds.split((4, nd - 4), dim=-1)
+        outputs = []
         for i, bbox in enumerate(bboxes):  # (300, 4)
-            bbox = ops.xywh2xyxy(bbox)
+            bbox = ops.xywh2xyxy(bbox) * self.args.imgsz
             score, cls = scores[i].max(-1)  # (300, )
-            # Do not need threshold for evaluation as only got 300 boxes here
-            # idx = score > self.args.conf
-            pred = torch.cat([bbox, score[..., None], cls[..., None]], dim=-1)  # filter
+            idx = score > self.args.conf
+            if self.args.classes is not None:
+                idx &= (cls[:, None] == cls.new_tensor(self.args.classes)).any(1)
+            pred = torch.cat([bbox, score[..., None], cls[..., None]], dim=-1)[idx]
             # Sort by confidence to correctly get internal metrics
-            pred = pred[score.argsort(descending=True)]
-            outputs[i] = pred  # [idx]
+            pred = pred[pred[:, 4].argsort(descending=True)][:self.args.max_det]
+            outputs.append(pred)
 
         return outputs
 

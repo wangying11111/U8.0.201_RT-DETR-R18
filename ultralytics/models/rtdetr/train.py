@@ -68,6 +68,9 @@ class RTDETRTrainer(DetectionTrainer):
                              rect=False,
                              cache=self.args.cache or None,
                              prefix=colorstr(f'{mode}: '),
+                             classes=self.args.classes,
+                             single_cls=self.args.single_cls,
+                             fraction=self.args.fraction if mode == 'train' else 1.0,
                              data=self.data)
 
     def get_validator(self):

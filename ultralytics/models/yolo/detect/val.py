@@ -75,7 +75,7 @@ class DetectionValidator(BaseValidator):
 
     def get_desc(self):
         """Return a formatted string summarizing class metrics of YOLO model."""
-        return ('%22s' + '%11s' * 7) % ('Class', 'Images', 'Instances', 'Box(P', 'R', 'mAP50', 'mAP75', 'mAP50-95)')
+        return ('%22s' + '%11s' * 6) % ('Class', 'Images', 'Instances', 'Box(P', 'R', 'mAP50', 'mAP50-95)')
 
     def postprocess(self, preds):
         """Apply Non-maximum suppression to prediction outputs."""
@@ -148,11 +148,8 @@ class DetectionValidator(BaseValidator):
 
     def print_results(self):
         """Prints training/validation set metrics per class."""
-        pf = '%22s' + '%11i' * 2 + '%11.3g' * 5  # print format
-        mean_results = self.metrics.mean_results()  # [P, R, mAP50, mAP50-95]
-        LOGGER.info(
-            pf % ('all', self.seen, self.nt_per_class.sum(), mean_results[0], mean_results[1], mean_results[2],
-                  self.metrics.box.map75, mean_results[3]))
+        pf = '%22s' + '%11i' * 2 + '%11.3g' * len(self.metrics.keys)  # print format
+        LOGGER.info(pf % ('all', self.seen, self.nt_per_class.sum(), *self.metrics.mean_results()))
         if self.nt_per_class.sum() == 0:
             LOGGER.warning(
                 f'WARNING ⚠️ no labels found in {self.args.task} set, can not compute metrics without labels')
@@ -160,11 +157,7 @@ class DetectionValidator(BaseValidator):
         # Print results per class
         if self.args.verbose and not self.training and self.nc > 1 and len(self.stats):
             for i, c in enumerate(self.metrics.ap_class_index):
-                class_results = self.metrics.class_result(i)  # [P, R, mAP50, mAP50-95]
-                class_map75 = self.metrics.box.all_ap[i, 5] if len(self.metrics.box.all_ap) else 0.0
-                LOGGER.info(
-                    pf % (self.names[c], self.seen, self.nt_per_class[c], class_results[0], class_results[1],
-                          class_results[2], class_map75, class_results[3]))
+                LOGGER.info(pf % (self.names[c], self.seen, self.nt_per_class[c], *self.metrics.class_result(i)))
 
         if self.args.plots:
             for normalize in True, False:
@@ -238,7 +231,7 @@ class DetectionValidator(BaseValidator):
     def pred_to_json(self, predn, filename):
         """Serialize YOLO predictions to COCO json format."""
         stem = Path(filename).stem
-        image_id = stem
+        image_id = int(stem) if stem.isnumeric() else stem
         box = ops.xyxy2xywh(predn[:, :4])  # xywh
         box[:, :2] -= box[:, 2:] / 2  # xy center to top-left corner
         for p, b in zip(predn.tolist(), box.tolist()):

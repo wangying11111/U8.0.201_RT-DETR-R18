@@ -31,3 +31,13 @@ venv/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# Isolated validation dependencies and generated evidence
+.test-deps/
+.pip-cache/
+validation/artifacts/
+
+# Keep lightweight pretrained provenance, not binary weights
+!weights/
+weights/*
+!weights/*.provenance.json

@@ -1,0 +1,49 @@
+{
+  "baseline": "U8.0.201_RT-DETR-R18",
+  "date": "2026-12-05",
+  "checks_passed": 15,
+  "test_runs": {
+    "regression-tests.log": {
+      "tests": 14,
+      "seconds": 79.026,
+      "result": "passed",
+      "sha256": "fac8675e3172d8e795384019aa7d05f2f133c036f08bd4fa6656c9403f22c75a"
+    },
+    "gpu-workflow.log": {
+      "tests": 1,
+      "seconds": 7.171,
+      "result": "passed",
+      "sha256": "a00aaed390a1035ad3d2721df64a436a32da3220c51f9113b2748ec631e2542c"
+    }
+  },
+  "official_owner_checks": {
+    "BaseTrainer._setup_train equals official 8.0.201": true,
+    "BaseTrainer._do_train equals official 8.0.201": true,
+    "BaseTrainer.optimizer_step equals official 8.0.201": true,
+    "Model.train equals official 8.0.201": true,
+    "DetectionModel.__init__ equals official 8.0.201": true,
+    "global defaults byte equal official": true
+  },
+  "original_audited_sources_changed": [],
+  "verified": [
+    "COCO80 weights and 640 forward",
+    "three-class transfer/backward",
+    "empty and mixed GT gradients",
+    "two CPU gloo ranks without find_unused_parameters",
+    "CUDA AMP backward",
+    "CUDA FP32 short train/val",
+    "checkpoint interruption/resume",
+    "read-only inference and validation model ownership",
+    "Tensor/tuple postprocessing and filtering",
+    "shared COCO evaluation including mixed IDs and empty predictions",
+    "static ONNX export, ONNX Runtime and public exported-model APIs",
+    "all CLI entrypoints"
+  ],
+  "not_claimed": [
+    "full 300-epoch accuracy",
+    "multi-GPU NCCL",
+    "TensorRT/OpenVINO runtime",
+    "INT8 accuracy",
+    "dynamic-shape export"
+  ]
+}

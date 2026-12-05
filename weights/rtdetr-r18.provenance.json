@@ -1,0 +1,12 @@
+{
+  "baseline": "U8.0.201_RT-DETR-R18",
+  "source": "/home/esir/ssd_2t/wy/u_RTdetr_v18/uRTdetr/weights/rtdetr-r18.pt",
+  "source_sha256": "09d2bb02597162b10e7ef9a1f4146bd20fb638589579dcf73a67dcac21df5713",
+  "operation": "drop_unused_last_denoising_embedding_row",
+  "original_rows": 81,
+  "normalized_rows": 80,
+  "copied_state_items": 533,
+  "prediction_max_abs_error": 0.0,
+  "parameters": 20184208,
+  "output_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452"
+}

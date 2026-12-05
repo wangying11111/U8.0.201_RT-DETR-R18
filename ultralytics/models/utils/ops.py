@@ -78,10 +78,10 @@ class HungarianMatcher(nn.Module):
 
         # We flatten to compute the cost matrices in a batch
         # [batch_size * num_queries, num_classes]
-        pred_scores = pred_scores.detach().view(-1, nc)
+        pred_scores = pred_scores.detach().float().view(-1, nc)
         pred_scores = F.sigmoid(pred_scores) if self.use_fl else F.softmax(pred_scores, dim=-1)
         # [batch_size * num_queries, 4]
-        pred_bboxes = pred_bboxes.detach().view(-1, 4)
+        pred_bboxes = pred_bboxes.detach().float().view(-1, 4)
 
         # Compute the classification cost
         pred_scores = pred_scores[:, gt_cls]
@@ -178,7 +178,7 @@ def get_cdn_group(batch,
             is less than or equal to 0, the function returns None for all elements in the tuple.
     """
 
-    if (not training) or num_dn <= 0:
+    if (not training) or num_dn <= 0 or batch is None:
         return None, None, None, None
     gt_groups = batch['gt_groups']
     total_num = sum(gt_groups)
@@ -200,8 +200,8 @@ def get_cdn_group(batch,
     dn_b_idx = b_idx.repeat(2 * num_group).view(-1)  # (2*num_group*bs*num, )
 
     # Positive and negative mask
-    # (bs*num*num_group, ), the second total_num*num_group part as negative samples
-    neg_idx = torch.arange(total_num * num_group, dtype=torch.long, device=gt_bbox.device) + num_group * total_num
+    # Negative copies are interleaved with positive copies, one pair per attention group.
+    neg_idx = torch.arange(2 * num_group * total_num, device=gt_bbox.device).view(num_group, 2, -1)[:, 1].flatten()
 
     if cls_noise_ratio > 0:
         # Half of bbox prob
@@ -232,7 +232,7 @@ def get_cdn_group(batch,
     padding_bbox = torch.zeros(bs, num_dn, 4, device=gt_bbox.device)
 
     map_indices = torch.cat([torch.tensor(range(num), dtype=torch.long) for num in gt_groups])
-    pos_idx = torch.stack([map_indices + max_nums * i for i in range(num_group)], dim=0)
+    pos_idx = torch.stack([map_indices + max_nums * 2 * i for i in range(num_group)], dim=0)
 
     map_indices = torch.cat([map_indices + max_nums * i for i in range(2 * num_group)])
     padding_cls[(dn_b_idx, map_indices)] = dn_cls_embed

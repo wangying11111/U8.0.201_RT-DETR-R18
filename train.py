@@ -1,36 +1,34 @@
-import warnings, os
-# os.environ["CUDA_VISIBLE_DEVICES"]="-1"    # 代表用cpu训练 不推荐！没意义！ 而且有些模块不能在cpu上跑
-# os.environ["CUDA_VISIBLE_DEVICES"]="0"     # 代表用第一张卡进行训练  0：第一张卡 1：第二张卡
-# 多卡训练参考<使用教程.md>下方常见错误和解决方案
-warnings.filterwarnings('ignore')
-from ultralytics import RTDETR
+"""Train the frozen r18 baseline; dataset paths are always supplied explicitly."""
+import argparse
+from pathlib import Path
 
-# 深度学习炼丹必备必看必须知道的小技巧！https://www.bilibili.com/video/BV1q3SZYsExc/
-# 整合多个创新点的B站视频链接:
-# 1. [YOLOV8-不会把多个改进整合到一个yaml配置文件里面？那来看看这个吧！从简到难手把手带你整合三个yaml](https://www.bilibili.com/video/BV15H4y1Y7a2/)
-# 2. [细谈目标检测中的小目标检测头和大目标检测检测头，并教懂你怎么加微小目标、极大目标检测头！](https://www.bilibili.com/video/BV1jkDWYFEwx/)
-# 3. [不会看YOLO的模型yaml配置文件？那你还怎么整合多个配置文件！](https://www.bilibili.com/video/BV1oiBRYnEEw/)
-# 4. [不会把多个创新点整合到一个yaml配置文件里面？那来看看这个吧！手把手来你整合创新点！](https://www.bilibili.com/video/BV1DUBRYGE3b/)
-# 更多问题解答请看使用说明.md下方<常见疑问>
+from ultralytics import RTDETR, __baseline__
 
-# 现版本中保存模型会比之前的大一倍，原因是因为之前保存模型的格式是fp16，但是fp16可能会导致部分模型在训练中精度正常
-# 但是在val.py的时候精度为0，所以统一改成fp32，原则上没影响，只是存储的位数变多了。
+ROOT = Path(__file__).resolve().parent
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__baseline__)
+    parser.add_argument('--data', required=True, help='Dataset YAML containing train/val and class names.')
+    parser.add_argument('--model', default=str(ROOT / 'weights/rtdetr-r18.pt'))
+    parser.add_argument('--cfg', default=str(ROOT / 'configs/train-r18.yaml'))
+    parser.add_argument('--resume', help='Explicit unfinished last.pt checkpoint path.')
+    parser.add_argument('--device')
+    for name in ('epochs', 'batch', 'imgsz', 'workers', 'seed'):
+        parser.add_argument('--' + name, type=int)
+    parser.add_argument('--project', default=str(ROOT / 'runs/train'))
+    parser.add_argument('--name', default=__baseline__)
+    args = vars(parser.parse_args())
+    resume = args.pop('resume')
+    weights = args.pop('model')
+    if resume:
+        checkpoint = str(Path(resume).resolve())
+        model = RTDETR(checkpoint)
+        args['resume'] = checkpoint
+    else:
+        model = RTDETR(weights)
+    model.train(**{k: v for k, v in args.items() if v is not None})
+
 
 if __name__ == '__main__':
-    # 迁移学习（推荐）：用 COCO 预训练权重初始化，训练你的数据时框架会自动把分类头从 80 类改成你数据集的类别数
-    model = RTDETR('weights/rtdetr-r18.pt')
-    # 从零训练（不推荐，精度低）：改用下面的 yaml 配置
-    # model = RTDETR('ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml')
-    # model.load('') # loading pretrain weights
-    model.train(data='/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato/tomato.yaml',  # 番茄成熟度数据集（3类：immature/half/ripe）
-                cache=False,
-                imgsz=640,
-                epochs=300,
-                batch=8, # batchsize（r18 实测占 6.5G，12G 卡安全）
-                workers=4, # Windows下出现莫名其妙卡主的情况可以尝试把workers设置为0
-                # device='0,1', # 指定显卡和多卡训练参考<使用教程.md>下方常见错误和解决方案
-                # resume='', # last.pt path
-                patience=0, # 设置0代表不早提供，设置30代表精度持续30epoch没有比之前最高的高就早停
-                project='runs/train',
-                name='exp',
-                )
+    main()

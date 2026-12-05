@@ -1,0 +1,159 @@
+test_01_architecture_weights_and_640_prediction (test_baseline.BaselineRegression) ... ok
+test_02_constructor_fusion_and_rectangular_coordinates (test_baseline.BaselineRegression) ... ok
+test_03_denoising_positive_identity_and_noise_radius (test_baseline.BaselineRegression) ... ok
+test_04_empty_mixed_backward_and_small_input (test_baseline.BaselineRegression) ... ok
+test_05_predict_and_val_preserve_training_source (test_baseline.BaselineRegression) ... [34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train...:   0%|          | 0/4 [00:00<?, ?it/s][34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<00:00, 1924.21it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/2 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  50%|█████     | 1/2 [00:00<00:00,  8.18it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 2/2 [00:00<00:00,  8.67it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 2/2 [00:00<00:00,  8.59it/s]
+ok
+test_06_tensor_tuple_filters_and_no_input_mutation (test_baseline.BaselineRegression) ... ok
+test_07_coco_ids_conversion_perfect_empty_and_wrong_type (test_baseline.BaselineRegression) ... Scanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]Scanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+ok
+test_08_ap_and_best_checkpoint_metric (test_baseline.BaselineRegression) ... ok
+test_09_official_accumulation_unfreeze_and_clipping (test_baseline.BaselineRegression) ... loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.00s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.00s).
+Accumulating evaluation results...
+DONE (t=0.00s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 1.000
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 1.000
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 1.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 1.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 1.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = -1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = -1.000
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+creating index...
+index created!
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.00s).
+Accumulating evaluation results...
+DONE (t=0.00s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = -1.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = -1.000
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+[34m[1mtrain: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mtrain: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+[34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+ok
+test_10_real_predict_train_resume_val_workflow (test_baseline.BaselineRegression) ... [34m[1mtrain: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mtrain: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+[34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:2447: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if size_prods == 1:
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:92: TracerWarning: Converting a tensor to a Python integer might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  grid_w = torch.arange(int(w), dtype=torch.float32)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:93: TracerWarning: Converting a tensor to a Python integer might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  grid_h = torch.arange(int(h), dtype=torch.float32)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:95: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert embed_dim % 4 == 0, \
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5316: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert embed_dim == embed_dim_to_check, \
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5323: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert head_dim * num_heads == embed_dim, f"embed_dim {embed_dim} not divisible by num_heads {num_heads}"
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5329: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert key.shape == value.shape, f"key shape {key.shape} does not match value shape {value.shape}"
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5434: TracerWarning: Converting a tensor to a Python float might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  q_scaled = q / math.sqrt(E)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:271: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  min(self.num_queries, feats.shape[1]),
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:339: TracerWarning: Using len to get tensor shape might cause the trace to be incorrect. Recommended usage would be tensor.shape[0]. Passing a tensor of different shape might lead to errors or silently give incorrect results.
+  bs = len(feats)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:308: TracerWarning: torch.tensor results are registered as constants in the trace. You can safely ignore this warning if you use this function to create tensors out of constant variables that would be the same every time you call this function. In any other case, this might cause the trace to be incorrect.
+  valid_WH = torch.tensor([w, h], dtype=dtype, device=device)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:308: TracerWarning: Converting a tensor to a Python float might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  valid_WH = torch.tensor([w, h], dtype=dtype, device=device)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:348: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  num_queries = min(self.num_queries, feats.shape[1])
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:271: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert sum(s[0] * s[1] for s in value_shapes) == len_v
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:282: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if num_points == 2:
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:286: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  elif num_points == 4:
+  0%|          | 0/2 [00:00<?, ?it/s]        1/2         0G     0.9784      84.78     0.8495          2        160:   0%|          | 0/2 [00:00<?, ?it/s]        1/2         0G     0.9784      84.78     0.8495          2        160:  50%|█████     | 1/2 [00:00<00:00,  2.08it/s]        1/2         0G      1.071      132.9      1.031          1        160:  50%|█████     | 1/2 [00:01<00:00,  2.08it/s]        1/2         0G      1.071      132.9      1.031          1        160: 100%|██████████| 2/2 [00:01<00:00,  1.82it/s]        1/2         0G      1.071      132.9      1.031          1        160: 100%|██████████| 2/2 [00:01<00:00,  1.85it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 1/1 [00:00<00:00,  4.63it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 1/1 [00:00<00:00,  4.63it/s]
+[34m[1mtrain: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mtrain: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+[34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:2447: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if size_prods == 1:
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:92: TracerWarning: Converting a tensor to a Python integer might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  grid_w = torch.arange(int(w), dtype=torch.float32)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:93: TracerWarning: Converting a tensor to a Python integer might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  grid_h = torch.arange(int(h), dtype=torch.float32)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:95: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert embed_dim % 4 == 0, \
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5316: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert embed_dim == embed_dim_to_check, \
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5323: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert head_dim * num_heads == embed_dim, f"embed_dim {embed_dim} not divisible by num_heads {num_heads}"
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5329: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert key.shape == value.shape, f"key shape {key.shape} does not match value shape {value.shape}"
+/home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/nn/functional.py:5434: TracerWarning: Converting a tensor to a Python float might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  q_scaled = q / math.sqrt(E)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:271: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  min(self.num_queries, feats.shape[1]),
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:339: TracerWarning: Using len to get tensor shape might cause the trace to be incorrect. Recommended usage would be tensor.shape[0]. Passing a tensor of different shape might lead to errors or silently give incorrect results.
+  bs = len(feats)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:308: TracerWarning: torch.tensor results are registered as constants in the trace. You can safely ignore this warning if you use this function to create tensors out of constant variables that would be the same every time you call this function. In any other case, this might cause the trace to be incorrect.
+  valid_WH = torch.tensor([w, h], dtype=dtype, device=device)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:308: TracerWarning: Converting a tensor to a Python float might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  valid_WH = torch.tensor([w, h], dtype=dtype, device=device)
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/head.py:348: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  num_queries = min(self.num_queries, feats.shape[1])
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:271: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  assert sum(s[0] * s[1] for s in value_shapes) == len_v
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:282: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if num_points == 2:
+/home/esir/ssd_2t/wy/u_RTdetr_v18/U8.0.201_RT-DETR-R18/ultralytics/nn/modules/transformer.py:286: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  elif num_points == 4:
+  0%|          | 0/2 [00:00<?, ?it/s]        2/2         0G      1.524      73.43      0.945          2        160:   0%|          | 0/2 [00:00<?, ?it/s]        2/2         0G      1.524      73.43      0.945          2        160:  50%|█████     | 1/2 [00:00<00:00,  1.77it/s]        2/2         0G      1.307      92.21        1.1          1        160:  50%|█████     | 1/2 [00:01<00:00,  1.77it/s]        2/2         0G      1.307      92.21        1.1          1        160: 100%|██████████| 2/2 [00:01<00:00,  1.96it/s]        2/2         0G      1.307      92.21        1.1          1        160: 100%|██████████| 2/2 [00:01<00:00,  1.93it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 1/1 [00:00<00:00,  4.55it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 1/1 [00:00<00:00,  4.55it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/1 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 1/1 [00:00<00:00,  5.00it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 1/1 [00:00<00:00,  4.99it/s]
+[34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/2 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  50%|█████     | 1/2 [00:00<00:00,  8.63it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 2/2 [00:00<00:00,  8.89it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 2/2 [00:00<00:00,  8.85it/s]
+ok
+test_11_two_rank_ddp_with_different_gt_counts (test_baseline.BaselineRegression) ... ok
+test_12_cuda_amp_backward (test_baseline.BaselineRegression) ... /home/esir/miniconda3/envs/RTdetr/lib/python3.9/site-packages/torch/autograd/__init__.py:266: UserWarning: grid_sampler_2d_backward_cuda does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at ../aten/src/ATen/Context.cpp:79.)
+  Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+ok
+test_13_onnx_runtime_and_exported_model_api (test_baseline.BaselineRegression) ... [34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s][34m[1mval: [0mScanning /tmp/r18-regression-qo9yopvr/dataset/labels/train.cache... 4 images, 1 backgrounds, 0 corrupt: 100%|██████████| 4/4 [00:00<?, ?it/s]
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):   0%|          | 0/4 [00:00<?, ?it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95):  75%|███████▌  | 3/4 [00:00<00:00, 27.95it/s]                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100%|██████████| 4/4 [00:00<00:00, 28.28it/s]
+ok
+test_14_command_line_training_evaluation_prediction_and_export (test_baseline.BaselineRegression) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 79.026s
+
+OK

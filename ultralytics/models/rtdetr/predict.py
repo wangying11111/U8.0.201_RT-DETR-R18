@@ -46,11 +46,12 @@ class RTDETRPredictor(BasePredictor):
             (list[Results]): A list of Results objects containing the post-processed bounding boxes, confidence scores,
                 and class labels.
         """
-        nd = preds[0].shape[-1]
-        bboxes, scores = preds[0].split((4, nd - 4), dim=-1)
+        if isinstance(preds, (tuple, list)):
+            preds = preds[0]
+        bboxes, scores = preds.split((4, preds.shape[-1] - 4), dim=-1)
 
         if not isinstance(orig_imgs, list):  # input images are a torch.Tensor, not a list
-            orig_imgs = ops.convert_torch2numpy_batch(orig_imgs)
+            orig_imgs = ops.convert_torch2numpy_batch(orig_imgs)[..., ::-1]
 
         results = []
         for i, bbox in enumerate(bboxes):  # (300, 4)
@@ -60,6 +61,7 @@ class RTDETRPredictor(BasePredictor):
             if self.args.classes is not None:
                 idx = (cls == torch.tensor(self.args.classes, device=cls.device)).any(1) & idx
             pred = torch.cat([bbox, score, cls], dim=-1)[idx]  # filter
+            pred = pred[pred[:, 4].argsort(descending=True)][:self.args.max_det]
             orig_img = orig_imgs[i]
             oh, ow = orig_img.shape[:2]
             pred[..., [0, 2]] *= ow

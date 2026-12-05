@@ -1,91 +1,141 @@
-# uRTdetr —— 干净的 RT-DETR 基线
+**U8.0.201_RT-DETR-R18**
 
-以 **Ultralytics 官方 v8.0.201** 为对照，从「魔鬼面具」fork 中剥离出的、**只保留 RT-DETR 必需代码**的干净基线。已删除所有无关扩展（DCN/mamba/cutlass 等 CUDA 扩展、数十种外部骨干、400+ 实验 yaml、SAR 数据集、教程文档），保留 r18/r34/r50 等 ResNet 变体所需的全部改动。
+用于论文对照与后续消融实验的 RT-DETR-R18 基线。以官方 Ultralytics 8.0.201 为框架起点，保留从魔鬼面具版本提取的 ResNet18、窄颈部和3层 Decoder，恢复官方训练器语义，并修正审计发现的实际缺陷。原始 `uRTdetr`、审计目录和已有训练结果均未改动。
 
-## 与官方的关系
+此版本不用于证明与其他 RT-DETR 变体只有骨干差异。后续与 YOLO 等模型比较时，使用相同的数据划分和共同评估入口。
 
-| 内容 | 来源 | 说明 |
-|---|---|---|
-| 框架核心（engine/utils/data/models/trackers） | fork（= 官方 8.0.201 + r18 相关小改） | 保证与 `rtdetr-r18.pt` 权重完全兼容 |
-| `nn/modules/` | fork | 仅比官方多 4 个类：`ConvNormLayer / BasicBlock / BottleNeck / Blocks`，以及 `RepC3` 的中间通道、`RTDETRDecoder` 的去噪嵌入等 r18 必需改动 |
-| `nn/tasks.py` | **已重写** | 删除所有 zoo 导入，`parse_model` 替换为「官方逻辑 + r18 分支」的干净版本 |
-| 模型配置 | fork 保留 7 个基线 yaml | r18/r34/r50/r50-m/r101/l/x |
-| 权重 | fork 发布 | 6 个 `.pt`（见下） |
+**模型定义**
 
-> 关键点：官方 U 版只有 `rtdetr-l`/`rtdetr-x`（HGNet 主干），**没有 r18**。r18 是 fork 用「官方模块 + `ConvNormLayer/BasicBlock/Blocks`」组合出来的 ResNet18 变体，所以本基线 = 官方框架 + 这 4 个类 + r18 配置与权重。
+| 内容 | 冻结设置 |
+|---|---|
+| 标识 | `U8.0.201_RT-DETR-R18`；包内 `ultralytics.__baseline__` |
+| 框架版本 | `ultralytics.__version__ == '8.0.201'`，保留权重所需的包路径 |
+| 结构文件 | [rtdetr-r18.yaml](ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml) |
+| 骨干 | 三卷积 stem、ResNet18 的 2/2/2/2 个 BasicBlock |
+| 颈部 | AIFI + FPN/PAN；输出256通道，四个 RepC3 内部128通道 |
+| Decoder | 隐藏维度256，8个注意力头，300个正常query，3层解码 |
+| 去噪嵌入 | 官方的 `nc` 行；不是 `nc+1` 行 |
+| 输出协议 | 保留8.0.201的 `4+nc` 分数输出，每query取最大类别；不额外套YOLO NMS |
+| 参数量 | COCO 80类：20,184,208；数据集类别数变化会改变分类相关参数量 |
+| 最佳权重 | 以验证集内部 `mAP50-95` 选择 `best.pt` |
+| 论文最终评分 | 各模型的预测JSON交给同一个 `pycocotools==2.0.10` 评估器 |
 
-## 目录结构
+原权重中去噪嵌入的末行从未被有效类别索引使用。转换工具只删除这256个未使用参数，其他533个状态项严格加载；附带权重的转换前后160输入预测最大差为0。原权重未被覆盖，来源和哈希记录在 [权重来源](weights/rtdetr-r18.provenance.json)。
 
-```
-uRTdetr/
-├── ultralytics/            # 干净框架包（无 extra_modules / backbone zoo）
-│   ├── cfg/models/rt-detr/ # 7 个基线 yaml
-│   ├── nn/modules/         # block/conv/head/transformer（含 r18 模块）
-│   ├── nn/tasks.py         # 已清理的模型解析逻辑
-│   └── engine/ data/ utils/ models/ ...
-├── weights/                # 6 个预训练权重
-├── train.py  val.py  detect.py  export.py
-├── get_FPS.py  get_model_erf.py  main_profile.py
-├── get_all_yaml_param_and_flops.py  get_COCO_metrice.py
-├── heatmap.py  plot_result.py  test_env.py
-├── requirements.txt  setup.py  setup.cfg
-└── README.md
-```
+**环境**
 
-## 权重清单
+以下命令均在本工程目录内执行。
 
-| 权重 | 大小 | 用途 |
-|---|---|---|
-| `weights/rtdetr-r18.pt` | 81M | **r18 基线**（fork 训练，COCO 80 类） |
-| `weights/rtdetr-r34.pt` | 126M | r34 对比 / 教师 |
-| `weights/rtdetr-r50.pt` | 172M | r50 对比 / 教师（第 4 章蒸馏可用） |
-| `weights/rtdetr-r50-m.pt` | 147M | r50-m 对比 |
-| `weights/rtdetr-l.pt` | 66M | 官方 l 权重 |
-| `weights/rtdetr-x.pt` | 135M | 官方 x 权重 |
-
-## 环境配置（Linux + CUDA 12.8 驱动）
+验证环境为 Python 3.9.25、PyTorch 2.2.2+cu118、torchvision 0.17.2+cu118。直接依赖固定在 [requirements-research.txt](requirements-research.txt)，导出依赖在 [requirements-export.txt](requirements-export.txt)。使用独立环境，避免和其他版本的 `ultralytics` 混装。
 
 ```bash
-conda create -n uRTdetr python=3.10 -y
-conda activate uRTdetr
+# 在独立的 Python 3.9 环境内执行
+python -m pip install torch==2.2.2 torchvision==0.17.2 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install -r requirements-research.txt
+python -m pip install -r requirements-export.txt
+# 需要 yolo 命令或从其他目录导入本包时，再执行
+python -m pip install -e .
 
-# torch 1.13.1 + cu117（与 fork 测试环境一致，驱动 570 向下兼容）
-pip install torch==1.13.1 torchvision==0.14.1 --index-url https://download.pytorch.org/whl/cu117
-pip install "numpy<2"
-
-# 安装依赖（含 dill，加载 r18.pt 必需）
-cd /path/to/uRTdetr
-pip uninstall ultralytics -y
-pip install -r requirements.txt
-
-# 可选：需要 yolo CLI 时再执行
-python setup.py develop
+python -c "import ultralytics; print(ultralytics.__file__, ultralytics.__version__, ultralytics.__baseline__)"
 ```
 
-验证：
-```bash
-python -c "import ultralytics, torch; print(ultralytics.__version__, torch.__version__, torch.cuda.is_available())"
-```
+在本目录直接运行 `train.py`、`val.py` 等脚本会优先使用本目录的包。运行 YOLO11/YOLO26 等其他框架的比较实验时，使用它们各自的环境；不要在这份旧框架里直接加载新模型权重。
 
-## 快速开始
+**预训练权重**
+
+本目录已提供转换后的 `weights/rtdetr-r18.pt`。若从源码重新准备，使用原提取版的权重：
 
 ```bash
-# 1) 用 r18 权重跑一张图（烟雾测试）
-python -c "from ultralytics import RTDETR; RTDETR('weights/rtdetr-r18.pt').predict('images/', save=True)"
-
-# 2) 查看 r18 结构与参数量/FLOPs
-python main_profile.py  # 或 python -c "from ultralytics import RTDETR; RTDETR('ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml').info()"
-
-# 3) 训练（迁移到番茄 3 类时，直接指定 r18.pt，框架会自动丢弃不匹配的分类头）
-python train.py --data 你的data.yaml --model weights/rtdetr-r18.pt --epochs 100 --imgsz 640
-
-# 4) 导出（TensorRT，第 4 章用）
-python export.py --weights weights/rtdetr-r18.pt --format engine --imgsz 640
+python tools/prepare_pretrained.py --source ../uRTdetr/weights/rtdetr-r18.pt --output weights/rtdetr-r18.pt
 ```
 
-## 关键注意
+工具不会覆盖已有输出。原文件 SHA256 为 `09d2bb02597162b10e7ef9a1f4146bd20fb638589579dcf73a67dcac21df5713`。训练请使用本目录转换后的权重，避免直接加载原始81行嵌入后静默跳过该项。
 
-1. **`rtdetr-r18.pt` 是 COCO 80 类**，迁移到番茄（`immature/half/ripe` 3 类）时走 `.load()`/`train` 的 transfer 机制，勿手改 head。
-2. **权重必须用 dill 加载**：本基线已在 `requirements.txt` 加入 `dill>=0.3.8`。
-3. **r18 配置在 `ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml`**，其中 `nc: 80` 是 COCO 默认，训练番茄时由 `data.yaml` 的类别数覆盖。
-4. 本基线**不含** DCNv3/mamba/cutlass 等扩展；后续做自己的改进（如 ADCFF/SFFM/CPA）时，在 `nn/modules/` 加类 + 在 `nn/tasks.py` 的 `parse_model` 加解析分支即可，逻辑已最简。
+**训练**
+
+```bash
+python train.py --data ../dataset/tomato/tomato.yaml --device 0
+```
+
+默认方案在 [configs/train-r18.yaml](configs/train-r18.yaml)：300轮、640输入、实际batch8、名义batch64、AdamW、初始学习率1e-4、最终倍率0.01、weight decay1e-4、warmup3个epoch、FP32训练、不启用mosaic、固定seed0、关闭早停。warmup后通常每8个batch更新一次；梯度范数上限为官方的10。训练内验证精度跟随AMP配置，当前方案为FP32。
+
+这是明确记录的研究训练方案，不声称是 COCO 官方复现配方或最优超参数。框架的 `cfg/default.yaml` 已恢复官方默认值；r18方案的差异全部放在独立配置中。改变batch、累积或学习率后，应作为新的训练方案记录。
+
+使用Python API时也要显式传 `cfg='configs/train-r18.yaml'`；只调用 `.train(data=...)` 会使用官方全局默认，不能视作本论文的固定训练方案。
+
+```bash
+# 修改运行名与有限的命令行覆盖
+python train.py --data ../dataset/tomato/tomato.yaml --device 0 --batch 8 --name r18_seed1 --seed 1
+
+# 从零训练：明确指定 YAML，不会加载预训练权重
+python train.py --data ../dataset/tomato/tomato.yaml --model ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml --device 0 --name r18_scratch
+
+# 从尚未完成的 last.pt 恢复；继续原run和原训练参数
+python train.py --data ../dataset/tomato/tomato.yaml --resume runs/train/U8.0.201_RT-DETR-R18/weights/last.pt
+```
+
+默认每10轮另存一个checkpoint，`args.yaml` 保存最终解析后的训练参数，checkpoint内保存基线标识。训练结束会按官方流程去除优化器并保存FP16模型副本，加载后按默认FP32运行；文件大小不用于推断参数量。已结束并精简的权重不用于断点续训。
+
+GPU `grid_sample` 反向传播仍受 PyTorch 的非确定性限制；固定seed和`deterministic=True`并不保证CUDA逐位一致。记录各实验的seed、环境和最终配置。
+
+**验证与独立测试集**
+
+训练期间只使用验证集选best，不使用测试集挑参数或挑checkpoint。
+
+```bash
+# 验证集
+python val.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --data ../dataset/tomato/tomato.yaml --device 0
+
+# 正式测试集，结果另存
+python val.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --data ../dataset/tomato/tomato.yaml --split test --device 0 --name r18_test
+```
+
+输出包括 `metrics.json` 与 `predictions.json`。类别表按 `ap_class_index` 映射名称；不再用数组行号冒充类别ID。默认640输入、FP32、conf0.001、max_det300，不使用测试时增强。RT-DETR无NMS，`iou`不是其NMS阈值；在YOLO中该参数仍可能参与NMS。
+
+内部AP已采用101个召回率阈值的precision-envelope均值，但匹配与数据集处理仍不等于完整COCO评估。论文主表请使用下方共同评估结果，不直接混用不同仓库终端里的mAP。
+
+**与 YOLO 等模型共同评分**
+
+首先只生成一份测试集标注。该转换器针对本项目这类自建YOLO检测数据，类别ID为0到nc-1，名称顺序必须与各模型一致。
+
+```bash
+python tools/yolo_to_coco.py --data ../dataset/tomato/tomato.yaml --split test --output evaluation/tomato_test_gt.json
+
+python tools/evaluate_coco.py --annotations evaluation/tomato_test_gt.json --predictions runs/val/r18_test/predictions.json --output evaluation/r18_test_coco.json
+
+# 在YOLO原框架/环境中导出同一测试集的 predictions.json 后，用同一命令评分
+python tools/evaluate_coco.py --annotations evaluation/tomato_test_gt.json --predictions /path/to/yolo/predictions.json --output evaluation/yolo_test_coco.json
+```
+
+各模型统一数据集与类别顺序、640输入、FP32测试、conf0.001、输出上限300，不使用TTA；记录各自模型本来的后处理。共同评分固定COCO bbox规则、IoU0.50到0.95、maxDets=[1,10,100]。这是标准COCO AP设置，区别于导出前保留300个候选。
+
+数字或文字文件名均可，但导出ID必须与标注的原始类型一致。共同评估器先严格校验，再在内部统一映射为整数，支持混合文件名；缺失或错类型的ID、未知类别会直接报错。文件名推导的ID重复时，先修复命名。标准COCO数据集使用原始COCO标注及其80→91类别映射，不使用此自建集转换器。
+
+评分JSON记录两份输入的SHA256、pycocotools版本和评估设置。没有对应GT的面积指标可能为-1，表示不适用，并非负精度。数据划分、类别顺序、预训练来源、训练轮数和调参预算也应在不同模型间固定或明确披露；不同架构可以保留各自公开记录的优化器方案。
+
+**预测、速度与导出**
+
+```bash
+python detect.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --source ../dataset/tomato/images/test --device 0
+
+python get_FPS.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --device 0 --imgsz 640 --batch 1 --warmup 50 --iterations 200 --output r18_fps.json
+
+python export.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --format onnx --imgsz 640 --device cpu
+python detect.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.onnx --source ../dataset/tomato/images/test --imgsz 640 --device cpu
+```
+
+测速只包含融合后模型前向，不包含读图、预处理或后处理，不能与包含这些步骤的FPS混比。比较模型使用相同硬件、精度、batch和计时范围。`get_flops` 使用实际输入尺寸做THOP统计，不再把32小图的结果按面积外推；THOP统计覆盖范围也应在论文中说明。
+
+当前验收范围包括固定形状ONNX和ONNX Runtime。动态图导出会明确拒绝；TensorRT、多卡NCCL、OpenVINO和INT8尚未实测。RT-DETR的量化校准数据入口已改用拉伸预处理的数据集，但不据此承诺量化精度。
+
+**验收与版本追溯**
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+完整回归还需要导出依赖；CUDA检查在无GPU时跳过。测试只使用隔离合成图，不修改论文数据集，也不代表真实数据集精度。最终结果见 [validation](validation)，改动说明见 [BASELINE_CHANGES.md](BASELINE_CHANGES.md)。
+
+原审计和旧训练结果保留为历史证据。使用本版本重新建立正式基线，不把修复前的r18结果与修复后的改进结果混入同一消融表。基线文件、配置和预训练来源由 `BASELINE_MANIFEST.json` 记录。
+
+代码遵循 [AGPL-3.0](LICENSE)。ResNet18迁移最初来自魔鬼面具版本，框架来源为 Ultralytics v8.0.201，具体修复与有意保留的差异均在改动说明中列出。

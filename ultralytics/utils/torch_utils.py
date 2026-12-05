@@ -25,8 +25,6 @@ except ImportError:
     thop = None
 
 TORCH_1_9 = check_version(torch.__version__, '1.9.0')
-TORCH_1_13 = check_version(torch.__version__, "1.13.0")
-TORCH_1_13_1 = check_version(torch.__version__, '1.13.1')
 TORCH_2_0 = check_version(torch.__version__, '2.0.0')
 
 
@@ -275,13 +273,10 @@ def get_flops(model, imgsz=640):
     try:
         model = de_parallel(model)
         p = next(model.parameters())
-        stride = 640
-        im = torch.empty((1, 3, stride, stride), device=p.device)  # input image in BCHW format
-        flops = thop.profile(deepcopy(model), inputs=[im], verbose=False)[0] / 1E9 * 2 if thop else 0  # stride GFLOPs
-        imgsz = imgsz if isinstance(imgsz, list) else [imgsz, imgsz]  # expand if int/float
-        return flops * imgsz[0] / stride * imgsz[1] / stride  # 640x640 GFLOPs
-    except Exception as e:
-        print(e)
+        imgsz = imgsz if isinstance(imgsz, (list, tuple)) else [imgsz, imgsz]
+        im = torch.empty((1, p.shape[1], *imgsz), device=p.device, dtype=p.dtype)
+        return thop.profile(deepcopy(model).eval(), inputs=[im], verbose=False)[0] / 1E9 * 2 if thop else 0
+    except Exception:
         return 0
 
 
@@ -378,13 +373,13 @@ def init_seeds(seed=0, deterministic=False):
     torch.cuda.manual_seed_all(seed)  # for Multi-GPU, exception safe
     # torch.backends.cudnn.benchmark = True  # AutoBatch problem https://github.com/ultralytics/yolov5/issues/9287
     if deterministic:
-        if TORCH_1_13_1:
+        if TORCH_2_0:
             torch.use_deterministic_algorithms(True, warn_only=True)  # warn if deterministic is not possible
             torch.backends.cudnn.deterministic = True
             os.environ['CUBLAS_WORKSPACE_CONFIG'] = ':4096:8'
             os.environ['PYTHONHASHSEED'] = str(seed)
         else:
-            LOGGER.warning('WARNING ⚠️ Upgrade to torch>=1.13.1 for deterministic training.')
+            LOGGER.warning('WARNING ⚠️ Upgrade to torch>=2.0.0 for deterministic training.')
     else:
         torch.use_deterministic_algorithms(False)
         torch.backends.cudnn.deterministic = False
@@ -445,10 +440,7 @@ def strip_optimizer(f: Union[str, Path] = 'best.pt', s: str = '') -> None:
             strip_optimizer(f)
         ```
     """
-    try:
-        x = torch.load(f, map_location=torch.device('cpu'))
-    except:
-        x = torch.load(f, map_location=torch.device('cpu'), weights_only=False)
+    x = torch.load(f, map_location=torch.device('cpu'), weights_only=False)
     if 'model' not in x:
         LOGGER.info(f'Skipping {f}, not a valid Ultralytics model.')
         return
@@ -461,7 +453,7 @@ def strip_optimizer(f: Union[str, Path] = 'best.pt', s: str = '') -> None:
     for k in 'optimizer', 'best_fitness', 'ema', 'updates':  # keys
         x[k] = None
     x['epoch'] = -1
-    # x['model'].half()  # to FP16
+    x['model'].half()  # to FP16
     for p in x['model'].parameters():
         p.requires_grad = False
     x['train_args'] = {k: v for k, v in args.items() if k in DEFAULT_CFG_KEYS}  # strip non-default keys

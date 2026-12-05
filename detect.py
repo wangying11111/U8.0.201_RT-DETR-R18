@@ -1,20 +1,26 @@
-import warnings
-warnings.filterwarnings('ignore')
-from ultralytics import RTDETR
+"""Predict with a trained r18 checkpoint."""
+import argparse
+from pathlib import Path
 
-# 预测框粗细和颜色修改问题可看<使用说明.md>下方的<YOLOV8源码常见疑问解答小课堂>第六点
+from ultralytics import RTDETR, __baseline__
+
+ROOT = Path(__file__).resolve().parent
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__baseline__ + ' prediction')
+    parser.add_argument('--weights', required=True)
+    parser.add_argument('--source', required=True)
+    parser.add_argument('--device')
+    parser.add_argument('--imgsz', type=int, default=640)
+    parser.add_argument('--conf', type=float, default=0.25)
+    parser.add_argument('--max-det', type=int, default=300)
+    parser.add_argument('--project', default=str(ROOT / 'runs/predict'))
+    parser.add_argument('--name', default=__baseline__)
+    args = vars(parser.parse_args())
+    model = RTDETR(args.pop('weights'))
+    model.predict(**{k: v for k, v in args.items() if v is not None}, save=True)
+
 
 if __name__ == '__main__':
-    model = RTDETR('runs/train/exp/weights/best.pt') # select your model.pt path
-    model.predict(source='/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato/images/test',  # 番茄测试图
-                  conf=0.25,
-                  project='runs/detect',
-                  name='exp',
-                  save=True,
-                  # visualize=True # visualize model features maps
-                  # line_width=2, # line width of the bounding boxes
-                  # show_conf=False, # do not show prediction confidence
-                  # show_labels=False, # do not show prediction labels
-                  # save_txt=True, # save results as .txt file
-                  # save_crop=True, # save cropped images with results
-                  )
+    main()

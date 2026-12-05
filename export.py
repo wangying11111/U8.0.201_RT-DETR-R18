@@ -1,13 +1,23 @@
-import warnings
-warnings.filterwarnings('ignore')
-from ultralytics import RTDETR
+"""Export a fixed-resolution r18 checkpoint through the official 8.0.201 exporter."""
+import argparse
 
-# onnx onnxsim onnxruntime onnxruntime-gpu
+from ultralytics import RTDETR, __baseline__
 
-# 导出参数官方详解链接：https://docs.ultralytics.com/modes/export/#usage-examples
+
+def main():
+    parser = argparse.ArgumentParser(description=__baseline__ + ' static export')
+    parser.add_argument('--weights', required=True)
+    parser.add_argument('--format', choices=('onnx', 'torchscript', 'engine'), default='onnx')
+    parser.add_argument('--imgsz', type=int, default=640)
+    parser.add_argument('--batch', type=int, default=1)
+    parser.add_argument('--device')
+    parser.add_argument('--opset', type=int, default=16)
+    parser.add_argument('--simplify', action='store_true')
+    parser.add_argument('--half', action='store_true')
+    args = vars(parser.parse_args())
+    model = RTDETR(args.pop('weights'))
+    model.export(**args, dynamic=False)
+
 
 if __name__ == '__main__':
-    model = RTDETR('rtdetr-weight-path')
-    model.export(format='onnx', simplify=True)
-    # 导出tensorrt模型，本项目的detect.py不支持用tensorrt导出的模型测试，如需测试请去官方Ultralytics中使用，使用方法也是一样
-    # model.export(format='engine', simplify=True) 
+    main()

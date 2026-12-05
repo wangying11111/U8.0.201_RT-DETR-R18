@@ -686,28 +686,3 @@ def feature_visualization(x, module_type, stage, n=32, save_dir=Path('runs/detec
         plt.savefig(f, dpi=300, bbox_inches='tight')
         plt.close()
         np.save(str(f.with_suffix('.npy')), x[0].cpu().numpy())  # npy save
-
-        # Save per-batch per-channel maps and per-batch channel-summed maps without changing legacy outputs.
-        def _normalize_to_uint8(arr):
-            arr = arr.astype(np.float32, copy=False)
-            arr_min = float(arr.min())
-            arr_max = float(arr.max())
-            if arr_max > arr_min:
-                arr = (arr - arr_min) / (arr_max - arr_min)
-            else:
-                arr = np.zeros_like(arr, dtype=np.float32)
-            return (arr * 255.0).astype(np.uint8)
-
-        def _to_viridis(arr):
-            return cv2.applyColorMap(_normalize_to_uint8(arr), cv2.COLORMAP_VIRIDIS)
-
-        channels_dir = save_dir / f"stage{stage}_{module_type.split('.')[-1]}_channels"
-        channels_dir.mkdir(parents=True, exist_ok=True)
-        x_np = x.detach().cpu().numpy()
-        for b in range(batch):
-            sample = x_np[b]  # (channels, height, width)
-            for c in range(channels):
-                channel_map = _to_viridis(sample[c])
-                cv2.imwrite(str(channels_dir / f"batch{b}_channel{c}.png"), channel_map)
-            summed_map = _to_viridis(sample.sum(axis=0))
-            cv2.imwrite(str(channels_dir / f"batch{b}_sum.png"), summed_map)

@@ -26,17 +26,13 @@ class RTDETR(Model):
 
     def __init__(self, model='rtdetr-l.pt') -> None:
         """
-        Initializes the RT-DETR model with the given pre-trained model file. Supports .pt and .yaml formats.
+        Initialize from a PyTorch/YAML model or a supported exported inference model.
 
         Args:
             model (str): Path to the pre-trained model. Defaults to 'rtdetr-l.pt'.
 
-        Raises:
-            NotImplementedError: If the model file extension is not 'pt', 'yaml', or 'yml'.
         """
-        if model and model.split('.')[-1] not in ('pt', 'yaml', 'yml'):
-            raise NotImplementedError('RT-DETR only supports creating from *.pt, *.yaml, or *.yml files.')
-        super().__init__(model=model, task='detect')
+        super().__init__(model=str(model), task='detect')
 
     @property
     def task_map(self) -> dict:

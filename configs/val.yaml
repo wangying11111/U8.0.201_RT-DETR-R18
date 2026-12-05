@@ -1,0 +1,17 @@
+# Use this same prediction threshold and limit for comparison models before shared COCO scoring.
+imgsz: 640
+batch: 8
+workers: 4
+split: val
+conf: 0.001
+iou: 0.7
+max_det: 300
+half: false
+augment: false
+rect: false
+save_json: true
+plots: true
+verbose: true
+project: runs/val
+name: U8.0.201_RT-DETR-R18
+exist_ok: false

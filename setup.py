@@ -47,8 +47,7 @@ setup(
     version=get_version(),  # version of pypi package
     python_requires='>=3.8',
     license='AGPL-3.0',
-    description=('Ultralytics YOLOv8 for SOTA object detection, multi-object tracking, instance segmentation, '
-                 'pose estimation and image classification.'),
+    description='U8.0.201_RT-DETR-R18 reproducible research baseline',
     long_description=README,
     long_description_content_type='text/markdown',
     url='https://github.com/ultralytics/ultralytics',

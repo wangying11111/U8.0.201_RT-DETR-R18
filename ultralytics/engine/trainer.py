@@ -22,6 +22,8 @@ from torch import nn, optim
 from torch.cuda import amp
 from torch.nn.parallel import DistributedDataParallel as DDP
 
+from ultralytics import __baseline__
+
 from ultralytics.cfg import get_cfg, get_save_dir
 from ultralytics.data.utils import check_cls_dataset, check_det_dataset
 from ultralytics.nn.tasks import attempt_load_one_weight, attempt_load_weights
@@ -222,10 +224,10 @@ class BaseTrainer:
             if any(x in k for x in freeze_layer_names):
                 LOGGER.info(f"Freezing layer '{k}'")
                 v.requires_grad = False
-            # elif not v.requires_grad:
-            #     LOGGER.info(f"WARNING ⚠️ setting 'requires_grad=True' for frozen layer '{k}'. "
-            #                 'See ultralytics.engine.trainer for customization of frozen layers.')
-            #     v.requires_grad = True
+            elif not v.requires_grad:
+                LOGGER.info(f"WARNING ⚠️ setting 'requires_grad=True' for frozen layer '{k}'. "
+                            'See ultralytics.engine.trainer for customization of frozen layers.')
+                v.requires_grad = True
 
         # Check AMP
         self.amp = torch.tensor(self.args.amp).to(self.device)  # True or False
@@ -238,7 +240,7 @@ class BaseTrainer:
         self.amp = bool(self.amp)  # as boolean
         self.scaler = amp.GradScaler(enabled=self.amp)
         if world_size > 1:
-            self.model = DDP(self.model, device_ids=[RANK], find_unused_parameters=True)
+            self.model = DDP(self.model, device_ids=[RANK])
 
         # Check imgsz
         gs = max(int(self.model.stride.max() if hasattr(self.model, 'stride') else 32), 32)  # grid size (max stride)
@@ -261,7 +263,6 @@ class BaseTrainer:
                 self.plot_training_labels()
 
         # Optimizer
-        self.args.nbs = self.batch_size
         self.accumulate = max(round(self.args.nbs / self.batch_size), 1)  # accumulate loss before optimizing
         weight_decay = self.args.weight_decay * self.batch_size * self.accumulate / self.args.nbs  # scale weight_decay
         iterations = math.ceil(len(self.train_loader.dataset) / max(self.batch_size, self.args.nbs)) * self.epochs
@@ -292,8 +293,7 @@ class BaseTrainer:
         self.epoch_time_start = time.time()
         self.train_time_start = time.time()
         nb = len(self.train_loader)  # number of batches
-        # nw = max(round(self.args.warmup_epochs * nb), 100) if self.args.warmup_epochs > 0 else -1  # warmup iterations
-        nw = self.args.warmup_epochs
+        nw = max(round(self.args.warmup_epochs * nb), 100) if self.args.warmup_epochs > 0 else -1  # warmup iterations
         last_opt_step = -1
         self.run_callbacks('on_train_start')
         LOGGER.info(f'Image sizes {self.args.imgsz} train, {self.args.imgsz} val\n'
@@ -384,11 +384,7 @@ class BaseTrainer:
                 final_epoch = (epoch + 1 == self.epochs) or self.stopper.possible_stop
 
                 if self.args.val or final_epoch:
-                    try:
-                        self.metrics, self.fitness = self.validate()
-                    except Exception as e:
-                        print(e)
-                        raise Exception('这阶段报错一般是没按使用教程.md要求修改，先看使用教程.md看看有没有要求修改什么，没的话按照使用教程.md下方常见疑问第五点修改，不行再在群里反馈')
+                    self.metrics, self.fitness = self.validate()
                 self.save_metrics(metrics={**self.label_loss_items(self.tloss), **self.metrics, **self.lr})
                 self.stop = self.stopper(epoch + 1, self.fitness)
 
@@ -428,32 +424,19 @@ class BaseTrainer:
         import pandas as pd  # scope for faster startup
         metrics = {**self.metrics, **{'fitness': self.fitness}}
         results = {k.strip(): v for k, v in pd.read_csv(self.csv).to_dict(orient='list').items()}
-        try:
-            ckpt = {
-                'epoch': self.epoch,
-                'best_fitness': self.best_fitness,
-                'model': deepcopy(de_parallel(self.model)),
-                'ema': deepcopy(self.ema.ema),
-                'updates': self.ema.updates,
-                'optimizer': self.optimizer.state_dict(),
-                'train_args': vars(self.args),  # save as dict
-                'train_metrics': metrics,
-                'train_results': results,
-                'date': datetime.now().isoformat(),
-                'version': __version__}
-        except:
-            ckpt = {
-                'epoch': self.epoch,
-                'best_fitness': self.best_fitness,
-                'model': de_parallel(self.model),
-                'ema': deepcopy(self.ema.ema),
-                'updates': self.ema.updates,
-                'optimizer': self.optimizer.state_dict(),
-                'train_args': vars(self.args),  # save as dict
-                'train_metrics': metrics,
-                'train_results': results,
-                'date': datetime.now().isoformat(),
-                'version': __version__}
+        ckpt = {
+            'epoch': self.epoch,
+            'best_fitness': self.best_fitness,
+            'model': deepcopy(de_parallel(self.model)).half(),
+            'ema': deepcopy(self.ema.ema).half(),
+            'updates': self.ema.updates,
+            'optimizer': self.optimizer.state_dict(),
+            'train_args': vars(self.args),  # save as dict
+            'train_metrics': metrics,
+            'train_results': results,
+            'date': datetime.now().isoformat(),
+            'version': __version__,
+            'baseline': __baseline__}
 
         # Save last and best
         torch.save(ckpt, self.last)
@@ -489,7 +472,7 @@ class BaseTrainer:
     def optimizer_step(self):
         """Perform a single step of the training optimizer with gradient clipping and EMA update."""
         self.scaler.unscale_(self.optimizer)  # unscale gradients
-        torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=0.1)  # clip gradients (Align from PaddlePaddle)
+        torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=10.0)  # clip gradients
         self.scaler.step(self.optimizer)
         self.scaler.update()
         self.optimizer.zero_grad()
