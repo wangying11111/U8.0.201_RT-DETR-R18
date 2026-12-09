@@ -1,0 +1,7 @@
+path: /home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean
+train: images/train
+val: images/val
+test: images/test
+
+nc: 3
+names: [immature, half, ripe]

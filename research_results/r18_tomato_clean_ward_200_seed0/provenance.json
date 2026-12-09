@@ -1,0 +1,50 @@
+{
+  "result": "R18 tomato_clean Ward 200 epochs",
+  "split_evaluated": "val only; test not evaluated",
+  "framework_base_commit": "e4cfdd05c4a2de9c4e6b77c0329e23f7b3f57dd9",
+  "dataset_verification": {
+    "images_hashed": 3871,
+    "thresholds": {
+      "strict": "pHash<=6 and dHash<=8",
+      "loose": "pHash<=8 and dHash<=10"
+    },
+    "cross_split": {
+      "train__val": {
+        "strict": 0,
+        "loose": 0
+      },
+      "train__test": {
+        "strict": 0,
+        "loose": 0
+      },
+      "val__test": {
+        "strict": 0,
+        "loose": 0
+      }
+    },
+    "manifest_sha256": "0c32ceb57ae21f1b7b8b08e529b6a0a48d3564dad80422fa2c15044ba1d16330",
+    "yaml_sha256": "c8c63429ea9ed730f0bfe5ae832cafaee2917744e2ef4de96cc78ebbdd04acc9"
+  },
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "files_sha256": {
+    "results.csv": "4b641d98717fe8ab76a4a9121b099dc4705102a15d6a595ab6f4e0167a7d522b",
+    "results.png": "784aac137e96326cbfa9073783d1ea9911086e0f3857f5059cd57b517e8a8879",
+    "training_pipeline.py": "259d327df8c5840664c7dc165c70aea0c58b9ed67928098f7dfca1ffdb3c17f5",
+    "val_R_curve.png": "0767b6e63bf7974676a106a7cef97c5cb1038401f4088193e56a3b6853e3c24f",
+    "best.pt": "371cc14b9cc280c4204413cad7b36cea7f4df1e711d09dca359eceb46c1da2a6",
+    "evaluate.py": "65cf893e89dace54e8d48b27149782cd7812d5d7f9dc2b62d54989e37ee21c39",
+    "dataset_SHA256SUMS.txt": "284a8dd6a9c91d05281535429c64ba83df3ea7e16c763a801828db8a3ce6114a",
+    "val_PR_curve.png": "a6f3152a93e5add93b5241e28753157b83c1bdd2068879e713597d748753476c",
+    "write_report.py": "8b1d9ef4c4a59ebcec9fd57e08d3df8546fdf8c4b667c46357c33899326271f7",
+    "diagnosis.json": "733ac9ec40bbf6b32b67f7d95e8fbeda9dda19fceda2761c7ec9ed8b42273c56",
+    "dataset_audit.json": "b48effe5bfe2ff4821855f27ec95d98034845b32c5adfbe55a00fc8a4f42885e",
+    "val_P_curve.png": "bfde0eb5e256e898772acfa3b4c84591120c50d08e59e977473e71bf3cfc31c5",
+    "数据集说明.md": "737ee7bc7a79b305ab0f513b42060643f1d3133faa70aa3c92dc794ddf4a2ccb",
+    "val_F1_curve.png": "b01faf264b9204d640d5da738892f13a3ce484d6de9e86cc108da431d13f72d3",
+    "val_confusion_matrix.png": "a10abdce44e097b9e93e368c015affaf9562097613e4ecf98d5afadf29b0ba7d",
+    "dataset.yaml": "c8c63429ea9ed730f0bfe5ae832cafaee2917744e2ef4de96cc78ebbdd04acc9",
+    "验证集诊断.md": "cc4fc2c3b911954d87394ef9c456356bafcfa5f1d6a35a5b6f826c64117bf2dd",
+    "dataset_verification.json": "5af45d001ef314d20836d6ef79364228101eeda9f2907f02b9cf46876efa2e56",
+    "args.yaml": "4a02598188da6c476dda58669dba9425f13bb8ae1eb7daad92304b13601253bb"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "images_hashed": 3871,
+  "thresholds": {
+    "strict": "pHash<=6 and dHash<=8",
+    "loose": "pHash<=8 and dHash<=10"
+  },
+  "cross_split": {
+    "train__val": {
+      "strict": 0,
+      "loose": 0
+    },
+    "train__test": {
+      "strict": 0,
+      "loose": 0
+    },
+    "val__test": {
+      "strict": 0,
+      "loose": 0
+    }
+  },
+  "manifest_sha256": "0c32ceb57ae21f1b7b8b08e529b6a0a48d3564dad80422fa2c15044ba1d16330",
+  "yaml_sha256": "c8c63429ea9ed730f0bfe5ae832cafaee2917744e2ef4de96cc78ebbdd04acc9"
+}

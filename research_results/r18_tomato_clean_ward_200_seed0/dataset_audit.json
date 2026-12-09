@@ -1,0 +1,80 @@
+{
+  "method": "ResNet50 torchvision DEFAULT IMAGENET1K_V2, L2, per-stream sklearn Ward n_clusters=30; heuristic cluster assignment to balance light, maturity composition and estimated quarantine; exact minimum weighted val/test unit cover for loose hash edges",
+  "sklearn": "1.6.1",
+  "scipy": "1.13.1",
+  "cluster_assignment_solver": "Ward clusters + balance/quarantine heuristic; no global optimality claim",
+  "quarantine_solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "cross_candidates_before": {
+    "strict": 118,
+    "loose": 166
+  },
+  "cross_candidates_after": {
+    "strict": 0,
+    "loose": 0
+  },
+  "isolated_images": 129,
+  "isolated_fraction": 0.03225,
+  "counts": {
+    "train": {
+      "images": 3203,
+      "lights": {
+        "人工光": 800,
+        "微弱光": 800,
+        "自然光": 803,
+        "钠黄光": 800
+      },
+      "boxes": [
+        14673,
+        7755,
+        6074
+      ],
+      "duplicate_lines": 34
+    },
+    "val": {
+      "images": 321,
+      "lights": {
+        "人工光": 65,
+        "微弱光": 65,
+        "自然光": 95,
+        "钠黄光": 96
+      },
+      "boxes": [
+        1629,
+        882,
+        796
+      ],
+      "duplicate_lines": 0
+    },
+    "test": {
+      "images": 347,
+      "lights": {
+        "人工光": 74,
+        "微弱光": 74,
+        "自然光": 98,
+        "钠黄光": 101
+      },
+      "boxes": [
+        1825,
+        856,
+        884
+      ],
+      "duplicate_lines": 3
+    },
+    "quarantine": {
+      "images": 129,
+      "lights": {
+        "人工光": 61,
+        "微弱光": 61,
+        "自然光": 4,
+        "钠黄光": 3
+      },
+      "boxes": [
+        605,
+        265,
+        145
+      ],
+      "duplicate_lines": 0
+    }
+  },
+  "caveat": "hash zero does not prove scene independence; post-cluster quarantine makes clusters no longer whole, removed samples isolated, not assigned to different splits"
+}
