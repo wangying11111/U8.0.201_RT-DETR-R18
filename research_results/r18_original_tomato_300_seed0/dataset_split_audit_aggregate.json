@@ -1,0 +1,104 @@
+{
+  "distribution": {
+    "train": {
+      "images": 3200,
+      "light_images": {
+        "人工光": 800,
+        "微弱光": 800,
+        "自然光": 800,
+        "钠黄光": 800
+      },
+      "class_images": {
+        "immature": 3070,
+        "half": 2416,
+        "ripe": 2152
+      },
+      "class_boxes_raw": {
+        "immature": 15073,
+        "half": 7790,
+        "ripe": 6349
+      },
+      "class_boxes_unique": {
+        "immature": 15061,
+        "half": 7780,
+        "ripe": 6341
+      },
+      "duplicate_annotation_rows": 30
+    },
+    "val": {
+      "images": 400,
+      "light_images": {
+        "人工光": 100,
+        "微弱光": 100,
+        "自然光": 100,
+        "钠黄光": 100
+      },
+      "class_images": {
+        "immature": 387,
+        "half": 301,
+        "ripe": 276
+      },
+      "class_boxes_raw": {
+        "half": 977,
+        "immature": 1823,
+        "ripe": 784
+      },
+      "class_boxes_unique": {
+        "half": 976,
+        "immature": 1821,
+        "ripe": 783
+      },
+      "duplicate_annotation_rows": 4
+    },
+    "test": {
+      "images": 400,
+      "light_images": {
+        "人工光": 100,
+        "微弱光": 100,
+        "自然光": 100,
+        "钠黄光": 100
+      },
+      "class_images": {
+        "immature": 387,
+        "half": 317,
+        "ripe": 261
+      },
+      "class_boxes_raw": {
+        "half": 1002,
+        "immature": 1851,
+        "ripe": 777
+      },
+      "class_boxes_unique": {
+        "half": 1002,
+        "immature": 1850,
+        "ripe": 775
+      },
+      "duplicate_annotation_rows": 3
+    }
+  },
+  "hash_method": "grayscale pHash 32x32 DCT 8x8 and 9x8 dHash; candidate pHash <=6 AND dHash <=8; exact SHA256",
+  "cross_split": {
+    "train__val": {
+      "candidate_pairs": 731,
+      "exact_sha256_pairs": 0,
+      "near_hash_pairs": 731,
+      "unique_images_a": 674,
+      "unique_images_b": 336
+    },
+    "train__test": {
+      "candidate_pairs": 711,
+      "exact_sha256_pairs": 0,
+      "near_hash_pairs": 711,
+      "unique_images_a": 637,
+      "unique_images_b": 342
+    },
+    "val__test": {
+      "candidate_pairs": 96,
+      "exact_sha256_pairs": 0,
+      "near_hash_pairs": 96,
+      "unique_images_a": 91,
+      "unique_images_b": 93
+    }
+  },
+  "numbering_note": "suffix proximity is only a clue; does not prove capture time or scene identity"
+}

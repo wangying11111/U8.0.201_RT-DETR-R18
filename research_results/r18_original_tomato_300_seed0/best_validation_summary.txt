@@ -1,0 +1,5 @@
+                   all        400       3580      0.934      0.909      0.958      0.839
+              immature        400       1821      0.919      0.905      0.951      0.824
+                  half        400        976      0.947      0.928      0.966      0.847
+                  ripe        400        783      0.935      0.894      0.958      0.846
+Speed: 0.1ms preprocess, 6.4ms inference, 0.0ms loss, 0.6ms postprocess per image
