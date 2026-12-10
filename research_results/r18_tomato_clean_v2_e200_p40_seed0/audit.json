@@ -1,0 +1,162 @@
+{
+  "parent_manifest_sha256": "0c32ceb57ae21f1b7b8b08e529b6a0a48d3564dad80422fa2c15044ba1d16330",
+  "moved_paired_clusters": [
+    8,
+    28
+  ],
+  "additional_quarantine_images": 34,
+  "counts": {
+    "train": {
+      "人工光": {
+        "images": 751,
+        "boxes": [
+          3297,
+          2125,
+          1110
+        ],
+        "ripe_positive_images": 553
+      },
+      "微弱光": {
+        "images": 751,
+        "boxes": [
+          2189,
+          315,
+          203
+        ],
+        "ripe_positive_images": 191
+      },
+      "自然光": {
+        "images": 803,
+        "boxes": [
+          4388,
+          3189,
+          3765
+        ],
+        "ripe_positive_images": 789
+      },
+      "钠黄光": {
+        "images": 800,
+        "boxes": [
+          4636,
+          1959,
+          859
+        ],
+        "ripe_positive_images": 539
+      }
+    },
+    "quarantine": {
+      "人工光": {
+        "images": 78,
+        "boxes": [
+          426,
+          263,
+          124
+        ],
+        "ripe_positive_images": 55
+      },
+      "微弱光": {
+        "images": 78,
+        "boxes": [
+          198,
+          65,
+          31
+        ],
+        "ripe_positive_images": 20
+      },
+      "自然光": {
+        "images": 4,
+        "boxes": [
+          35,
+          13,
+          31
+        ],
+        "ripe_positive_images": 4
+      },
+      "钠黄光": {
+        "images": 3,
+        "boxes": [
+          8,
+          12,
+          1
+        ],
+        "ripe_positive_images": 1
+      }
+    },
+    "val": {
+      "人工光": {
+        "images": 97,
+        "boxes": [
+          523,
+          224,
+          200
+        ],
+        "ripe_positive_images": 66
+      },
+      "微弱光": {
+        "images": 97,
+        "boxes": [
+          126,
+          63,
+          49
+        ],
+        "ripe_positive_images": 27
+      },
+      "自然光": {
+        "images": 95,
+        "boxes": [
+          620,
+          482,
+          516
+        ],
+        "ripe_positive_images": 93
+      },
+      "钠黄光": {
+        "images": 96,
+        "boxes": [
+          461,
+          192,
+          126
+        ],
+        "ripe_positive_images": 75
+      }
+    },
+    "test": {
+      "人工光": {
+        "images": 74,
+        "boxes": [
+          364,
+          160,
+          190
+        ],
+        "ripe_positive_images": 59
+      },
+      "微弱光": {
+        "images": 74,
+        "boxes": [
+          252,
+          31,
+          59
+        ],
+        "ripe_positive_images": 38
+      },
+      "自然光": {
+        "images": 98,
+        "boxes": [
+          625,
+          422,
+          517
+        ],
+        "ripe_positive_images": 98
+      },
+      "钠黄光": {
+        "images": 101,
+        "boxes": [
+          584,
+          243,
+          118
+        ],
+        "ripe_positive_images": 81
+      }
+    }
+  }
+}

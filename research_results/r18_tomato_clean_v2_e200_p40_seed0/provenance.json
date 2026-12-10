@@ -1,0 +1,30 @@
+{
+  "epochs_completed": 106,
+  "best_epoch_by_csv": 66,
+  "base_commit": "e4cfdd05c4a2de9c4e6b77c0329e23f7b3f57dd9",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "evaluated": "val",
+  "hashes": {
+    "PR_curve.png": "e6e33ef0790ecf4311c92bc7b926ce83980071a2801555b10f329ab883eff72b",
+    "audit.json": "d4a4dd3ef0b2389a1e026fcc784dbf514e5741ca27d4cf2bd7788171b7e47960",
+    "results.png": "6daa0b6deaad1e739e0dbcf74b623be706a5e6c5587ae027d8f462028ff92744",
+    "tomato_clean_v2.yaml": "f5359e780447816f5b128b6d91a5dc298bc2687da45ed0cee21acbd703fa438b",
+    "confusion_matrix_normalized.png": "05d170cd0f4fad72de2cb10ff35bf49996fdcdaf35862d927ebfb5945599abff",
+    "verification.json": "b5bb74094f8ce764790852200ddd89b0fb7d00332ea35aa3a001674af48715a5",
+    "write_report.py": "04087692207f20b0e81f4be845fb79ba3858eb4ccdf9230230e565c630a25e05",
+    "build_coverage_v2.py": "4c474b49441ac5e0d08ec4b5e845f1c6bcaeb6e0d4e4b2fb746758675cf25921",
+    "diagnosis.json": "bf3b8962f4783f130b584f7596fa5989f6711bc4bcb1aacd27eee3e9d48fa0ac",
+    "run.py": "1bb5ebc9b94a73ec740038a2c1e829a12dde9827013d22572ff32b8b5b386b57",
+    "evaluate.py": "65cf893e89dace54e8d48b27149782cd7812d5d7f9dc2b62d54989e37ee21c39",
+    "results.csv": "735bb6fb74119c8093c72878636c701a4f72e2779d890b496833d89539cd79c5",
+    "P_curve.png": "f55951911fc4d2096196a1e77d6f4aa61cd92fc6624cd18f9300659caeaa0db4",
+    "args.yaml": "e1094b1fc9c3bd61aa5ba3bf4821de24f3325b837b9725c89cb3bd45492766a7",
+    "confusion_matrix.png": "eea77c7d10a78eede85ee39ac4e5fec9424f070ee403eb86986740ad594e117c",
+    "best.pt": "7295c3cf8baf7e45e4f7966f89a37fae160b571f1d604af6b5566fbddedbcf2d",
+    "验证集诊断.md": "3186ea14e19e424c429a3a8b23ba578d1abe5ae1e0574c7daa9b4ee7488c923c",
+    "R_curve.png": "c0373aaa22cb06f732c41502c7060f200c0edd3d10713d6d753872d3b0f6d98e",
+    "F1_curve.png": "095ee3760ab0cbe41bd7c3ba10ae8d2fcbad6a627541bb90763c046002751ad9",
+    "train-r18.yaml": "69432edf5d46c193b16a339bc7dc25ec7cf80658e42e4b0e28bdb276616a3414"
+  }
+}
