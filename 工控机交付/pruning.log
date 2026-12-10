@@ -1,0 +1,19 @@
+names {0: 'immature', 1: 'half', 2: 'ripe'}
+ignored_layers [(9, 'AIFI'), (26, 'RTDETRDecoder')]
+before parameters 20085340 THOP GFLOPs 58.2855168
+building dependency graph on input [1, 3, 640, 640]
+PRUNE model.4.blocks.0.branch2a.conv channels 64 remove 12
+PRUNE model.4.blocks.1.branch2a.conv channels 64 remove 12
+PRUNE model.5.blocks.0.branch2a.conv channels 128 remove 25
+PRUNE model.5.blocks.1.branch2a.conv channels 128 remove 25
+PRUNE model.6.blocks.0.branch2a.conv channels 256 remove 51
+PRUNE model.6.blocks.1.branch2a.conv channels 256 remove 51
+PRUNE model.7.blocks.0.branch2a.conv channels 512 remove 102
+PRUNE model.7.blocks.1.branch2a.conv channels 512 remove 102
+PRUNE model.14.cv1.conv channels 128 remove 25
+PRUNE model.19.cv1.conv channels 128 remove 25
+PRUNE model.22.cv1.conv channels 128 remove 25
+PRUNE model.25.cv1.conv channels 128 remove 25
+unfused pruned forward OK [1, 300, 7] finite True
+after parameters 17720412 THOP GFLOPs 52.040176
+saved delivery_r18_onnx_pruning/r18_pruned.pt

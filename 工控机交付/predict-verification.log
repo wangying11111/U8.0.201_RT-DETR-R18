@@ -1,0 +1,8 @@
+r18_best pt detections 15 names {0: 'immature', 1: 'half', 2: 'ripe'}
+Loading /home/esir/ssd_2t/wy/u_RTdetr_v18/delivery_r18_onnx_pruning/r18_best.onnx for ONNX Runtime inference...
+r18_best onnx detections 15 names {0: 'immature', 1: 'half', 2: 'ripe'}
+r18_best {"max_box_abs_pixels": 0.00018310546875, "max_conf_abs": 2.205371856689453e-06, "class_agreement": 1.0, "count": 15}
+r18_pruned pt detections 10 names {0: 'immature', 1: 'half', 2: 'ripe'}
+Loading /home/esir/ssd_2t/wy/u_RTdetr_v18/delivery_r18_onnx_pruning/r18_pruned.onnx for ONNX Runtime inference...
+r18_pruned onnx detections 10 names {0: 'immature', 1: 'half', 2: 'ripe'}
+r18_pruned {"max_box_abs_pixels": 0.00018310546875, "max_conf_abs": 5.960464477539062e-07, "class_agreement": 1.0, "count": 10}

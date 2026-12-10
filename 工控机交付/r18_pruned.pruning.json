@@ -1,0 +1,1239 @@
+{
+  "checkpoint_source": "/home/esir/ssd_2t/wy/u_RTdetr_v18/delivery_r18_onnx_pruning/r18_best.pt",
+  "checkpoint_sha256": "bce0951ce40a9c6991a984bcc80010d83831e8c0ad3a80b7d422a4be74e5aebb",
+  "pruning_rate_per_selected_root": 0.2,
+  "method": "torch-pruning DependencyGraph group MagnitudeImportance L2; selected BasicBlock branch2a and RepC3 cv1 outputs; floor(rate * channels); other roots retained",
+  "torch_pruning_distribution": "1.6.1",
+  "torch_pruning_module_version": "1.6.0",
+  "ignored_layers": [
+    {
+      "index": 9,
+      "type": "AIFI"
+    },
+    {
+      "index": 26,
+      "type": "RTDETRDecoder"
+    }
+  ],
+  "params_before": 20085340,
+  "params_after": 17720412,
+  "flops_method": "Ultralytics get_flops: thop.profile(deepcopy(unfused model).eval(), 1x3x640x640), THOP MACs × 2; unsupported ops not counted",
+  "gflops_before": 58.2855168,
+  "gflops_after": 52.040176,
+  "output_shape": [
+    1,
+    300,
+    7
+  ],
+  "no_finetune": true,
+  "channel_inventory_before": {
+    "model.4": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv": {
+          "in": 64,
+          "out": 64,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 64,
+          "out": 64,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 64,
+          "out": 64,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 64,
+          "out": 64,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 64,
+          "out": 64,
+          "groups": 1
+        }
+      }
+    },
+    "model.5": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv.conv": {
+          "in": 64,
+          "out": 128,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 64,
+          "out": 128,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        }
+      }
+    },
+    "model.6": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 256,
+          "out": 256,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 256,
+          "out": 256,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 256,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.7": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv.conv": {
+          "in": 256,
+          "out": 512,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 256,
+          "out": 512,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 512,
+          "out": 512,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 512,
+          "out": 512,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 512,
+          "out": 512,
+          "groups": 1
+        }
+      }
+    },
+    "model.14": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.19": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.22": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.25": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    }
+  },
+  "channel_inventory_after": {
+    "model.4": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv": {
+          "in": 64,
+          "out": 64,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 64,
+          "out": 52,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 52,
+          "out": 64,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 64,
+          "out": 52,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 52,
+          "out": 64,
+          "groups": 1
+        }
+      }
+    },
+    "model.5": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv.conv": {
+          "in": 64,
+          "out": 128,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 64,
+          "out": 103,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 128,
+          "out": 103,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        }
+      }
+    },
+    "model.6": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 128,
+          "out": 205,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 205,
+          "out": 256,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 256,
+          "out": 205,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 205,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.7": {
+      "type": "Blocks",
+      "conv": {
+        "blocks.0.short.conv.conv": {
+          "in": 256,
+          "out": 512,
+          "groups": 1
+        },
+        "blocks.0.branch2a.conv": {
+          "in": 256,
+          "out": 410,
+          "groups": 1
+        },
+        "blocks.0.branch2b.conv": {
+          "in": 410,
+          "out": 512,
+          "groups": 1
+        },
+        "blocks.1.branch2a.conv": {
+          "in": 512,
+          "out": 410,
+          "groups": 1
+        },
+        "blocks.1.branch2b.conv": {
+          "in": 410,
+          "out": 512,
+          "groups": 1
+        }
+      }
+    },
+    "model.14": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 103,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.19": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 103,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.22": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 103,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    },
+    "model.25": {
+      "type": "RepC3",
+      "conv": {
+        "cv1.conv": {
+          "in": 512,
+          "out": 103,
+          "groups": 1
+        },
+        "cv2.conv": {
+          "in": 512,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv1.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.0.conv2.conv": {
+          "in": 103,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.1.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv1.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "m.2.conv2.conv": {
+          "in": 128,
+          "out": 128,
+          "groups": 1
+        },
+        "cv3.conv": {
+          "in": 128,
+          "out": 256,
+          "groups": 1
+        }
+      }
+    }
+  },
+  "operations": [
+    {
+      "layer": "model.4.blocks.0.branch2a.conv",
+      "channels_before": 64,
+      "removed": 12,
+      "indices": [
+        59,
+        33,
+        49,
+        11,
+        24,
+        16,
+        34,
+        6,
+        42,
+        18,
+        20,
+        28
+      ]
+    },
+    {
+      "layer": "model.4.blocks.1.branch2a.conv",
+      "channels_before": 64,
+      "removed": 12,
+      "indices": [
+        63,
+        1,
+        21,
+        50,
+        26,
+        12,
+        23,
+        13,
+        39,
+        28,
+        51,
+        41
+      ]
+    },
+    {
+      "layer": "model.5.blocks.0.branch2a.conv",
+      "channels_before": 128,
+      "removed": 25,
+      "indices": [
+        83,
+        21,
+        99,
+        112,
+        38,
+        59,
+        4,
+        55,
+        8,
+        50,
+        43,
+        57,
+        29,
+        94,
+        18,
+        73,
+        72,
+        6,
+        104,
+        118,
+        113,
+        7,
+        54,
+        125,
+        39
+      ]
+    },
+    {
+      "layer": "model.5.blocks.1.branch2a.conv",
+      "channels_before": 128,
+      "removed": 25,
+      "indices": [
+        96,
+        45,
+        57,
+        74,
+        111,
+        61,
+        39,
+        71,
+        56,
+        2,
+        78,
+        3,
+        32,
+        122,
+        93,
+        4,
+        112,
+        19,
+        85,
+        14,
+        99,
+        115,
+        87,
+        40,
+        38
+      ]
+    },
+    {
+      "layer": "model.6.blocks.0.branch2a.conv",
+      "channels_before": 256,
+      "removed": 51,
+      "indices": [
+        96,
+        98,
+        125,
+        119,
+        131,
+        40,
+        9,
+        177,
+        70,
+        28,
+        64,
+        20,
+        179,
+        207,
+        239,
+        211,
+        184,
+        178,
+        32,
+        84,
+        90,
+        93,
+        255,
+        77,
+        173,
+        10,
+        142,
+        124,
+        161,
+        56,
+        26,
+        122,
+        251,
+        45,
+        136,
+        174,
+        76,
+        34,
+        58,
+        121,
+        169,
+        204,
+        242,
+        183,
+        172,
+        73,
+        149,
+        210,
+        189,
+        247,
+        145
+      ]
+    },
+    {
+      "layer": "model.6.blocks.1.branch2a.conv",
+      "channels_before": 256,
+      "removed": 51,
+      "indices": [
+        162,
+        175,
+        42,
+        59,
+        92,
+        253,
+        196,
+        57,
+        46,
+        51,
+        44,
+        239,
+        15,
+        152,
+        145,
+        73,
+        188,
+        104,
+        234,
+        197,
+        9,
+        54,
+        48,
+        129,
+        248,
+        18,
+        123,
+        180,
+        203,
+        226,
+        186,
+        150,
+        172,
+        143,
+        70,
+        153,
+        155,
+        243,
+        181,
+        241,
+        240,
+        14,
+        141,
+        214,
+        233,
+        166,
+        1,
+        187,
+        227,
+        64,
+        119
+      ]
+    },
+    {
+      "layer": "model.7.blocks.0.branch2a.conv",
+      "channels_before": 512,
+      "removed": 102,
+      "indices": [
+        120,
+        150,
+        209,
+        447,
+        175,
+        129,
+        380,
+        359,
+        117,
+        318,
+        27,
+        119,
+        266,
+        144,
+        235,
+        32,
+        244,
+        340,
+        216,
+        79,
+        300,
+        5,
+        124,
+        298,
+        168,
+        495,
+        265,
+        337,
+        492,
+        234,
+        434,
+        278,
+        354,
+        355,
+        351,
+        208,
+        143,
+        478,
+        455,
+        324,
+        142,
+        68,
+        246,
+        476,
+        358,
+        408,
+        366,
+        84,
+        89,
+        491,
+        308,
+        297,
+        378,
+        202,
+        462,
+        169,
+        386,
+        71,
+        353,
+        479,
+        203,
+        306,
+        461,
+        341,
+        102,
+        390,
+        429,
+        443,
+        256,
+        197,
+        383,
+        505,
+        213,
+        127,
+        346,
+        39,
+        70,
+        141,
+        385,
+        402,
+        282,
+        140,
+        413,
+        111,
+        83,
+        187,
+        399,
+        474,
+        365,
+        238,
+        336,
+        498,
+        289,
+        232,
+        321,
+        3,
+        7,
+        41,
+        231,
+        24,
+        247,
+        207
+      ]
+    },
+    {
+      "layer": "model.7.blocks.1.branch2a.conv",
+      "channels_before": 512,
+      "removed": 102,
+      "indices": [
+        408,
+        178,
+        36,
+        428,
+        294,
+        165,
+        301,
+        47,
+        112,
+        22,
+        261,
+        457,
+        122,
+        318,
+        188,
+        194,
+        196,
+        141,
+        257,
+        104,
+        10,
+        223,
+        50,
+        239,
+        162,
+        466,
+        172,
+        407,
+        78,
+        134,
+        489,
+        181,
+        75,
+        206,
+        317,
+        351,
+        62,
+        66,
+        63,
+        384,
+        272,
+        167,
+        72,
+        334,
+        258,
+        497,
+        498,
+        34,
+        160,
+        410,
+        54,
+        251,
+        342,
+        74,
+        197,
+        385,
+        422,
+        453,
+        187,
+        437,
+        504,
+        366,
+        493,
+        391,
+        315,
+        64,
+        480,
+        341,
+        130,
+        376,
+        321,
+        278,
+        373,
+        17,
+        269,
+        30,
+        266,
+        99,
+        253,
+        259,
+        494,
+        290,
+        123,
+        358,
+        270,
+        420,
+        335,
+        425,
+        353,
+        25,
+        274,
+        462,
+        288,
+        137,
+        495,
+        77,
+        501,
+        339,
+        345,
+        157,
+        307,
+        139
+      ]
+    },
+    {
+      "layer": "model.14.cv1.conv",
+      "channels_before": 128,
+      "removed": 25,
+      "indices": [
+        75,
+        86,
+        71,
+        46,
+        79,
+        47,
+        3,
+        87,
+        61,
+        60,
+        51,
+        67,
+        2,
+        53,
+        81,
+        58,
+        107,
+        50,
+        37,
+        44,
+        35,
+        9,
+        41,
+        36,
+        18
+      ]
+    },
+    {
+      "layer": "model.19.cv1.conv",
+      "channels_before": 128,
+      "removed": 25,
+      "indices": [
+        103,
+        21,
+        126,
+        91,
+        125,
+        122,
+        7,
+        55,
+        12,
+        63,
+        99,
+        88,
+        121,
+        78,
+        94,
+        72,
+        0,
+        105,
+        76,
+        86,
+        44,
+        120,
+        36,
+        51,
+        71
+      ]
+    },
+    {
+      "layer": "model.22.cv1.conv",
+      "channels_before": 128,
+      "removed": 25,
+      "indices": [
+        98,
+        23,
+        76,
+        113,
+        100,
+        51,
+        85,
+        99,
+        117,
+        81,
+        48,
+        33,
+        106,
+        93,
+        50,
+        22,
+        78,
+        103,
+        27,
+        67,
+        61,
+        60,
+        31,
+        127,
+        124
+      ]
+    },
+    {
+      "layer": "model.25.cv1.conv",
+      "channels_before": 128,
+      "removed": 25,
+      "indices": [
+        63,
+        26,
+        94,
+        80,
+        29,
+        18,
+        51,
+        22,
+        89,
+        115,
+        10,
+        69,
+        6,
+        45,
+        106,
+        55,
+        56,
+        102,
+        0,
+        20,
+        74,
+        76,
+        23,
+        93,
+        38
+      ]
+    }
+  ]
+}
