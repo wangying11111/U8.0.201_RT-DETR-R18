@@ -93,6 +93,8 @@ def main() -> None:
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--backbone-lr-mult', type=float, default=1.0)
     parser.add_argument('--out-root', default=str(ROOT / 'runs_ch3'))
+    parser.add_argument('--finish-evaluated', action='store_true',
+                        help='Finish reporting a trained run with completed standalone val predictions')
     parser.add_argument('--publish', action='store_true', help='Archive completed runs on thesis/ch3-code')
     parser.add_argument('--skip-verify', action='store_true')
     parser.add_argument('--skip-dataset-verify', action='store_true')
@@ -152,50 +154,62 @@ def main() -> None:
                 publish_result(ROOT, exp_dir)
             continue
 
-        if train_dir.exists():
-            raise FileExistsError(
-                f'Incomplete run directory exists (inspect or remove before rerunning): {train_dir}'
-            )
-        exp_dir.mkdir(parents=True, exist_ok=True)
-
-        print(f'\n==================== STARTING {exp_name} ====================', flush=True)
-        run_cmd([
-            sys.executable, '-u', str(ROOT / 'train_ch3.py'),
-            '--variant', variant,
-            '--data', str(data_yaml),
-            '--cfg', str(cfg_path),
-            '--weights', str(weights_path),
-            '--device', str(args.device),
-            '--seed', str(args.seed),
-            '--backbone-lr-mult', str(args.backbone_lr_mult),
-            '--project', str(train_dir.parent),
-            '--name', exp_name,
-        ], env=env)
-
         best_pt = train_dir / 'weights' / 'best.pt'
         results_csv = train_dir / 'results.csv'
-        if not best_pt.is_file():
-            raise FileNotFoundError(f'Missing best.pt for {exp_name}: {best_pt}')
-
         val_gt = exp_dir / 'val_gt.json'
-        run_cmd([
-            sys.executable, str(ROOT / 'tools/yolo_to_coco.py'),
-            '--data', str(data_yaml),
-            '--split', 'val',
-            '--output', str(val_gt),
-        ], env=env)
-
         val_dir = exp_dir / 'inference'
-        run_cmd([
-            sys.executable, str(ROOT / 'val.py'),
-            '--weights', str(best_pt),
-            '--data', str(data_yaml),
-            '--split', 'val',
-            '--device', str(args.device),
-            '--batch', '8',
-            '--project', str(val_dir),
-            '--name', 'r18_val',
-        ], env=env)
+        if train_dir.exists():
+            from ultralytics.utils import yaml_load
+            if not args.finish_evaluated:
+                raise FileExistsError(f'Run already exists: {train_dir}')
+            saved = yaml_load(train_dir / 'args.yaml')
+            cfg = yaml_load(cfg_path)
+            expected = {**cfg, 'name': exp_name, 'project': str(train_dir.parent),
+                        'seed': args.seed, 'data': str(data_yaml), 'model': str(VARIANT_REGISTRY[variant].yaml_path)}
+            for key, value in expected.items():
+                if saved.get(key) != value:
+                    raise ValueError(f'Saved training setting differs: {key}')
+            val_meta = json.loads((val_dir / 'r18_val/metrics.json').read_text())
+            if val_meta['split'] != 'val' or not best_pt.is_file():
+                raise ValueError('Missing completed best-weight validation')
+            print(f'[RECOVER] Using completed training and val: {exp_name}', flush=True)
+        else:
+            exp_dir.mkdir(parents=True, exist_ok=True)
+
+            print(f'\n==================== STARTING {exp_name} ====================', flush=True)
+            run_cmd([
+                sys.executable, '-u', str(ROOT / 'train_ch3.py'),
+                '--variant', variant,
+                '--data', str(data_yaml),
+                '--cfg', str(cfg_path),
+                '--weights', str(weights_path),
+                '--device', str(args.device),
+                '--seed', str(args.seed),
+                '--backbone-lr-mult', str(args.backbone_lr_mult),
+                '--project', str(train_dir.parent),
+                '--name', exp_name,
+            ], env=env)
+
+            if not best_pt.is_file():
+                raise FileNotFoundError(f'Missing best.pt for {exp_name}: {best_pt}')
+
+            run_cmd([
+                sys.executable, str(ROOT / 'tools/yolo_to_coco.py'),
+                '--data', str(data_yaml),
+                '--split', 'val',
+                '--output', str(val_gt),
+            ], env=env)
+
+            run_cmd([
+                sys.executable, str(ROOT / 'val.py'),
+                '--weights', str(best_pt),
+                '--data', str(data_yaml),
+                '--split', 'val',
+                '--device', str(args.device),
+                '--batch', '8',
+                '--project', str(val_dir),
+                '--name', 'r18_val',
+            ], env=env)
 
         diag_json = exp_dir / 'diagnosis.json'
         diag = evaluate_val_predictions(val_gt, val_dir / 'r18_val' / 'predictions.json', diag_json)

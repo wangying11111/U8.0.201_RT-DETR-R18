@@ -63,6 +63,7 @@ def _sodium_ripe_ap(gt_raw: dict, preds_raw: list[dict]) -> float | None:
     }
     ripe_id = next(cat['id'] for cat in gt_raw['categories'] if cat['name'] == 'ripe')
     sub_gt = {
+        'info': gt_raw.get('info', {}),
         'images': [{**img, 'id': image_ids[img['id']]} for img in gt_raw['images'] if img['id'] in image_ids],
         'categories': gt_raw['categories'],
         'annotations': [
