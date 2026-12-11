@@ -53,25 +53,23 @@ python tools/prepare_pretrained.py --source ../uRTdetr/weights/rtdetr-r18.pt --o
 
 **训练**
 
+当前论文采用 `tomato_clean_v2`，训练 3105 张、验证 385 张、测试 347 张，另隔离 163 张。`BASELINE_MANIFEST.json` 记录代码冻结提交 `e4cfdd0` 时的文件指纹。
+
 ```bash
-python train.py --data ../dataset/tomato/tomato.yaml --device 0
+python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --device 0
 ```
 
-默认方案在 [configs/train-r18.yaml](configs/train-r18.yaml)：300轮、640输入、实际batch8、名义batch64、AdamW、初始学习率1e-4、最终倍率0.01、weight decay1e-4、warmup3个epoch、FP32训练、不启用mosaic、固定seed0、关闭早停。warmup后通常每8个batch更新一次；梯度范数上限为官方的10。训练内验证精度跟随AMP配置，当前方案为FP32。
-
-这是明确记录的研究训练方案，不声称是 COCO 官方复现配方或最优超参数。框架的 `cfg/default.yaml` 已恢复官方默认值；r18方案的差异全部放在独立配置中。改变batch、累积或学习率后，应作为新的训练方案记录。
-
-使用Python API时也要显式传 `cfg='configs/train-r18.yaml'`；只调用 `.train(data=...)` 会使用官方全局默认，不能视作本论文的固定训练方案。
+论文基线使用 [150 轮训练配置](research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml)。batch=8，imgsz=640，AdamW，lr0=0.0001，weight_decay=0.0001，FP32，seed=0，mosaic=0，patience=40。仓库默认的 300 轮配置用于复现历史实验。Python API 同样通过 `cfg` 指定上述 150 轮配置。
 
 ```bash
 # 修改运行名与有限的命令行覆盖
-python train.py --data ../dataset/tomato/tomato.yaml --device 0 --batch 8 --name r18_seed1 --seed 1
+python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --device 0 --batch 8 --name r18_seed1 --seed 1
 
 # 从零训练：明确指定 YAML，不会加载预训练权重
-python train.py --data ../dataset/tomato/tomato.yaml --model ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml --device 0 --name r18_scratch
+python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --model ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml --device 0 --name r18_scratch
 
 # 从尚未完成的 last.pt 恢复；继续原run和原训练参数
-python train.py --data ../dataset/tomato/tomato.yaml --resume runs/train/U8.0.201_RT-DETR-R18/weights/last.pt
+python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --resume runs/train/U8.0.201_RT-DETR-R18/weights/last.pt
 ```
 
 默认每10轮另存一个checkpoint，`args.yaml` 保存最终解析后的训练参数，checkpoint内保存基线标识。训练结束会按官方流程去除优化器并保存FP16模型副本，加载后按默认FP32运行；文件大小不用于推断参数量。已结束并精简的权重不用于断点续训。
@@ -84,10 +82,10 @@ GPU `grid_sample` 反向传播仍受 PyTorch 的非确定性限制；固定seed�
 
 ```bash
 # 验证集
-python val.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --data ../dataset/tomato/tomato.yaml --device 0
+python val.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --device 0
 
-# 正式测试集，结果另存
-python val.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --data ../dataset/tomato/tomato.yaml --split test --device 0 --name r18_test
+# 仅在论文方案冻结后执行最终测试
+python val.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --split test --device 0 --name r18_test
 ```
 
 输出包括 `metrics.json` 与 `predictions.json`。类别表按 `ap_class_index` 映射名称；不再用数组行号冒充类别ID。默认640输入、FP32、conf0.001、max_det300，不使用测试时增强。RT-DETR无NMS，`iou`不是其NMS阈值；在YOLO中该参数仍可能参与NMS。
@@ -96,10 +94,10 @@ python val.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --data .
 
 **与 YOLO 等模型共同评分**
 
-首先只生成一份测试集标注。该转换器针对本项目这类自建YOLO检测数据，类别ID为0到nc-1，名称顺序必须与各模型一致。
+方案冻结后，统一生成一次测试集标注。该转换器针对本项目这类自建YOLO检测数据，类别ID为0到nc-1，名称顺序必须与各模型一致。
 
 ```bash
-python tools/yolo_to_coco.py --data ../dataset/tomato/tomato.yaml --split test --output evaluation/tomato_test_gt.json
+python tools/yolo_to_coco.py --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --split test --output evaluation/tomato_test_gt.json
 
 python tools/evaluate_coco.py --annotations evaluation/tomato_test_gt.json --predictions runs/val/r18_test/predictions.json --output evaluation/r18_test_coco.json
 
@@ -116,12 +114,12 @@ python tools/evaluate_coco.py --annotations evaluation/tomato_test_gt.json --pre
 **预测、速度与导出**
 
 ```bash
-python detect.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --source ../dataset/tomato/images/test --device 0
+python detect.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --source ../dataset/tomato_clean_v2/images/val --device 0
 
 python get_FPS.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --device 0 --imgsz 640 --batch 1 --warmup 50 --iterations 200 --output r18_fps.json
 
 python export.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.pt --format onnx --imgsz 640 --device cpu
-python detect.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.onnx --source ../dataset/tomato/images/test --imgsz 640 --device cpu
+python detect.py --weights runs/train/U8.0.201_RT-DETR-R18/weights/best.onnx --source ../dataset/tomato_clean_v2/images/val --imgsz 640 --device cpu
 ```
 
 测速只包含融合后模型前向，不包含读图、预处理或后处理，不能与包含这些步骤的FPS混比。比较模型使用相同硬件、精度、batch和计时范围。`get_flops` 使用实际输入尺寸做THOP统计，不再把32小图的结果按面积外推；THOP统计覆盖范围也应在论文中说明。
