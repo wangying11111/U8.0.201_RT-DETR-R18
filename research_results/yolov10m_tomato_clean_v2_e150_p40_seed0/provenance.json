@@ -1,0 +1,32 @@
+{
+  "model": "yolov10m",
+  "framework": "ultralytics 8.4.225",
+  "training_environment": "/home/esir/miniconda3/envs/RTdetr/bin/python",
+  "epochs_completed": 59,
+  "best_epoch": 19,
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "pretrained_sha256": "6dc78f7a88591cec1e8716b8f5c7e3aefa9206684f025d202be34439ccb329a0",
+  "evaluated": "val only",
+  "files_sha256": {
+    "audit.json": "5ed4e99cbf1919b7cc20c6cbc3eb091f47dae843a73050d7e9815fe6cfe4cc71",
+    "results.png": "9b7e5fcc8cbad48a96fe89901e3c98fbc731c5adcc06e55560d914b04df763bc",
+    "tomato_clean_v2.yaml": "f5359e780447816f5b128b6d91a5dc298bc2687da45ed0cee21acbd703fa438b",
+    "confusion_matrix_normalized.png": "a51293b355a050da53d7075b3c945f28afe3279e35d8f7ecef9398a6b2d03eb3",
+    "BoxR_curve.png": "51e2d45f0749dc897bb0f6d38cccab888135cd89d20724cb4095c85ac2b10b50",
+    "pipeline.py": "936e67558ae33645aefbcd86caa02f401d4fe94659f39379f6f77fedd3768ace",
+    "verification.json": "b5bb74094f8ce764790852200ddd89b0fb7d00332ea35aa3a001674af48715a5",
+    "write_report.py": "909fdb119a2c91a2141e6a93a0504bca92829bf5c734d095b1b785f2a664cce3",
+    "BoxF1_curve.png": "d7a2eec48f0fec779f54fd7a7da2f489b3c2db23bd48a9e2147db5ef9f8d9fb9",
+    "diagnosis.json": "7112b68ba364f932f54ceb1c662019784046779253cb06230baca48d4ffb084f",
+    "evaluate.py": "a13097cfb7fe97f9ab8ec4409c0d68a4615c31fb79a1a3ee2cd233beef33c4e5",
+    "results.csv": "4ec9e587005185ebdd4b9f9f6805ca1b3fe4dd7022356a771913fa0f2039eb50",
+    "args.yaml": "957e6de8c90a456464a5b8ad4d16919762a1ed19092323c345c9c4e34288ae18",
+    "confusion_matrix.png": "2f3ec5e8b43b0e3e5edf60fb2b487b61692fabcf6825e174c461fdcc4da3131f",
+    "best.pt": "d9561c4e0be265ce1777892f8eada582bc48bbec62b703e204002960951554ca",
+    "BoxPR_curve.png": "c42ec9dc3ba310f3d113753ac33bd395c951ae4c89312ace0bbba0d34bcca1ca",
+    "验证集诊断.md": "e722e324802ac406cc30f1cc1184b08cc38437dc10649863e9223e978d4bbd24",
+    "model_job.py": "4f4eb03a6a1be81da3c1979a73cad416a217a2fb5a6b5b6b082adbe7dd1b98fe",
+    "BoxP_curve.png": "42d3142976ff9043a5318f9d86684714247a53decee33be079f9daf150e771bb",
+    "train-r18.yaml": "54378f832eca6a875a726692a30e03d5fd119cbb3d339f61f009b0a7ce9bd77c"
+  }
+}
