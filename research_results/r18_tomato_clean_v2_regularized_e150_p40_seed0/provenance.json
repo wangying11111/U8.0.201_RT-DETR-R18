@@ -1,0 +1,32 @@
+{
+  "epochs_completed": 76,
+  "best_epoch_by_csv": 36,
+  "seed": 0,
+  "training_environment": "/home/esir/miniconda3/envs/RTdetr/bin/python",
+  "base_commit": "e4cfdd05c4a2de9c4e6b77c0329e23f7b3f57dd9",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "evaluated": "val",
+  "hashes": {
+    "PR_curve.png": "4ca2432689878faaf080f27e18704a210a1faaaaeb75aecaa549b890ccc499b3",
+    "audit.json": "5ed4e99cbf1919b7cc20c6cbc3eb091f47dae843a73050d7e9815fe6cfe4cc71",
+    "results.png": "599597cec5e604ab319eb5c7fe1ae13e58c975651fcf28862f42fb8c6aa9cadb",
+    "tomato_clean_v2.yaml": "f5359e780447816f5b128b6d91a5dc298bc2687da45ed0cee21acbd703fa438b",
+    "confusion_matrix_normalized.png": "4587e74c810dc0c9f96beb059082d3a59d545ea8cff500c022e7d70556d89aef",
+    "verification.json": "b5bb74094f8ce764790852200ddd89b0fb7d00332ea35aa3a001674af48715a5",
+    "write_report.py": "5599ae0dfc19bfaebcf35a6a57d4058e824dd6b9253a9becbe70be5d231ce681",
+    "build_coverage_v2.py": "4c474b49441ac5e0d08ec4b5e845f1c6bcaeb6e0d4e4b2fb746758675cf25921",
+    "diagnosis.json": "f9d8125eccddee4276c27f884453e2c0e234b9fac6cbc3a3d31433470f867cd3",
+    "run.py": "8f21135af2e3caa77def3ab787131645e85f3b889ce412caee818e08d04da9be",
+    "evaluate.py": "65cf893e89dace54e8d48b27149782cd7812d5d7f9dc2b62d54989e37ee21c39",
+    "results.csv": "d3bb835fca13b42f19015007506b6937418a7e7c96679d7f87378c98be2bade6",
+    "P_curve.png": "dec1b3069818845512ef91f0edff3effa28f059c5e2ee6031fad07c284b857f1",
+    "args.yaml": "4b4b6dd84c7e4c12099ba1b36c5d666c47e2e9e1900a55c896b91b9fb7565ca3",
+    "confusion_matrix.png": "186df951bc5ca1bfa57e8e122138d5a5fda0c51caa56a275fed2b1570e8e5d89",
+    "best.pt": "62c4a758676934bbc71a4bd2c60466f668a68cbb28c1c7881d8145b03fc1dcbd",
+    "验证集诊断.md": "a76bbae28b2cda000ee303caf6acf5fb09907bb58e4e074147da76ba944b9498",
+    "R_curve.png": "86c798a71dc7e4e574431d1f3533dada5f60c03c9c774c9f0ebb2b34a7852dac",
+    "F1_curve.png": "5b6d10cf8bda286f03072d2499ce5f832b46c7520db72ecb6708d46f826e7901",
+    "train-r18.yaml": "e283d16c8f16076f4823e5319606bcea37eeb683c43468adfc895553c4efa521"
+  }
+}
