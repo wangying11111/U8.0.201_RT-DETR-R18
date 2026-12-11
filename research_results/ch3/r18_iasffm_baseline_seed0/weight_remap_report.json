@@ -1,0 +1,37 @@
+{
+  "variant": "iasffm",
+  "yaml": "ultralytics/cfg/models/rt-detr/rtdetr-r18-iasffm.yaml",
+  "target_nc": 3,
+  "source_items": 533,
+  "target_items": 542,
+  "transferred_count": 524,
+  "skipped_nc_head_count": 9,
+  "skipped_nc_head_keys": [
+    "model.27.denoising_class_embed.weight",
+    "model.27.enc_score_head.weight",
+    "model.27.enc_score_head.bias",
+    "model.27.dec_score_head.0.weight",
+    "model.27.dec_score_head.0.bias",
+    "model.27.dec_score_head.1.weight",
+    "model.27.dec_score_head.1.bias",
+    "model.27.dec_score_head.2.weight",
+    "model.27.dec_score_head.2.bias"
+  ],
+  "new_module_layers": [
+    20
+  ],
+  "new_module_keys_count": 9,
+  "new_module_keys": [
+    "model.20.res_lambda",
+    "model.20.lf_mlp.0.weight",
+    "model.20.lf_mlp.0.bias",
+    "model.20.lf_mlp.2.weight",
+    "model.20.lf_mlp.2.bias",
+    "model.20.hf_eca.weight",
+    "model.20.hf_eca.bias",
+    "model.20.hf_spatial.weight",
+    "model.20.hf_spatial.bias"
+  ],
+  "decoder_remapped": "model.26 -> model.27",
+  "strict_verified": true
+}
