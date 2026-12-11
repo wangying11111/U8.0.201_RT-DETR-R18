@@ -1,0 +1,239 @@
+"""Chapter 3 priority-ordered training & val-only evaluation queue for 4070 Ti.
+
+Default priority order (fast risk validation first):
+    1. iasffm       (Variant 2: +IA-SFFM)
+    2. adcff_iasffm (Variant 6: +ADCFF + IA-SFFM full model)
+    3. adcff        (Variant 5: +ADCFF = DySample + EMA)
+    4. dysample     (Variant 3: +DySample)
+    5. ema          (Variant 4: +EMA)
+
+Usage (after Step 1 anti-overfitting probe decides which frozen recipe to lock):
+    python -u experiments_ch3/run_ch3_queue.py \
+        --recipe baseline \
+        --data /home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/tomato_clean_v2.yaml \
+        --device 0 --seed 0
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from experiments_ch3.common_eval import (
+    evaluate_val_predictions,
+    parse_results_csv,
+    sha256_file,
+    verify_dataset_v2,
+    write_diagnosis_markdown,
+)
+from experiments_ch3.publish import publish_result
+from tools.ch3_weight_remap import VARIANT_REGISTRY
+
+RECIPE_MAP = {
+    'baseline': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
+    'anti_overfit': ROOT / 'configs/train-r18-anti-overfit.yaml',
+}
+
+DEFAULT_PRIORITY_QUEUE = ['iasffm', 'adcff_iasffm', 'adcff', 'dysample', 'ema']
+
+BASELINE_REF = {
+    'AP50': '83.43%',
+    'AP': '71.02%',
+    'sodium_AP': '58.70%',
+    'AP_S': '39.99%',
+    'ripe_AP': '67.83%',
+}
+
+
+def run_cmd(args: list[str], env: dict) -> None:
+    print('[CMD]', ' '.join(map(str, args)), flush=True)
+    subprocess.run(list(map(str, args)), cwd=ROOT, env=env, check=True)
+
+
+def write_master_table(out_root: Path, summaries: list[dict]) -> None:
+    def pct(v):
+        return '—' if v is None else f'{v * 100:.2f}%'
+
+    lines = [
+        '# 第三章消融队列验证集总表（tomato_clean_v2, val only）',
+        '',
+        '|实验名|变体|最佳轮/总轮|AP50|AP50–95|钠黄光 AP50–95|钠黄光 ripe AP|small AP|ripe AP50–95|immature FP|',
+        '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+        '|Baseline R18 (e150_p40_seed0)|baseline|65/105|83.43%|71.02%|58.70%|53.32%|39.99%|67.83%|793|',
+    ]
+    for s in summaries:
+        lines.append(
+            f"|{s['experiment']}|{s['variant']}|{s['best_epoch']}/{s['epochs_completed']}|"
+            f"{pct(s['AP50'])}|{pct(s['AP'])}|{pct(s['sodium_AP'])}|{pct(s['sodium_ripe_AP'])}|"
+            f"{pct(s['AP_S'])}|{pct(s['ripe_AP'])}|{s['immature_bg_fp']}|"
+        )
+    (out_root / 'summary_table.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description='Run Chapter 3 ablation queue on 4070 Ti (val only).')
+    parser.add_argument('--recipe', choices=sorted(RECIPE_MAP), required=True,
+                        help='Frozen recipe selected after Step 1: baseline or anti_overfit')
+    parser.add_argument('--cfg', help='Optional explicit training YAML overriding --recipe')
+    parser.add_argument('--variants', nargs='+', default=DEFAULT_PRIORITY_QUEUE,
+                        choices=sorted(VARIANT_REGISTRY))
+    parser.add_argument(
+        '--data',
+        default='/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/tomato_clean_v2.yaml',
+    )
+    parser.add_argument('--weights', default=str(ROOT / 'weights/rtdetr-r18.pt'))
+    parser.add_argument('--device', default='0')
+    parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--backbone-lr-mult', type=float, default=1.0)
+    parser.add_argument('--out-root', default=str(ROOT / 'runs_ch3'))
+    parser.add_argument('--publish', action='store_true', help='Archive completed runs on thesis/ch3-code')
+    parser.add_argument('--skip-verify', action='store_true')
+    parser.add_argument('--skip-dataset-verify', action='store_true')
+    args = parser.parse_args()
+
+    data_yaml = Path(args.data).resolve()
+    ds_dir = data_yaml.parent
+    cfg_path = Path(args.cfg).resolve() if args.cfg else RECIPE_MAP[args.recipe].resolve()
+    weights_path = Path(args.weights).resolve()
+    out_root = Path(args.out_root).resolve()
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    env = dict(
+        os.environ,
+        PYTHONPATH=str(ROOT) + (os.pathsep + os.environ['PYTHONPATH'] if os.environ.get('PYTHONPATH') else ''),
+        YOLO_AUTOINSTALL='false',
+        PYTHONUNBUFFERED='1',
+        OMP_NUM_THREADS='2',
+        OPENBLAS_NUM_THREADS='2',
+    )
+
+    if not args.skip_dataset_verify:
+        verify_dataset_v2(ds_dir, data_yaml)
+        print('[OK] Verified frozen tomato_clean_v2 integrity and zero cross-split hash leakage.', flush=True)
+
+    # Mandatory pre-flight 6-point check before spending GPU hours
+    if not args.skip_verify:
+        run_cmd([
+            sys.executable, '-u', str(ROOT / 'tools/verify_chapter3.py'),
+            '--weights', str(weights_path),
+            '--check-onnx',
+        ], env=env)
+
+    recipe_hash = sha256_file(cfg_path)
+    weight_hash = sha256_file(weights_path)
+    manifest_hash = sha256_file(ds_dir / 'manifest.csv')
+    def refresh_table():
+        summaries = []
+        for label in DEFAULT_PRIORITY_QUEUE + ['baseline']:
+            path = out_root / f'r18_{label}_{args.recipe}_seed{args.seed}' / 'summary.json'
+            if path.exists():
+                record = json.loads(path.read_text())
+                if (record['recipe_sha256'], record['pretrained_sha256'], record['dataset_manifest_sha256'], record['backbone_lr_mult']) != (recipe_hash, weight_hash, manifest_hash, args.backbone_lr_mult):
+                    raise ValueError(f'Run inputs differ from stored result: {path}')
+                summaries.append(record)
+        write_master_table(out_root, summaries)
+    refresh_table()
+    for variant in args.variants:
+        exp_name = f'r18_{variant}_{args.recipe}_seed{args.seed}'
+        exp_dir = out_root / exp_name
+        train_dir = exp_dir / 'train' / exp_name
+        summary_file = exp_dir / 'summary.json'
+
+        if summary_file.is_file():
+            print(f'[SKIP] Completed experiment found: {exp_name}', flush=True)
+            if args.publish:
+                publish_result(ROOT, exp_dir)
+            continue
+
+        if train_dir.exists():
+            raise FileExistsError(
+                f'Incomplete run directory exists (inspect or remove before rerunning): {train_dir}'
+            )
+        exp_dir.mkdir(parents=True, exist_ok=True)
+
+        print(f'\n==================== STARTING {exp_name} ====================', flush=True)
+        run_cmd([
+            sys.executable, '-u', str(ROOT / 'train_ch3.py'),
+            '--variant', variant,
+            '--data', str(data_yaml),
+            '--cfg', str(cfg_path),
+            '--weights', str(weights_path),
+            '--device', str(args.device),
+            '--seed', str(args.seed),
+            '--backbone-lr-mult', str(args.backbone_lr_mult),
+            '--project', str(train_dir.parent),
+            '--name', exp_name,
+        ], env=env)
+
+        best_pt = train_dir / 'weights' / 'best.pt'
+        results_csv = train_dir / 'results.csv'
+        if not best_pt.is_file():
+            raise FileNotFoundError(f'Missing best.pt for {exp_name}: {best_pt}')
+
+        val_gt = exp_dir / 'val_gt.json'
+        run_cmd([
+            sys.executable, str(ROOT / 'tools/yolo_to_coco.py'),
+            '--data', str(data_yaml),
+            '--split', 'val',
+            '--output', str(val_gt),
+        ], env=env)
+
+        val_dir = exp_dir / 'inference'
+        run_cmd([
+            sys.executable, str(ROOT / 'val.py'),
+            '--weights', str(best_pt),
+            '--data', str(data_yaml),
+            '--split', 'val',
+            '--device', str(args.device),
+            '--batch', '8',
+            '--project', str(val_dir),
+            '--name', 'r18_val',
+        ], env=env)
+
+        diag_json = exp_dir / 'diagnosis.json'
+        diag = evaluate_val_predictions(val_gt, val_dir / 'r18_val' / 'predictions.json', diag_json)
+        write_diagnosis_markdown(exp_name, diag, results_csv, exp_dir / '验证集诊断.md', baseline_ref=BASELINE_REF)
+
+        history = parse_results_csv(results_csv)
+        best_row = max(history, key=lambda r: float(r['metrics/mAP50-95(B)']))
+        summary = {
+            'experiment': exp_name,
+            'variant': variant,
+            'recipe': args.recipe,
+            'recipe_sha256': recipe_hash,
+            'dataset_manifest_sha256': manifest_hash,
+            'backbone_lr_mult': args.backbone_lr_mult,
+            'code_commit': subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
+            'pretrained_sha256': sha256_file(weights_path),
+            'seed': args.seed,
+            'epochs_completed': len(history),
+            'best_epoch': int(float(best_row['epoch'])),
+            'AP50': diag['whole_coco']['AP50'],
+            'AP': diag['whole_coco']['AP'],
+            'AP_S': diag['whole_coco']['AP_S'],
+            'sodium_AP': diag['lights'].get('钠黄光', {}).get('coco', {}).get('AP'),
+            'sodium_ripe_AP': diag.get('sodium_ripe_ap'),
+            'ripe_AP': diag['categories']['ripe']['AP'],
+            'immature_bg_fp': int(diag['confusion']['matrix'][3][0]),
+            'evaluated': 'val only',
+        }
+        summary_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        refresh_table()
+        if args.publish:
+            publish_result(ROOT, exp_dir)
+        print(f'[DONE] {exp_name} | AP50={summary["AP50"]*100:.2f}% AP50-95={summary["AP"]*100:.2f}% '
+              f'sodium={summary["sodium_AP"]*100:.2f}%', flush=True)
+
+    refresh_table()
+    print(f'\nAll requested variants completed. Master table: {out_root / "summary_table.md"}', flush=True)
+
+
+if __name__ == '__main__':
+    main()

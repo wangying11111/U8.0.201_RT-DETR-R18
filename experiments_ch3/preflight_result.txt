@@ -1,0 +1,13 @@
+  [PASS] Haar recon err=4.77e-07, LL=2*AvgPool err=0.00e+00, IASFFM zero-init err=5.96e-08, DySample bilinear err=1.43e-06, EMA ref err=4.77e-07
+  Using real pretrained checkpoint: weights/rtdetr-r18.pt
+  baseline            27  20,085,340    58.29  524/533        (1, 300, 7)
+  iasffm              28  20,118,916    58.29  524/533        (1, 300, 7)
+  dysample            27  20,101,788    58.31  524/533        (1, 300, 7)
+  ema                 29  20,086,684    58.36  524/533        (1, 300, 7)
+  adcff               29  20,103,132    58.39  524/533        (1, 300, 7)
+  adcff_iasffm        30  20,136,708    58.39  524/533        (1, 300, 7)
+  [PASS] All 6 variants built, remapped 524/524 exact tensors, and passed 640x640 eval forward.
+  [PASS] 2-step losses=[223.9889, 107.6363]; all 5 new modules got finite non-zero grads; buffers untouched; differential LR split verified (351 params).
+  [PASS] fuse() pre-decoder feature max abs diffs=[1.05e-05, 4.2e-06, 3.7e-06]; fused output finite & valid.
+  [PASS] Static 640x640 ONNX opset 16 export & checker passed (80.06 MB).
+=== ALL CHAPTER 3 PRE-FLIGHT CHECKS PASSED ===

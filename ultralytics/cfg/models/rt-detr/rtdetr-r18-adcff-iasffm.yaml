@@ -1,0 +1,48 @@
+# Chapter 3 Variant 6 (Full Model): U8.0.201_RT-DETR-R18 + ADCFF + IA-SFFM (v2.1 frozen)
+# Exact layer map:
+#   11, 16 -> DySample (LP, scale=2, groups=4, dyscope=False)
+#   20     -> IA-SFFM (after X3 RepC3 at 19)
+#   22, 26 -> EMA (factor=32, after downsample Conv at 21, 25)
+#   29     -> RTDETRDecoder([20, 24, 28])
+nc: 80
+
+backbone:
+  - [-1, 1, ConvNormLayer, [32, 3, 2, None, False, 'relu']] # 0-P1/2
+  - [-1, 1, ConvNormLayer, [32, 3, 1, None, False, 'relu']] # 1
+  - [-1, 1, ConvNormLayer, [64, 3, 1, None, False, 'relu']] # 2
+  - [-1, 1, nn.MaxPool2d, [3, 2, 1]] # 3-P2/4
+
+  - [-1, 1, Blocks, [64, BasicBlock, 2, 2, 'relu']] # 4
+  - [-1, 1, Blocks, [128, BasicBlock, 2, 3, 'relu']] # 5-P3/8
+  - [-1, 1, Blocks, [256, BasicBlock, 2, 4, 'relu']] # 6-P4/16
+  - [-1, 1, Blocks, [512, BasicBlock, 2, 5, 'relu']] # 7-P5/32
+
+head:
+  - [-1, 1, Conv, [256, 1, 1, None, 1, 1, False]]  # 8 input_proj.2
+  - [-1, 1, AIFI, [1024, 8]] # 9
+  - [-1, 1, Conv, [256, 1, 1]]  # 10, Y5, lateral_convs.0
+
+  - [-1, 1, DySample, [2, 'lp', 4, False]] # 11, DySample x2
+  - [6, 1, Conv, [256, 1, 1, None, 1, 1, False]]  # 12 input_proj.1
+  - [[-2, -1], 1, Concat, [1]] # 13
+  - [-1, 3, RepC3, [256, 0.5]]  # 14, fpn_blocks.0
+  - [-1, 1, Conv, [256, 1, 1]]   # 15, Y4, lateral_convs.1
+
+  - [-1, 1, DySample, [2, 'lp', 4, False]] # 16, DySample x2
+  - [5, 1, Conv, [256, 1, 1, None, 1, 1, False]]  # 17 input_proj.0
+  - [[-2, -1], 1, Concat, [1]]  # 18 cat backbone P3
+  - [-1, 3, RepC3, [256, 0.5]]    # 19, X3, fpn_blocks.1
+
+  - [-1, 1, IASFFM, [32, 0.5, 0.5, 5, 0.1]]  # 20, IA-SFFM (256x80x80)
+
+  - [-1, 1, Conv, [256, 3, 2]]   # 21, downsample_convs.0 (baseline 20)
+  - [-1, 1, EMA, [32]]           # 22, EMA (256, g=32)
+  - [[-1, 15], 1, Concat, [1]]  # 23 cat Y4 (baseline 21)
+  - [-1, 3, RepC3, [256, 0.5]]    # 24, F4, pan_blocks.0 (baseline 22)
+
+  - [-1, 1, Conv, [256, 3, 2]]   # 25, downsample_convs.1 (baseline 23)
+  - [-1, 1, EMA, [32]]           # 26, EMA (256, g=32)
+  - [[-1, 10], 1, Concat, [1]]  # 27 cat Y5 (baseline 24)
+  - [-1, 3, RepC3, [256, 0.5]]    # 28, F5, pan_blocks.1 (baseline 25)
+
+  - [[20, 24, 28], 1, RTDETRDecoder, [nc, 256, 300, 4, 8, 3]]  # 29 (baseline 26)
