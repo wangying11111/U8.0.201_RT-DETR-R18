@@ -1,0 +1,41 @@
+{
+  "variant": "ema",
+  "yaml": "ultralytics/cfg/models/rt-detr/rtdetr-r18-ema.yaml",
+  "target_nc": 3,
+  "source_items": 533,
+  "target_items": 545,
+  "transferred_count": 524,
+  "skipped_nc_head_count": 9,
+  "skipped_nc_head_keys": [
+    "model.28.denoising_class_embed.weight",
+    "model.28.enc_score_head.weight",
+    "model.28.enc_score_head.bias",
+    "model.28.dec_score_head.0.weight",
+    "model.28.dec_score_head.0.bias",
+    "model.28.dec_score_head.1.weight",
+    "model.28.dec_score_head.1.bias",
+    "model.28.dec_score_head.2.weight",
+    "model.28.dec_score_head.2.bias"
+  ],
+  "new_module_layers": [
+    21,
+    25
+  ],
+  "new_module_keys_count": 12,
+  "new_module_keys": [
+    "model.21.gn.weight",
+    "model.21.gn.bias",
+    "model.21.conv1x1.weight",
+    "model.21.conv1x1.bias",
+    "model.21.conv3x3.weight",
+    "model.21.conv3x3.bias",
+    "model.25.gn.weight",
+    "model.25.gn.bias",
+    "model.25.conv1x1.weight",
+    "model.25.conv1x1.bias",
+    "model.25.conv3x3.weight",
+    "model.25.conv3x3.bias"
+  ],
+  "decoder_remapped": "model.26 -> model.28",
+  "strict_verified": true
+}
