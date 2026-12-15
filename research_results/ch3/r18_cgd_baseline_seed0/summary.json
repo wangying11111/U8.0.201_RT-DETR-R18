@@ -1,0 +1,21 @@
+{
+  "experiment": "r18_cgd_baseline_seed0",
+  "variant": "cgd",
+  "recipe": "baseline",
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "42a4f27a565916cccfa2c55c479788f54efe533d",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 0,
+  "epochs_completed": 63,
+  "best_epoch": 23,
+  "AP50": 0.8424728608717232,
+  "AP": 0.7070024597902007,
+  "AP_S": 0.4181914116962528,
+  "sodium_AP": 0.5769470371798472,
+  "sodium_ripe_AP": 0.48191930164756724,
+  "ripe_AP": 0.6781325230431734,
+  "immature_bg_fp": 707,
+  "evaluated": "val only"
+}

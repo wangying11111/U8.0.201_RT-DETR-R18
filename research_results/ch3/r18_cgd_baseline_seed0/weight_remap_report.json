@@ -1,0 +1,42 @@
+{
+  "variant": "cgd",
+  "yaml": "ultralytics/cfg/models/rt-detr/rtdetr-r18-cgd.yaml",
+  "target_nc": 3,
+  "source_items": 533,
+  "target_items": 549,
+  "transferred_count": 524,
+  "skipped_nc_head_count": 9,
+  "skipped_nc_head_keys": [
+    "model.26.denoising_class_embed.weight",
+    "model.26.enc_score_head.weight",
+    "model.26.enc_score_head.bias",
+    "model.26.dec_score_head.0.weight",
+    "model.26.dec_score_head.0.bias",
+    "model.26.dec_score_head.1.weight",
+    "model.26.dec_score_head.1.bias",
+    "model.26.dec_score_head.2.weight",
+    "model.26.dec_score_head.2.bias"
+  ],
+  "new_module_layers": [],
+  "new_module_keys_count": 16,
+  "new_module_keys": [
+    "model.20.spatial_gate.weight",
+    "model.20.spatial_gate.bias",
+    "model.20.comp_dw.weight",
+    "model.20.comp_dw.bias",
+    "model.20.comp_reduce.weight",
+    "model.20.comp_reduce.bias",
+    "model.20.comp_expand.weight",
+    "model.20.comp_expand.bias",
+    "model.23.spatial_gate.weight",
+    "model.23.spatial_gate.bias",
+    "model.23.comp_dw.weight",
+    "model.23.comp_dw.bias",
+    "model.23.comp_reduce.weight",
+    "model.23.comp_reduce.bias",
+    "model.23.comp_expand.weight",
+    "model.23.comp_expand.bias"
+  ],
+  "decoder_remapped": "model.26 -> model.26",
+  "strict_verified": true
+}
