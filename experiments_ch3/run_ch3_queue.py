@@ -64,14 +64,19 @@ def write_master_table(out_root: Path, summaries: list[dict]) -> None:
     lines = [
         '# 第三章消融队列验证集总表（tomato_clean_v2, val only）',
         '',
-        '|实验名|变体|最佳轮/总轮|AP50|AP50–95|钠黄光 AP50–95|钠黄光 ripe AP|small AP|ripe AP50–95|immature FP|',
-        '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|',
-        '|Baseline R18 (e150_p40_seed0)|baseline|65/105|83.43%|71.02%|58.70%|53.32%|39.99%|67.83%|793|',
+        'P、R 取 conf≥0.25、IoU=0.50 的同类别匹配结果，跨三类汇总 TP、FP、FN 后计算（micro）。'
+        'AP50 与 AP50–95 使用 COCOeval，在各置信度下计算并对三类取平均。所有指标来自 best.pt 的验证集评估。',
+        '',
+        '|实验名|变体|最佳轮/总轮|P|R|AP50|AP50–95|钠黄光 AP50–95|钠黄光 ripe AP|small AP|ripe AP50–95|immature FP|',
+        '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+        '|Baseline R18 (e150_p40_seed0)|baseline|65/105|69.46%|86.93%|83.43%|71.02%|58.70%|53.32%|39.99%|67.83%|793|',
     ]
     for s in summaries:
+        diagnosis_path = out_root / s['experiment'] / 'diagnosis.json'
+        micro = json.loads(diagnosis_path.read_text(encoding='utf-8'))['overall_point_counts']['micro']
         lines.append(
             f"|{s['experiment']}|{s['variant']}|{s['best_epoch']}/{s['epochs_completed']}|"
-            f"{pct(s['AP50'])}|{pct(s['AP'])}|{pct(s['sodium_AP'])}|{pct(s['sodium_ripe_AP'])}|"
+            f"{pct(micro['P'])}|{pct(micro['R'])}|{pct(s['AP50'])}|{pct(s['AP'])}|{pct(s['sodium_AP'])}|{pct(s['sodium_ripe_AP'])}|"
             f"{pct(s['AP_S'])}|{pct(s['ripe_AP'])}|{s['immature_bg_fp']}|"
         )
     (out_root / 'summary_table.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
