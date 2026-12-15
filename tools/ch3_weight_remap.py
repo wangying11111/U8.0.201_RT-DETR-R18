@@ -7,7 +7,7 @@ Every variant MUST transfer all 524/524 compatible pretrained tensors from weigh
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Set, Tuple, Union
 
@@ -44,6 +44,9 @@ class VariantSpec:
     # Layer indices belonging to newly introduced modules (fresh init expected)
     new_layers: Set[int]
     description: str
+    # Optional mapping: target_layer_idx -> wrapped submodule prefix (e.g. 'main.' for CGD)
+    # Keys starting with prefix map to baseline layer_map[tgt_idx]; other keys in that layer are new.
+    wrapped_conv_layers: Dict[int, str] = field(default_factory=dict)
 
     @property
     def yaml_path(self) -> Path:
@@ -141,7 +144,46 @@ VARIANT_REGISTRY: Dict[str, VariantSpec] = {
             29: 26,  # RTDETRDecoder
         },
         new_layers={11, 16, 20, 22, 26},  # DySample x2 + IASFFM + EMA x2
-        description='RT-DETR-R18 + ADCFF + IA-SFFM (Full Chapter 3 model)',
+        description='RT-DETR-R18 + ADCFF (v1 EMA) + IA-SFFM',
+    ),
+    'cgd': VariantSpec(
+        name='cgd',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-cgd.yaml',
+        num_layers=27,
+        decoder_idx=26,
+        layer_map=_identity_map(range(27)),
+        new_layers=set(),
+        wrapped_conv_layers={20: 'main.', 23: 'main.'},
+        description='RT-DETR-R18 + CGD (Bottom-Up Contrast-Guided Residual Downsampling at layers 20, 23)',
+    ),
+    'adcff_v2': VariantSpec(
+        name='adcff_v2',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-adcff-v2.yaml',
+        num_layers=27,
+        decoder_idx=26,
+        layer_map={i: i for i in range(27) if i not in (11, 16)},
+        new_layers={11, 16},
+        wrapped_conv_layers={20: 'main.', 23: 'main.'},
+        description='Section 3.1 ADCFF v2: Top-Down DySample (11, 16) + Bottom-Up CGD (20, 23)',
+    ),
+    'adcff_v2_iasffm': VariantSpec(
+        name='adcff_v2_iasffm',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-adcff-v2-iasffm.yaml',
+        num_layers=28,
+        decoder_idx=27,
+        layer_map={
+            **{i: i for i in range(20) if i not in (11, 16)},
+            21: 20,  # CGD.main <- downsample_convs.0
+            22: 21,  # Concat [-1, 15]
+            23: 22,  # F4 RepC3
+            24: 23,  # CGD.main <- downsample_convs.1
+            25: 24,  # Concat [-1, 10]
+            26: 25,  # F5 RepC3
+            27: 26,  # RTDETRDecoder
+        },
+        new_layers={11, 16, 20},
+        wrapped_conv_layers={21: 'main.', 24: 'main.'},
+        description='RT-DETR-R18 + ADCFF v2 (DySample + CGD) + IA-SFFM',
     ),
 }
 
@@ -219,7 +261,16 @@ def load_remapped_r18_weights(
             continue
 
         src_idx = spec.layer_map[tgt_idx]
-        src_key = f'model.{src_idx}.{suffix}'
+        if tgt_idx in spec.wrapped_conv_layers:
+            wrap_prefix = spec.wrapped_conv_layers[tgt_idx]
+            if suffix.startswith(wrap_prefix):
+                src_suffix = suffix[len(wrap_prefix):]
+            else:
+                new_module_keys.append(tgt_key)
+                continue
+        else:
+            src_suffix = suffix
+        src_key = f'model.{src_idx}.{src_suffix}'
 
         if tgt_idx == spec.decoder_idx and suffix in nc_skip_set:
             if src_key in src_sd and src_sd[src_key].shape == tgt_tensor.shape:
@@ -248,6 +299,11 @@ def load_remapped_r18_weights(
         if shape_mismatches:
             raise RuntimeError(f'Shape mismatches during remapping ({variant_name}): {shape_mismatches[:10]}')
         expected_tx = EXPECTED_BASELINE_TOTAL_ITEMS if target_nc == 80 else EXPECTED_TRANSFERRED_ITEMS
+        used_keys = [src for src, _ in transferred_pairs]
+        remaining = set(src_sd) - set(used_keys)
+        expected_remaining = {f'model.26.{suffix}' for suffix in nc_skip_set} if target_nc != 80 else set()
+        if len(used_keys) != len(set(used_keys)) or remaining != expected_remaining:
+            raise RuntimeError(f'Incomplete or duplicated source mapping for {variant_name}: {remaining}')
         expected_nc_skips = 0 if target_nc == 80 else len(EXPECTED_NC_SKIP_SUFFIXES)
         if len(transferred) != expected_tx:
             raise RuntimeError(

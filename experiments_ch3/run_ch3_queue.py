@@ -138,7 +138,7 @@ def main() -> None:
     manifest_hash = sha256_file(ds_dir / 'manifest.csv')
     def refresh_table():
         summaries = []
-        for label in DEFAULT_PRIORITY_QUEUE + ['baseline']:
+        for label in dict.fromkeys([*DEFAULT_PRIORITY_QUEUE, *VARIANT_REGISTRY]):
             path = out_root / f'r18_{label}_{args.recipe}_seed{args.seed}' / 'summary.json'
             if path.exists():
                 record = json.loads(path.read_text())
@@ -146,6 +146,22 @@ def main() -> None:
                     raise ValueError(f'Run inputs differ from stored result: {path}')
                 summaries.append(record)
         write_master_table(out_root, summaries)
+    def finish_result(exp_dir, variant):
+        refresh_table()
+        if variant in ('cgd', 'adcff_v2') and args.recipe == 'baseline' and args.seed == 0:
+            variants = ['dysample', 'adcff', 'cgd']
+            if variant == 'adcff_v2':
+                variants.append(variant)
+            report = exp_dir / 'CGD验证对照.md'
+            temporary = report.with_suffix('.tmp')
+            with temporary.open('w', encoding='utf-8') as output:
+                subprocess.run([sys.executable, '-m', 'experiments_ch3.compare_val_thresholds',
+                                '--runs', str(out_root), '--variants', *variants, '--details'],
+                               cwd=ROOT, env=env, stdout=output, check=True)
+            temporary.replace(report)
+        if args.publish:
+            publish_result(ROOT, exp_dir)
+
     refresh_table()
     for variant in args.variants:
         exp_name = f'r18_{variant}_{args.recipe}_seed{args.seed}'
@@ -155,8 +171,7 @@ def main() -> None:
 
         if summary_file.is_file():
             print(f'[SKIP] Completed experiment found: {exp_name}', flush=True)
-            if args.publish:
-                publish_result(ROOT, exp_dir)
+            finish_result(exp_dir, variant)
             continue
 
         best_pt = train_dir / 'weights' / 'best.pt'
@@ -244,9 +259,7 @@ def main() -> None:
             'evaluated': 'val only',
         }
         summary_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        refresh_table()
-        if args.publish:
-            publish_result(ROOT, exp_dir)
+        finish_result(exp_dir, variant)
         print(f'[DONE] {exp_name} | AP50={summary["AP50"]*100:.2f}% AP50-95={summary["AP"]*100:.2f}% '
               f'sodium={summary["sodium_AP"]*100:.2f}%', flush=True)
 

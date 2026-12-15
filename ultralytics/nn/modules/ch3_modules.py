@@ -9,6 +9,9 @@ Includes:
   - DySample: Dynamic point-based upsampling (Liu et al., ICCV 2023, LP style).
   - EMA: Efficient Multi-Scale Attention with Cross-Spatial Learning (Ouyang et al., ICASSP 2023),
          implemented with ONNX/TensorRT-safe ReduceMean equivalents of AdaptiveAvgPool2d.
+  - CGD: Contrast-Guided Residual Downsampling (ADCFF v2 Bottom-Up branch),
+         preserving pretrained Conv(3x3, s=2) while adding a zero-initialized
+         (MaxPool - AvgPool) local feature contrast gate & bottleneck compensation.
 """
 from __future__ import annotations
 
@@ -16,7 +19,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-__all__ = ('IASFFM', 'DySample', 'EMA')
+from .conv import Conv
+
+__all__ = ('IASFFM', 'DySample', 'EMA', 'CGD')
 
 
 class IASFFM(nn.Module):
@@ -260,3 +265,61 @@ class EMA(nn.Module):
         x22 = x1.reshape(b * self.groups, c_g, h * w)                     # (B*g, c_g, H*W)
         weights = (torch.matmul(x11, x12) + torch.matmul(x21, x22)).reshape(b * self.groups, 1, h, w)
         return (group_x * weights.sigmoid()).reshape(b, c, h, w)
+
+
+class CGD(nn.Module):
+    """Contrast-Guided Residual Downsampling (ADCFF v2 Bottom-Up branch).
+
+    Retains the exact pretrained `Conv(c1, c2, k=3, s=2)` as `self.main` so all
+    524/533 pretrained weights transfer cleanly and BaseModel.fuse() fuses `self.main`
+    automatically. Adds a normalization-free local feature contrast branch:
+        F_diff = MaxPool2d(2, 2)(x) - AvgPool2d(2, 2)(x)  (>= 0; ~0 on uniform leaves)
+        gate   = 1 + alpha * tanh(spatial_gate(F_diff))   (zero-init -> 1.0 identity)
+        comp   = comp_expand(SiLU(comp_reduce(comp_dw(F_diff))))  (zero-init -> 0.0)
+        y      = main(x) * gate + comp
+    """
+
+    def __init__(
+        self,
+        c1: int,
+        c2: int,
+        reduction: int = 4,
+        alpha: float = 0.5,
+    ) -> None:
+        super().__init__()
+        self.c1 = int(c1)
+        self.c2 = int(c2)
+        self.alpha = float(alpha)
+        c_mid = max(16, self.c1 // int(reduction))
+
+        # Exact pretrained Conv(3x3, s=2) main path (auto-fused by BaseModel.fuse())
+        self.main = Conv(self.c1, self.c2, k=3, s=2)
+
+        # Local feature contrast on aligned 2x2 windows
+        self.max_pool = nn.MaxPool2d(kernel_size=2, stride=2)
+        self.avg_pool = nn.AvgPool2d(kernel_size=2, stride=2)
+
+        # Bounded spatial re-weighting gate (zero-init -> exact identity 1.0 at step 0)
+        self.spatial_gate = nn.Conv2d(self.c1, 1, kernel_size=1, bias=True)
+        nn.init.zeros_(self.spatial_gate.weight)
+        nn.init.zeros_(self.spatial_gate.bias)
+
+        # Lightweight depthwise-separable bottleneck detail compensation (zero-init output -> 0.0 at step 0)
+        self.comp_dw = nn.Conv2d(self.c1, self.c1, kernel_size=3, stride=1, padding=1, groups=self.c1, bias=True)
+        self.comp_reduce = nn.Conv2d(self.c1, c_mid, kernel_size=1, stride=1, padding=0, bias=True)
+        self.comp_act = nn.SiLU(inplace=False)
+        self.comp_expand = nn.Conv2d(c_mid, self.c2, kernel_size=1, stride=1, padding=0, bias=True)
+        nn.init.zeros_(self.comp_expand.weight)
+        nn.init.zeros_(self.comp_expand.bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        main_out = self.main(x)
+        _, _, h, w = x.shape
+        pad_h = h % 2
+        pad_w = w % 2
+        x_pool = F.pad(x, (0, pad_w, 0, pad_h), mode='replicate') if (pad_h or pad_w) else x
+        f_diff = self.max_pool(x_pool) - self.avg_pool(x_pool)
+
+        gate = 1.0 + self.alpha * torch.tanh(self.spatial_gate(f_diff))
+        comp = self.comp_expand(self.comp_act(self.comp_reduce(self.comp_dw(f_diff))))
+        return main_out * gate + comp

@@ -14,3 +14,15 @@ python -u experiments_ch3/run_ch3_queue.py --recipe baseline --variants iasffm a
 完整模型在第 20 层校准 X3，在第 11、16 层动态上采样，在第 22、26 层进行下采样后的重标定。Haar 按空间频率分解特征；低频仍含果实颜色，高频也含纹理与噪声。0.5–1.5 约束的是乘数；平移 beta 与外层可学习 lambda 未硬限幅。初始化近似恒等的验证适用于 IA-SFFM；DySample 的零偏移参照为双线性插值，EMA 会改变初始特征。照明鲁棒性与成熟度保持须由实验检验。
 
 锁定 R18 的验证 AP50–95 为 71.02%，small AP 为 39.99%，钠黄光 AP 为 58.70%，钠黄光 ripe AP 为 53.32%。YOLOv8m 为 72.76%。自检中的 GFLOPs 为框架估算，静态 ONNX 图检查覆盖完整模型的批量 1、640×640、opset 16。
+
+## CGD 下采样对照（v2）
+
+```bash
+python -u experiments_ch3/run_ch3_queue.py --recipe baseline --variants cgd adcff_v2 --device 0 --seed 0 --publish
+```
+
+CGD 保留第 20、23 层的预训练卷积，初始化时两条新增支路对输出的改变量为零。池化差值表征局部特征变化，果实边缘、叶脉或高光都可能形成响应。静态 ONNX 自检覆盖注册的九种模型，目标工控机的 TensorRT INT8 需另行实测。
+
+旧实验在相同召回率下，EMA 单独使用时的总 FP 在 80% 档与基线相同，在 85%、87% 档低于基线；旧 ADCFF 在三档均高于基线。现有数据不能把这些差异单独归因于归一化或绿叶背景。
+
+每组完成后生成 `CGD验证对照.md`。比较单支路时使用 CGD 相对基线的变化。组合模型同时优于两条单支路且加法交互项为正，才支持本次验证中出现超加性收益。各光照、成熟度、尺度和相同召回率下的 FP 分开报告。

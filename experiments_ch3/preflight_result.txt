@@ -1,4 +1,4 @@
-  [PASS] Haar recon err=4.77e-07, LL=2*AvgPool err=0.00e+00, IASFFM zero-init err=5.96e-08, DySample bilinear err=1.43e-06, EMA ref err=4.77e-07
+  [PASS] Haar recon err=4.77e-07, LL=2*AvgPool err=0.00e+00, IASFFM zero-init err=5.96e-08, DySample bilinear err=1.43e-06, EMA ref err=4.77e-07, CGD zero-init err=0.00e+00
   Using real pretrained checkpoint: weights/rtdetr-r18.pt
   baseline            27  20,085,340    58.29  524/533        (1, 300, 7)
   iasffm              28  20,118,916    58.29  524/533        (1, 300, 7)
@@ -6,8 +6,36 @@
   ema                 29  20,086,684    58.36  524/533        (1, 300, 7)
   adcff               29  20,103,132    58.39  524/533        (1, 300, 7)
   adcff_iasffm        30  20,136,708    58.39  524/533        (1, 300, 7)
-  [PASS] All 6 variants built, remapped 524/524 exact tensors, and passed 640x640 eval forward.
-  [PASS] 2-step losses=[223.9889, 107.6363]; all 5 new modules got finite non-zero grads; buffers untouched; differential LR split verified (351 params).
-  [PASS] fuse() pre-decoder feature max abs diffs=[1.05e-05, 4.2e-06, 3.7e-06]; fused output finite & valid.
-  [PASS] Static 640x640 ONNX opset 16 export & checker passed (80.06 MB).
+  cgd                 27  20,157,150    58.43  524/533        (1, 300, 7)
+  adcff_v2            27  20,173,598    58.46  524/533        (1, 300, 7)
+  adcff_v2_iasffm     28  20,207,174    58.46  524/533        (1, 300, 7)
+  [PASS] All 9 variants built, remapped 524/524 exact tensors, and passed 640x640 eval forward.
+  [PASS] baseline: 2-step losses=[212.9425, 91.905]; all new layers received finite non-zero grads.
+  [PASS] iasffm: 2-step losses=[254.8096, 125.1365]; all new layers received finite non-zero grads.
+  [PASS] dysample: 2-step losses=[175.7911, 92.0518]; all new layers received finite non-zero grads.
+  [PASS] ema: 2-step losses=[235.4684, 101.7543]; all new layers received finite non-zero grads.
+  [PASS] adcff: 2-step losses=[251.978, 118.8017]; all new layers received finite non-zero grads.
+  [PASS] adcff_iasffm: 2-step losses=[224.417, 103.7723]; all new layers received finite non-zero grads.
+  [PASS] cgd: 2-step losses=[286.9951, 107.5428]; all new layers received finite non-zero grads.
+  [PASS] adcff_v2: 2-step losses=[255.979, 129.403]; all new layers received finite non-zero grads.
+  [PASS] adcff_v2_iasffm: 2-step losses=[261.4916, 118.121]; all new layers received finite non-zero grads.
+  [PASS] Differential LR split verified (355 params).
+  [PASS] baseline fuse() max abs diffs=[1e-05, 5.7e-06, 4.4e-06].
+  [PASS] baseline static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] iasffm fuse() max abs diffs=[1e-05, 5.4e-06, 4.2e-06].
+  [PASS] iasffm static 640x640 ONNX opset 16 passed (79.96 MB).
+  [PASS] dysample fuse() max abs diffs=[1.29e-05, 6.9e-06, 5.8e-06].
+  [PASS] dysample static 640x640 ONNX opset 16 passed (79.86 MB).
+  [PASS] ema fuse() max abs diffs=[1e-05, 4.3e-06, 3.3e-06].
+  [PASS] ema static 640x640 ONNX opset 16 passed (79.80 MB).
+  [PASS] adcff fuse() max abs diffs=[1.19e-05, 6.2e-06, 3.8e-06].
+  [PASS] adcff static 640x640 ONNX opset 16 passed (79.88 MB).
+  [PASS] adcff_iasffm fuse() max abs diffs=[1.1e-05, 4.4e-06, 3.6e-06].
+  [PASS] adcff_iasffm static 640x640 ONNX opset 16 passed (80.06 MB).
+  [PASS] cgd fuse() max abs diffs=[1e-05, 5.7e-06, 4.4e-06].
+  [PASS] cgd static 640x640 ONNX opset 16 passed (80.01 MB).
+  [PASS] adcff_v2 fuse() max abs diffs=[1.43e-05, 6e-06, 7.3e-06].
+  [PASS] adcff_v2 static 640x640 ONNX opset 16 passed (80.09 MB).
+  [PASS] adcff_v2_iasffm fuse() max abs diffs=[1.19e-05, 6e-06, 3.9e-06].
+  [PASS] adcff_v2_iasffm static 640x640 ONNX opset 16 passed (80.26 MB).
 === ALL CHAPTER 3 PRE-FLIGHT CHECKS PASSED ===
