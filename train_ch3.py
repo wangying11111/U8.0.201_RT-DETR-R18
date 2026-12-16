@@ -104,12 +104,6 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             f.write(json.dumps(record) + '\n')
         LOGGER.info(f'[Resume] {record}')
 
-    def _setup_train(self, world_size):
-        super()._setup_train(world_size)
-        if self.resume:
-            # 8.0.201 saves AFTER the end-of-epoch scheduler step.
-            self.scheduler.last_epoch = self.start_epoch
-
     def _apply_ch3_training_config(self, model) -> dict:
         spec = VARIANT_REGISTRY[self.ch3_variant]
         o2m_nq = int(self.ch3_training_overrides.get('o2m_num_queries', spec.o2m_num_queries))
