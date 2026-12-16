@@ -1,0 +1,6574 @@
+{
+  "protocol": {
+    "split": "val only",
+    "predictions_floor": 0.001,
+    "report_confidence": 0.25,
+    "iou": 0.5,
+    "max_dets": 100,
+    "pr": "COCOeval class-aware matches, fixed threshold; micro aggregated across classes",
+    "confusion": "class-agnostic score-ordered greedy IoU >= 0.5; rows GT, columns prediction",
+    "scale": "COCO original image bbox area <32^2, 32^2..96^2, >=96^2 pixels"
+  },
+  "whole_coco": {
+    "AP": 0.6970444740816565,
+    "AP50": 0.8262480869338358,
+    "AP75": 0.7814113370745306,
+    "AP_S": 0.39867469862166816,
+    "AP_M": 0.7209580800244906,
+    "AP_L": 0.6652103304063254,
+    "AR1": 0.22741425256769005,
+    "AR10": 0.7551335264631868,
+    "AR100": 0.8062366704373499,
+    "AR_S": 0.711214993822505,
+    "AR_M": 0.8141292634575966,
+    "AR_L": 0.7935188827694728
+  },
+  "sodium_ripe_ap": 0.48415967636228463,
+  "overall_point_counts": {
+    "micro": {
+      "TP": 3105,
+      "FP": 1499,
+      "FN": 477,
+      "GT": 3582,
+      "P": 0.6744135534317984,
+      "R": 0.8668341708542714
+    },
+    "per_class": {
+      "immature": {
+        "TP": 1541,
+        "FP": 794,
+        "FN": 189,
+        "GT": 1730,
+        "P": 0.6599571734475375,
+        "R": 0.8907514450867052
+      },
+      "half": {
+        "TP": 837,
+        "FP": 378,
+        "FN": 124,
+        "GT": 961,
+        "P": 0.6888888888888889,
+        "R": 0.8709677419354839
+      },
+      "ripe": {
+        "TP": 727,
+        "FP": 327,
+        "FN": 164,
+        "GT": 891,
+        "P": 0.6897533206831119,
+        "R": 0.8159371492704826
+      }
+    }
+  },
+  "lights": {
+    "人工光": {
+      "images": 97,
+      "coco": {
+        "AP": 0.7433851272642947,
+        "AP50": 0.8763214888578992,
+        "AP75": 0.8427079834375616,
+        "AP_S": 0.4779984495562889,
+        "AP_M": 0.7567552361320883,
+        "AP_L": null,
+        "AR1": 0.2481339456432669,
+        "AR10": 0.7788068150778477,
+        "AR100": 0.806886199125922,
+        "AR_S": 0.7121125043538837,
+        "AR_M": 0.8107308513741098,
+        "AR_L": null
+      },
+      "point_counts": {
+        "micro": {
+          "TP": 860,
+          "FP": 230,
+          "FN": 87,
+          "GT": 947,
+          "P": 0.7889908256880734,
+          "R": 0.9081309398099261
+        },
+        "per_class": {
+          "immature": {
+            "TP": 505,
+            "FP": 127,
+            "FN": 18,
+            "GT": 523,
+            "P": 0.7990506329113924,
+            "R": 0.9655831739961759
+          },
+          "half": {
+            "TP": 209,
+            "FP": 64,
+            "FN": 15,
+            "GT": 224,
+            "P": 0.7655677655677655,
+            "R": 0.9330357142857143
+          },
+          "ripe": {
+            "TP": 146,
+            "FP": 39,
+            "FN": 54,
+            "GT": 200,
+            "P": 0.7891891891891892,
+            "R": 0.73
+          }
+        }
+      }
+    },
+    "微弱光": {
+      "images": 97,
+      "coco": {
+        "AP": 0.8009335273761973,
+        "AP50": 0.936450408998632,
+        "AP75": 0.9020636090217391,
+        "AP_S": 0.5527345591702028,
+        "AP_M": 0.8075810202260326,
+        "AP_L": null,
+        "AR1": 0.5599773242630384,
+        "AR10": 0.8471277399848828,
+        "AR100": 0.8580498866213151,
+        "AR_S": 0.725,
+        "AR_M": 0.8598757171356702,
+        "AR_L": null
+      },
+      "point_counts": {
+        "micro": {
+          "TP": 224,
+          "FP": 60,
+          "FN": 14,
+          "GT": 238,
+          "P": 0.7887323943661971,
+          "R": 0.9411764705882353
+        },
+        "per_class": {
+          "immature": {
+            "TP": 121,
+            "FP": 50,
+            "FN": 5,
+            "GT": 126,
+            "P": 0.7076023391812866,
+            "R": 0.9603174603174603
+          },
+          "half": {
+            "TP": 59,
+            "FP": 9,
+            "FN": 4,
+            "GT": 63,
+            "P": 0.8676470588235294,
+            "R": 0.9365079365079365
+          },
+          "ripe": {
+            "TP": 44,
+            "FP": 1,
+            "FN": 5,
+            "GT": 49,
+            "P": 0.9777777777777777,
+            "R": 0.8979591836734694
+          }
+        }
+      }
+    },
+    "自然光": {
+      "images": 95,
+      "coco": {
+        "AP": 0.704360165813661,
+        "AP50": 0.822420464047204,
+        "AP75": 0.7894616439799944,
+        "AP_S": 0.3927510325167392,
+        "AP_M": 0.7343544680498473,
+        "AP_L": 0.8554455445544554,
+        "AR1": 0.1529349747533702,
+        "AR10": 0.7425880622991158,
+        "AR100": 0.812743920765807,
+        "AR_S": 0.7337380116959064,
+        "AR_M": 0.8207584699503824,
+        "AR_L": 0.8583333333333334
+      },
+      "point_counts": {
+        "micro": {
+          "TP": 1387,
+          "FP": 735,
+          "FN": 231,
+          "GT": 1618,
+          "P": 0.6536286522148916,
+          "R": 0.8572311495673671
+        },
+        "per_class": {
+          "immature": {
+            "TP": 536,
+            "FP": 332,
+            "FN": 84,
+            "GT": 620,
+            "P": 0.6175115207373272,
+            "R": 0.864516129032258
+          },
+          "half": {
+            "TP": 390,
+            "FP": 143,
+            "FN": 92,
+            "GT": 482,
+            "P": 0.7317073170731707,
+            "R": 0.8091286307053942
+          },
+          "ripe": {
+            "TP": 461,
+            "FP": 260,
+            "FN": 55,
+            "GT": 516,
+            "P": 0.6393897364771152,
+            "R": 0.8934108527131783
+          }
+        }
+      }
+    },
+    "钠黄光": {
+      "images": 96,
+      "coco": {
+        "AP": 0.5743111730571425,
+        "AP50": 0.7292603398479179,
+        "AP75": 0.6340778469627698,
+        "AP_S": 0.37962504622319604,
+        "AP_M": 0.5859271276847711,
+        "AP_L": 0.6631137144181402,
+        "AR1": 0.2908986065202172,
+        "AR10": 0.6931096061586842,
+        "AR100": 0.7507868899849648,
+        "AR_S": 0.6272652785810682,
+        "AR_M": 0.7617228028840933,
+        "AR_L": 0.7842432950191572
+      },
+      "point_counts": {
+        "micro": {
+          "TP": 634,
+          "FP": 474,
+          "FN": 145,
+          "GT": 779,
+          "P": 0.572202166064982,
+          "R": 0.8138639281129654
+        },
+        "per_class": {
+          "immature": {
+            "TP": 379,
+            "FP": 285,
+            "FN": 82,
+            "GT": 461,
+            "P": 0.5707831325301205,
+            "R": 0.8221258134490239
+          },
+          "half": {
+            "TP": 179,
+            "FP": 162,
+            "FN": 13,
+            "GT": 192,
+            "P": 0.5249266862170088,
+            "R": 0.9322916666666666
+          },
+          "ripe": {
+            "TP": 76,
+            "FP": 27,
+            "FN": 50,
+            "GT": 126,
+            "P": 0.7378640776699029,
+            "R": 0.6031746031746031
+          }
+        }
+      }
+    }
+  },
+  "categories": {
+    "immature": {
+      "gt": 1730,
+      "AP": 0.7380594804187691,
+      "AP50": 0.8805888137604158,
+      "TP": 1541,
+      "FP": 794,
+      "FN": 189,
+      "GT": 1730,
+      "P": 0.6599571734475375,
+      "R": 0.8907514450867052
+    },
+    "half": {
+      "gt": 961,
+      "AP": 0.7153643097191543,
+      "AP50": 0.8290698818503064,
+      "TP": 837,
+      "FP": 378,
+      "FN": 124,
+      "GT": 961,
+      "P": 0.6888888888888889,
+      "R": 0.8709677419354839
+    },
+    "ripe": {
+      "gt": 891,
+      "AP": 0.637709632107046,
+      "AP50": 0.7690855651907852,
+      "TP": 727,
+      "FP": 327,
+      "FN": 164,
+      "GT": 891,
+      "P": 0.6897533206831119,
+      "R": 0.8159371492704826
+    }
+  },
+  "confusion": {
+    "labels": [
+      "immature",
+      "half",
+      "ripe",
+      "background"
+    ],
+    "matrix": [
+      [
+        1541,
+        27,
+        0,
+        162
+      ],
+      [
+        37,
+        836,
+        51,
+        37
+      ],
+      [
+        0,
+        113,
+        727,
+        51
+      ],
+      [
+        757,
+        239,
+        276,
+        0
+      ]
+    ]
+  },
+  "unmatched_gt_by_light_class_size": {
+    "人工光": {
+      "ripe_small": 8,
+      "immature_medium": 15,
+      "immature_small": 3,
+      "ripe_medium": 5,
+      "half_small": 2,
+      "half_medium": 1
+    },
+    "微弱光": {
+      "immature_medium": 4,
+      "ripe_medium": 2,
+      "half_medium": 3,
+      "immature_small": 1
+    },
+    "自然光": {
+      "immature_medium": 52,
+      "immature_small": 28,
+      "ripe_medium": 19,
+      "half_small": 7,
+      "half_medium": 12,
+      "ripe_small": 7
+    },
+    "钠黄光": {
+      "half_medium": 5,
+      "immature_small": 12,
+      "half_large": 6,
+      "immature_medium": 45,
+      "immature_large": 2,
+      "ripe_medium": 8,
+      "ripe_small": 2,
+      "half_small": 1
+    }
+  },
+  "errors": [
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_101.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8705556700502256,
+      "score": 0.8066,
+      "gt_bbox": [
+        948.9996790885925,
+        471.99996650218964,
+        62.00064182281494,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_101.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8703304080393076,
+      "score": 0.77464,
+      "gt_bbox": [
+        881.0003280639648,
+        168.00011202692986,
+        40.99967956542969,
+        41.999758780002594
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_101.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8661521951859829,
+      "score": 0.66955,
+      "gt_bbox": [
+        911.999397277832,
+        464.00003403425217,
+        39.00032043457031,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_102.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9300214212170788,
+      "score": 0.90035,
+      "gt_bbox": [
+        868.0000233650208,
+        168.00013080239296,
+        35.000319480895996,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_102.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9380375393282371,
+      "score": 0.799,
+      "gt_bbox": [
+        891.999397277832,
+        461.9998785853386,
+        39.00032043457031,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_102.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        456.9996726512909,
+        274.99968856573105,
+        22.00063943862915,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_103.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9076015325122636,
+      "score": 0.91153,
+      "gt_bbox": [
+        852.0006108283997,
+        167.99975395202637,
+        35.999999046325684,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_120.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        847.0003437995911,
+        424.0000605583191,
+        75.000319480896,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_145.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8428091374523707,
+      "score": 0.44458,
+      "gt_bbox": [
+        1009.0003502368927,
+        507.9999576508999,
+        37.99936056137085,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_145.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        461.99936628341675,
+        34.999917447566986,
+        24.000000953674316,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_146.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        514.9996638298035,
+        230.00003457069397,
+        42.00064182281494,
+        46.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_147.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.7475105878342632,
+      "score": 0.56229,
+      "gt_bbox": [
+        968.000602722168,
+        506.9998785853386,
+        40.99967956542969,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_148.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6698945755138348,
+      "score": 0.7039,
+      "gt_bbox": [
+        957.9993510246277,
+        507.999619692564,
+        43.00032138824463,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_148.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        442.99968004226685,
+        212.99975395202637,
+        74.00063991546631,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_149.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.5261223898361183,
+      "score": 0.43828,
+      "gt_bbox": [
+        940.0000071525574,
+        503.99999409914017,
+        43.00032138824463,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_149.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        849.0009450912476,
+        331.99991315603256,
+        49.99936103820801,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_150.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        926.0006093978882,
+        507.00022861361504,
+        49.99936103820801,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_155.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        326.0006248950958,
+        88.9999209344387,
+        36.99968099594116,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_155.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        337.9993522167206,
+        125.99999517202377,
+        22.00063943862915,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_156.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        728.000602722168,
+        317.99952909350395,
+        40.99967956542969,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_158.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        356.99968814849854,
+        225.0,
+        30.000638961791992,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_160.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        287.99999237060547,
+        146.9998785853386,
+        59.00032043457031,
+        52.999919056892395
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_161.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        268.0000042915344,
+        146.00016295909882,
+        57.99935817718506,
+        54.00000214576721
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_162.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        244.9996829032898,
+        143.00027579069138,
+        64.00000095367432,
+        52.999919056892395
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_163.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        240.00000715255737,
+        144.00035619735718,
+        62.00064182281494,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_165.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        220.9996747970581,
+        141.0001176595688,
+        67.00032234191895,
+        55.000079870224
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_166.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        196.999671459198,
+        151.99991583824158,
+        64.00000095367432,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_167.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        701.9999778270721,
+        520.0001822412014,
+        23.000319004058838,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_170.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        631.0003352165222,
+        492.00011149048805,
+        24.000000953674316,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_170.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        659.9999701976776,
+        514.9998150765896,
+        22.00063943862915,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_335.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        954.9997174739838,
+        274.99966979026794,
+        31.00032091140747,
+        20.000159740447998
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_338.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        0.0,
+        227.99987643957138,
+        62.00064182281494,
+        48.00023853778839
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_344.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        896.9997179508209,
+        268.9995561540127,
+        28.99967908859253,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_347.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        874.0000224113464,
+        264.0002330392599,
+        24.999680519104004,
+        18.0000002682209
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_349.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        1103.9999771118164,
+        101.99951648712158,
+        19.000320434570312,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_350.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        1081.9993895292282,
+        100.00044196844101,
+        16.00000023841858,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_351.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        287.00031995773315,
+        218.00015330314636,
+        24.000000953674316,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_694.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        364.9990236759186,
+        627.9998485744,
+        26.000640392303467,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_82.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9320267415928062,
+      "score": 0.55131,
+      "gt_bbox": [
+        1209.0003442764282,
+        483.9998356997967,
+        71.00031852722168,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_82.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1132.000617980957,
+        165.99959582090378,
+        40.99967956542969,
+        47.000160813331604
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_83.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6200342957734177,
+      "score": 0.3031,
+      "gt_bbox": [
+        1108.0000150203705,
+        190.00007718801498,
+        32.00000047683716,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_83.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1212.0006096363068,
+        438.0001375079155,
+        37.99936056137085,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_84.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9310763794482314,
+      "score": 0.52202,
+      "gt_bbox": [
+        1176.9996500015259,
+        483.00013214349747,
+        70.00063896179199,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_85.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.5783412983044419,
+      "score": 0.6686,
+      "gt_bbox": [
+        1078.9996719360352,
+        191.99952453374863,
+        39.00032043457031,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_85.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9372537891434995,
+      "score": 0.52411,
+      "gt_bbox": [
+        1162.9996800422668,
+        483.9998356997967,
+        74.00063991546631,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_85.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1175.0003051757812,
+        436.00031062960625,
+        40.0,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_86.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.7672105814085383,
+      "score": 0.79976,
+      "gt_bbox": [
+        1066.0000228881836,
+        177.00012356042862,
+        40.99967956542969,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_86.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8627333269068921,
+      "score": 0.60815,
+      "gt_bbox": [
+        1147.9993677139282,
+        484.00019377470016,
+        71.00031852722168,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_86.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8330223558953654,
+      "score": 0.37767,
+      "gt_bbox": [
+        1157.9999995231628,
+        436.00031062960625,
+        44.000000953674316,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_88.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6973152501067645,
+      "score": 0.79381,
+      "gt_bbox": [
+        1038.9996564388275,
+        175.99967166781425,
+        32.999680042266846,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_88.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.834284182842375,
+      "score": 0.2804,
+      "gt_bbox": [
+        1062.0000386238098,
+        476.99998766183853,
+        56.99967861175537,
+        22.999679446220398
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_90.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9461263528429318,
+      "score": 0.81144,
+      "gt_bbox": [
+        1017.9999995231628,
+        173.99986892938614,
+        44.000000953674316,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_90.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8845266919579975,
+      "score": 0.58478,
+      "gt_bbox": [
+        1103.9999914169312,
+        478.000098913908,
+        68.99968147277832,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_90.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1055.9999990463257,
+        474.0001045167446,
+        48.00000190734863,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_91.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8212191429042974,
+      "score": 0.82139,
+      "gt_bbox": [
+        1014.9996495246887,
+        176.00002974271774,
+        35.999999046325684,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_91.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8550690241500473,
+      "score": 0.78378,
+      "gt_bbox": [
+        1091.0002970695496,
+        431.0003015398979,
+        44.999680519104004,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_91.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8998415027633663,
+      "score": 0.62027,
+      "gt_bbox": [
+        1041.9993662834167,
+        473.0003821849823,
+        43.00032138824463,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_91.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8816326157322659,
+      "score": 0.57773,
+      "gt_bbox": [
+        1094.0000224113464,
+        476.9999997317791,
+        64.999680519104,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_91.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        981.0003423690796,
+        95.00004261732101,
+        47.000322341918945,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_92.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8496398712934732,
+      "score": 0.78946,
+      "gt_bbox": [
+        997.9993510246277,
+        173.00016805529594,
+        43.00032138824463,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_92.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8833965622351431,
+      "score": 0.73593,
+      "gt_bbox": [
+        1069.9993753433228,
+        474.9998214840889,
+        71.99999809265137,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_92.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8983678787323883,
+      "score": 0.52075,
+      "gt_bbox": [
+        1076.999671459198,
+        429.9998255074024,
+        43.00032138824463,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_92.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8523065770214155,
+      "score": 0.42629,
+      "gt_bbox": [
+        1030.9997177124023,
+        472.99967139959335,
+        40.99967956542969,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_92.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        433.9993441104889,
+        316.0000844299793,
+        27.000319957733154,
+        29.000159204006195
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_93.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.861713068116175,
+      "score": 0.83924,
+      "gt_bbox": [
+        1055.0003123283386,
+        429.0001219511032,
+        44.999680519104004,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_93.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9278205301237545,
+      "score": 0.80196,
+      "gt_bbox": [
+        978.9996790885925,
+        170.99999114871025,
+        44.000000953674316,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_93.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6959728010228303,
+      "score": 0.56613,
+      "gt_bbox": [
+        1007.9999685287476,
+        471.0002227127552,
+        48.00000190734863,
+        29.000159204006195
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_94.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.920678248967962,
+      "score": 0.89505,
+      "gt_bbox": [
+        1038.9996790885925,
+        429.0004800260067,
+        44.000000953674316,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_94.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8387006610353953,
+      "score": 0.84936,
+      "gt_bbox": [
+        961.0003352165222,
+        173.00016671419144,
+        44.000000953674316,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_94.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8593496908463296,
+      "score": 0.69301,
+      "gt_bbox": [
+        997.9999995231628,
+        470.0001463294029,
+        42.00064182281494,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_94.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9118635936473668,
+      "score": 0.6049,
+      "gt_bbox": [
+        1037.9999685287476,
+        476.0002961754799,
+        68.00000190734863,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_95.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8871293144159499,
+      "score": 0.88305,
+      "gt_bbox": [
+        1026.000030040741,
+        428.0003996193409,
+        42.00064182281494,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_95.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8779871656239893,
+      "score": 0.70163,
+      "gt_bbox": [
+        983.9993739128113,
+        469.00006726384163,
+        42.00064182281494,
+        29.000159204006195
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_95.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.5746590965799584,
+      "score": 0.60821,
+      "gt_bbox": [
+        964.0000009536743,
+        170.00027149915695,
+        30.000638961791992,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_95.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8960189787126138,
+      "score": 0.53817,
+      "gt_bbox": [
+        333.0003273487091,
+        43.999920934438705,
+        37.99936056137085,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_96.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8318077478991274,
+      "score": 0.86382,
+      "gt_bbox": [
+        940.0006556510925,
+        167.99975663423538,
+        45.99936008453369,
+        42.999839186668396
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_96.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9293510480260281,
+      "score": 0.85506,
+      "gt_bbox": [
+        977.9999995231628,
+        469.00009006261826,
+        42.00064182281494,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_96.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8385251224731308,
+      "score": 0.85057,
+      "gt_bbox": [
+        1013.9999771118164,
+        426.99996650218964,
+        39.00032043457031,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_96.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9403899028675269,
+      "score": 0.78083,
+      "gt_bbox": [
+        1017.9993891716003,
+        473.9997451007366,
+        64.00000095367432,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_97.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9047475123379198,
+      "score": 0.87156,
+      "gt_bbox": [
+        928.9997100830078,
+        168.00011202692986,
+        40.0,
+        41.999758780002594
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_97.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8711499983412804,
+      "score": 0.85033,
+      "gt_bbox": [
+        994.0006172657013,
+        425.99986732006073,
+        36.99968099594116,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_97.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8978542797334792,
+      "score": 0.82177,
+      "gt_bbox": [
+        960.0,
+        467.00028866529465,
+        40.0,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_97.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9696610991150013,
+      "score": 0.6998,
+      "gt_bbox": [
+        998.9997172355652,
+        474.9998255074024,
+        63.00032138824463,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_99.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.894798035061276,
+      "score": 0.91227,
+      "gt_bbox": [
+        964.9996566772461,
+        471.99996650218964,
+        60.99967956542969,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_99.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8997151623198812,
+      "score": 0.90991,
+      "gt_bbox": [
+        897.0003128051758,
+        168.99983569979668,
+        39.00032043457031,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_99.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8424753776589513,
+      "score": 0.76567,
+      "gt_bbox": [
+        928.000670671463,
+        465.9998555481434,
+        37.99936056137085,
+        29.000159204006195
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/人工光_99.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.770927386975716,
+      "score": 0.70798,
+      "gt_bbox": [
+        952.9997098445892,
+        428.99976655840874,
+        32.00000047683716,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_154.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9246400050279492,
+      "score": 0.69878,
+      "gt_bbox": [
+        735.000319480896,
+        478.0004382133484,
+        88.00000190734863,
+        68.99976253509521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_335.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1089.0003061294556,
+        84.99996542930603,
+        51.99999809265137,
+        46.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_337.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1060.00066280365,
+        89.99963790178299,
+        48.99968147277832,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_338.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1081.0003280639648,
+        75.00024229288101,
+        39.00032043457031,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_355.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        238.9996862411499,
+        371.9998624920845,
+        88.99968147277832,
+        57.0002406835556
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_678.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1069.9999618530273,
+        528.0001401901245,
+        79.00032043457031,
+        64.00008201599121
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_685.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6635044425954773,
+      "score": 0.61236,
+      "gt_bbox": [
+        983.0002903938293,
+        544.9996992945671,
+        57.99935817718506,
+        47.000160813331604
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_686.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        981.9993734359741,
+        607.9996767640114,
+        48.00000190734863,
+        58.00031840801239
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_687.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9239685424637297,
+      "score": 0.40593,
+      "gt_bbox": [
+        964.0006113052368,
+        547.0001846551895,
+        51.99999809265137,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_687.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        971.9993352890015,
+        608.9997786283493,
+        47.000322341918945,
+        60.99983811378479
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_688.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.954341332616006,
+      "score": 0.43752,
+      "gt_bbox": [
+        955.9999990463257,
+        546.0004609823227,
+        48.00000190734863,
+        58.999682664871216
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_688.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        962.9996943473816,
+        604.9998190999031,
+        45.99936008453369,
+        61.99992120265961
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_697.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1078.9996647834778,
+        313.9999249577522,
+        35.999999046325684,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/微弱光_81.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        924.0006566047668,
+        87.0001195371151,
+        35.999999046325684,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_100.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6250812953719072,
+      "score": 0.39774,
+      "gt_bbox": [
+        1202.9996871948242,
+        183.99960279464722,
+        40.99967956542969,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_100.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        492.9996633529663,
+        114.99983757734299,
+        68.99968147277832,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_100.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        477.0003354549408,
+        581.9997426867485,
+        32.999680042266846,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_102.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8406230174461485,
+      "score": 0.51508,
+      "gt_bbox": [
+        1197.0003128051758,
+        179.00028839707375,
+        39.00032043457031,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_103.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9750667476988967,
+      "score": 0.54926,
+      "gt_bbox": [
+        1189.0002822875977,
+        177.99983382225037,
+        39.00032043457031,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_103.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        477.9999852180481,
+        126.9997188448906,
+        35.999999046325684,
+        48.00023853778839
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_103.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        522.9996943473816,
+        139.00031760334969,
+        24.999680519104004,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_104.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8966351778948023,
+      "score": 0.32909,
+      "gt_bbox": [
+        1172.9996490478516,
+        180.00036612153053,
+        40.0,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_105.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        459.00033473968506,
+        142.9999190568924,
+        67.00032234191895,
+        54.00000214576721
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_105.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        305.9999918937683,
+        49.0003202855587,
+        24.999680519104004,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_106.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        441.00030422210693,
+        153.0003583431244,
+        68.00000190734863,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_106.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1209.0003204345703,
+        392.0000530779362,
+        60.0,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_108.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        418.99969577789307,
+        156.00023210048676,
+        71.00031852722168,
+        54.00000214576721
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_108.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        312.0000159740448,
+        80.00028356909752,
+        22.00063943862915,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_108.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        785.9993517398834,
+        263.00015062093735,
+        27.000319957733154,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_109.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        413.00031185150146,
+        162.00036853551865,
+        68.00000190734863,
+        52.999919056892395
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_109.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        733.0002892017365,
+        260.9996384382248,
+        37.99936056137085,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_110.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        919.0003442764282,
+        0.0,
+        91.00031852722168,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_110.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        757.9999840259552,
+        118.00008147954941,
+        37.99936056137085,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_111.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9558821005255975,
+      "score": 0.65693,
+      "gt_bbox": [
+        915.9993267059326,
+        207.0000010728836,
+        114.00064468383789,
+        74.00016188621521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_111.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        566.0000002384186,
+        345.9999619424343,
+        27.999999523162842,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_111.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        690.0006020069122,
+        97.99991637468338,
+        36.99968099594116,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_111.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        1114.9997103214264,
+        486.0000193119049,
+        26.000640392303467,
+        20.000159740447998
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_114.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        760.0,
+        136.0000804066658,
+        40.0,
+        22.999679446220398
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_114.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        1236.0000383853912,
+        361.9998134672642,
+        28.99967908859253,
+        19.000079333782196
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_115.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9285466909357845,
+      "score": 0.27604,
+      "gt_bbox": [
+        720.0000071525574,
+        285.99984884262085,
+        44.999680519104004,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_115.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        761.0003280639648,
+        142.0001994073391,
+        40.99967956542969,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_116.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9072954030051555,
+      "score": 0.50179,
+      "gt_bbox": [
+        1146.0006022453308,
+        231.00013107061386,
+        44.999680519104004,
+        48.00023853778839
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_116.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        759.9993515014648,
+        146.99988260865211,
+        39.00032043457031,
+        19.000079333782196
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_116.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        365.00030517578125,
+        600.9998220205307,
+        40.99967956542969,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_117.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        320.0000071525574,
+        248.00004422664642,
+        44.999680519104004,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_117.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        288.0006408691406,
+        68.99975851178169,
+        40.99967956542969,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_117.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        560.9990465641022,
+        353.9995202422142,
+        26.000640392303467,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_117.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        717.0003044605255,
+        291.99960976839066,
+        37.99936056137085,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_117.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        758.9996635913849,
+        148.99968266487122,
+        37.99936056137085,
+        20.000159740447998
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_118.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8722295640737003,
+      "score": 0.30694,
+      "gt_bbox": [
+        1239.0002977848053,
+        386.99963226914406,
+        28.99967908859253,
+        19.000079333782196
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_118.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        286.0006332397461,
+        71.0002800822258,
+        40.0,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_118.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        313.0003046989441,
+        247.99968883395195,
+        45.99936008453369,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_118.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        756.0006260871887,
+        152.0002819597721,
+        35.999999046325684,
+        19.000079333782196
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_119.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.937803619325503,
+      "score": 0.63288,
+      "gt_bbox": [
+        858.000020980835,
+        231.00012302398682,
+        95.00032424926758,
+        68.99976253509521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_119.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        704.9997091293335,
+        299.0001551806927,
+        48.00000190734863,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_119.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        1234.0006029605865,
+        384.99982953071594,
+        28.99967908859253,
+        20.000159740447998
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_119.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        748.0000221729279,
+        151.00020423531532,
+        36.99968099594116,
+        19.000079333782196
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_119.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        278.99967193603516,
+        69.0004800260067,
+        39.00032043457031,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_120.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        279.9999952316284,
+        239.00040820240974,
+        48.00000190734863,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_120.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        729.0002822875977,
+        141.0001216828823,
+        40.99967956542969,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_120.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        254.99967575073242,
+        69.0001206099987,
+        40.99967956542969,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_121.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        256.00064039230347,
+        232.00019538402557,
+        45.99936008453369,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_432.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9865212779938728,
+      "score": 0.9283,
+      "gt_bbox": [
+        751.9993901252747,
+        34.999917447566986,
+        74.00063991546631,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_432.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9719613641657502,
+      "score": 0.63044,
+      "gt_bbox": [
+        1111.999328136444,
+        96.9998386502266,
+        42.00064182281494,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_432.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        429.99999165534973,
+        72.99972206354141,
+        37.99936056137085,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_432.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        763.0003201961517,
+        204.00048404932022,
+        33.99935960769653,
+        22.999679446220398
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_433.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9433873441965059,
+      "score": 0.92754,
+      "gt_bbox": [
+        744.0000081062317,
+        36.0000005364418,
+        76.99967861175537,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_433.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9577573146799249,
+      "score": 0.61634,
+      "gt_bbox": [
+        1109.0002822875977,
+        99.00000482797623,
+        39.00032043457031,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_433.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8682195405018172,
+      "score": 0.58778,
+      "gt_bbox": [
+        690.9997177124023,
+        21.999599039554596,
+        40.99967956542969,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_433.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        69.99936103820801,
+        282.0002353191376,
+        40.0,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_433.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        426.9996643066406,
+        75.00023558735847,
+        39.00032043457031,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_433.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        815.9993970394135,
+        208.00007611513138,
+        31.00032091140747,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_433.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        759.00031208992,
+        205.00020638108253,
+        36.99968099594116,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_435.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9640995041629097,
+      "score": 0.90395,
+      "gt_bbox": [
+        737.9999852180481,
+        41.0000404715538,
+        74.00063991546631,
+        73.0000787973404
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_435.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6160974124780263,
+      "score": 0.31417,
+      "gt_bbox": [
+        683.0003046989441,
+        29.99988153576851,
+        62.00064182281494,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_435.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        757.9999768733978,
+        209.99988690018654,
+        32.999680042266846,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_435.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        73.00031781196594,
+        284.999757707119,
+        37.99936056137085,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_436.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9687725513969948,
+      "score": 0.87001,
+      "gt_bbox": [
+        730.999710559845,
+        44.999997317790985,
+        75.99999904632568,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_436.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        421.00032091140747,
+        82.00007557868958,
+        35.999999046325684,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_436.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        753.9993977546692,
+        206.99964702129364,
+        35.000319480895996,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_437.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.981267023765395,
+      "score": 0.84986,
+      "gt_bbox": [
+        721.0003137588501,
+        51.000123023986816,
+        72.99967765808105,
+        70.99991798400879
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_437.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        663.9993357658386,
+        39.99996140599251,
+        63.00032138824463,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_437.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        416.99967980384827,
+        85.99967569112778,
+        28.99967908859253,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_438.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9547509000587144,
+      "score": 0.94013,
+      "gt_bbox": [
+        703.9993596076965,
+        56.99988126754761,
+        74.00063991546631,
+        68.99976253509521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_438.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        795.9999692440033,
+        223.00020396709442,
+        32.00000047683716,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_438.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        739.9999928474426,
+        218.9998783171177,
+        35.000319480895996,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_439.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9614850960886138,
+      "score": 0.9116,
+      "gt_bbox": [
+        692.0006036758423,
+        60.999835431575775,
+        72.99967765808105,
+        67.0003205537796
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_439.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8393107278223854,
+      "score": 0.86765,
+      "gt_bbox": [
+        765.9999918937683,
+        543.9995853602886,
+        24.999680519104004,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_439.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        789.9993741512299,
+        223.0002012848854,
+        32.00000047683716,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_439.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        588.0000066757202,
+        265.9996810555458,
+        49.99936103820801,
+        58.00031840801239
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_439.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        734.0006101131439,
+        220.00033020973206,
+        33.99935960769653,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_440.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9747301862834035,
+      "score": 0.91575,
+      "gt_bbox": [
+        678.0006170272827,
+        63.999717235565186,
+        68.99968147277832,
+        66.00023746490479
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_440.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9292285050428866,
+      "score": 0.88496,
+      "gt_bbox": [
+        755.9999692440033,
+        539.0002602338791,
+        32.00000047683716,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_440.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        571.9999837875366,
+        267.0001155138016,
+        49.99936103820801,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_441.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.918262262784179,
+      "score": 0.92404,
+      "gt_bbox": [
+        1081.0002827644348,
+        136.9998013973236,
+        56.99967861175537,
+        46.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_441.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8891694977646325,
+      "score": 0.90442,
+      "gt_bbox": [
+        748.9996945858002,
+        540.000359416008,
+        32.00000047683716,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_441.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.970560513314072,
+      "score": 0.73203,
+      "gt_bbox": [
+        669.0003347396851,
+        66.99960440397263,
+        68.00000190734863,
+        67.0003205537796
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_441.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        565.9993600845337,
+        269.99999463558197,
+        51.00031852722168,
+        58.999682664871216
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_442.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9018603081428801,
+      "score": 0.91943,
+      "gt_bbox": [
+        745.0003278255463,
+        542.000143378973,
+        31.00032091140747,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_442.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9434319808350795,
+      "score": 0.79342,
+      "gt_bbox": [
+        659.9999856948853,
+        70.99991530179977,
+        70.00063896179199,
+        67.0003205537796
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_442.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        558.0006551742554,
+        271.00044786930084,
+        49.99936103820801,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_443.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9718034754830499,
+      "score": 0.93814,
+      "gt_bbox": [
+        643.9999842643738,
+        76.9996789097786,
+        65.99936008453369,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_443.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8616518764004424,
+      "score": 0.90779,
+      "gt_bbox": [
+        728.9996945858002,
+        539.0002602338791,
+        32.00000047683716,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_443.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        540.9996652603149,
+        269.99999463558197,
+        51.00031852722168,
+        58.999682664871216
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_444.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9758952933414505,
+      "score": 0.9091,
+      "gt_bbox": [
+        632.9996943473816,
+        76.0003200173378,
+        65.99936008453369,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_444.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9439097187954384,
+      "score": 0.90897,
+      "gt_bbox": [
+        721.0003125667572,
+        536.999749392271,
+        32.999680042266846,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_444.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        774.0000158548355,
+        361.99978932738304,
+        18.00063967704773,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_447.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9136117450791456,
+      "score": 0.90156,
+      "gt_bbox": [
+        710.000022649765,
+        528.9998598396778,
+        32.999680042266846,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_447.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.965078143516195,
+      "score": 0.88988,
+      "gt_bbox": [
+        614.0000224113464,
+        70.00019431114197,
+        63.00032138824463,
+        64.00008201599121
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_448.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8663820316429882,
+      "score": 0.84614,
+      "gt_bbox": [
+        308.9996647834778,
+        459.999723136425,
+        35.000319480895996,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_448.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8849305634853579,
+      "score": 0.41047,
+      "gt_bbox": [
+        543.0009758472443,
+        267.99982979893684,
+        37.99936056137085,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_448.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1109.0002822875977,
+        58.000321090221405,
+        39.00032043457031,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_448.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1113.9999842643738,
+        30.999601185321808,
+        45.99936008453369,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_449.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8921596895126741,
+      "score": 0.52476,
+      "gt_bbox": [
+        525.9999918937683,
+        267.99982979893684,
+        42.00064182281494,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_449.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1178.000648021698,
+        331.00021094083786,
+        44.999680519104004,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_450.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8054992602881025,
+      "score": 0.86753,
+      "gt_bbox": [
+        508.000648021698,
+        272.0001621544361,
+        45.99936008453369,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_450.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.5176063962150643,
+      "score": 0.36785,
+      "gt_bbox": [
+        519.000335931778,
+        36.000361293554306,
+        28.99967908859253,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_450.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        746.999671459198,
+        461.0001602768898,
+        24.999680519104004,
+        22.999679446220398
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_451.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9352992794346975,
+      "score": 0.72239,
+      "gt_bbox": [
+        505.9999918937683,
+        274.0003176033497,
+        42.00064182281494,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_451.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.925069561430058,
+      "score": 0.58384,
+      "gt_bbox": [
+        275.0003170967102,
+        464.00005280971527,
+        35.000319480895996,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_451.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.5916914392930338,
+      "score": 0.2935,
+      "gt_bbox": [
+        514.0000081062317,
+        38.00016134977341,
+        35.999999046325684,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_451.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        740.9996485710144,
+        461.9995030760765,
+        24.000000953674316,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_452.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1033.0002975463867,
+        57.999958992004395,
+        40.99967956542969,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_452.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        723.9999842643738,
+        462.9999388754368,
+        24.000000953674316,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_453.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9357022345596329,
+      "score": 0.4824,
+      "gt_bbox": [
+        477.99999237060547,
+        276.9998426735401,
+        40.99967956542969,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_453.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.7988510591879667,
+      "score": 0.38407,
+      "gt_bbox": [
+        482.00000762939453,
+        43.00020128488541,
+        39.00032043457031,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_454.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9604789132694305,
+      "score": 0.51853,
+      "gt_bbox": [
+        455.0003123283386,
+        275.000042617321,
+        43.00032138824463,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_454.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        459.00097608566284,
+        38.9998796582222,
+        45.99936008453369,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_454.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        986.0000145435333,
+        60.000121146440506,
+        37.99936056137085,
+        43.9999195933342
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_455.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9501678414723366,
+      "score": 0.7465,
+      "gt_bbox": [
+        443.9993739128113,
+        273.9999648928642,
+        42.00064182281494,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_455.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        972.9997169971466,
+        63.99972125887871,
+        36.99968099594116,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_455.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        676.9990694522858,
+        459.9997244775295,
+        26.000640392303467,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_456.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        429.0003204345703,
+        39.000239074230194,
+        40.99967956542969,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_456.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        951.9999623298645,
+        64.99980032444,
+        35.000319480895996,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_457.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8959599332464294,
+      "score": 0.90492,
+      "gt_bbox": [
+        411.99936628341675,
+        272.0001594722271,
+        44.000000953674316,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_457.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        934.9996495246887,
+        63.00000160932541,
+        35.999999046325684,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_458.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        919.9999845027924,
+        61.00019887089729,
+        33.99935960769653,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_459.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9254083622632802,
+      "score": 0.59026,
+      "gt_bbox": [
+        377.99999952316284,
+        273.9999622106552,
+        44.000000953674316,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_459.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        896.0006177425385,
+        65.0001610815525,
+        32.999680042266846,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_460.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9288000168371991,
+      "score": 0.66756,
+      "gt_bbox": [
+        357.00031995773315,
+        277.00019270181656,
+        44.000000953674316,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_460.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        601.9993662834167,
+        462.999979108572,
+        24.000000953674316,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_460.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        872.9997098445892,
+        71.99964433908463,
+        33.99935960769653,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_461.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9379721822109425,
+      "score": 0.76827,
+      "gt_bbox": [
+        341.0003352165222,
+        284.00003135204315,
+        44.000000953674316,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_461.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        858.000625371933,
+        77.00003832578659,
+        33.99935960769653,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_539.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.971365719127588,
+      "score": 0.58409,
+      "gt_bbox": [
+        989.000289440155,
+        474.9998188018799,
+        44.000000953674316,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_539.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.5732340254635537,
+      "score": 0.4311,
+      "gt_bbox": [
+        86.99968338012695,
+        659.0001672506332,
+        40.99967956542969,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_539.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        753.9999771118164,
+        0.0,
+        40.99967956542969,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_539.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1136.9997096061707,
+        360.9997048974037,
+        64.00000095367432,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_540.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9335740650959428,
+      "score": 0.65126,
+      "gt_bbox": [
+        986.0006022453308,
+        479.9998962879181,
+        44.999680519104004,
+        46.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_540.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        757.0003199577332,
+        0.0,
+        44.000000953674316,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_541.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9529805405445425,
+      "score": 0.80609,
+      "gt_bbox": [
+        978.9996862411499,
+        481.99969232082367,
+        47.000322341918945,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_542.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1153.0003428459167,
+        374.999760389328,
+        64.999680519104,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_542.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        755.0003123283386,
+        0.0,
+        43.00032138824463,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_543.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9397469207178737,
+      "score": 0.75037,
+      "gt_bbox": [
+        1103.9999771118164,
+        514.0000605583191,
+        60.99967956542969,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_543.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9872295937755756,
+      "score": 0.61313,
+      "gt_bbox": [
+        962.0000076293945,
+        478.9998185634613,
+        40.99967956542969,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_543.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        832.9997169971466,
+        97.99992442131042,
+        36.99968099594116,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_544.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1157.0009303092957,
+        370.9998182952404,
+        65.99936008453369,
+        41.999758780002594
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_545.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9267521753352095,
+      "score": 0.88644,
+      "gt_bbox": [
+        1102.9996490478516,
+        509.99976843595505,
+        60.0,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_545.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        827.999382019043,
+        90.99972501397133,
+        39.00032043457031,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_546.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9432364243568654,
+      "score": 0.69653,
+      "gt_bbox": [
+        1091.0003280639648,
+        506.00016832351685,
+        60.99967956542969,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_546.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1141.9993448257446,
+        361.9998027384281,
+        70.00063896179199,
+        43.9999195933342
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_547.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.7974844997482464,
+      "score": 0.31082,
+      "gt_bbox": [
+        41.00032091140747,
+        605.9995119273663,
+        44.000000953674316,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_548.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.90988648819669,
+      "score": 0.77309,
+      "gt_bbox": [
+        1068.9996719360352,
+        489.9995845556259,
+        60.99967956542969,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_548.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1119.000289440155,
+        347.0000557601452,
+        64.00000095367432,
+        41.999758780002594
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_550.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9545727477179173,
+      "score": 0.63108,
+      "gt_bbox": [
+        1064.999656677246,
+        487.0000836253166,
+        60.99967956542969,
+        47.000160813331604
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_550.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9098081884528167,
+      "score": 0.55399,
+      "gt_bbox": [
+        21.999998092651367,
+        599.0000528097153,
+        40.99967956542969,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_551.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1107.9999923706055,
+        338.99976521730423,
+        60.99967956542969,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_552.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1100.9996938705444,
+        337.99967139959335,
+        48.00000190734863,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_553.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9169267931234871,
+      "score": 0.67992,
+      "gt_bbox": [
+        1039.9999618530273,
+        481.99967354536057,
+        59.00032043457031,
+        47.000160813331604
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_636.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9712594311834696,
+      "score": 0.70697,
+      "gt_bbox": [
+        216.9996738433838,
+        241.9999185204506,
+        83.00031661987305,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_636.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        752.9996728897095,
+        371.0001415014267,
+        51.00031852722168,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_637.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9817524803246184,
+      "score": 0.94728,
+      "gt_bbox": [
+        207.99935340881348,
+        242.99999624490738,
+        83.99999618530273,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_637.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1131.0003352165222,
+        376.9999212026596,
+        64.00000095367432,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_637.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1077.999985218048,
+        100.99979817867279,
+        35.999999046325684,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_637.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        748.9996480941772,
+        371.00016832351685,
+        48.00000190734863,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_639.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9625896746234969,
+      "score": 0.95024,
+      "gt_bbox": [
+        197.00032234191895,
+        243.9997199177742,
+        85.99935531616211,
+        61.99992120265961
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_639.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8929306808163284,
+      "score": 0.74991,
+      "gt_bbox": [
+        1178.0000305175781,
+        370.99981158971786,
+        101.99935913085938,
+        52.999919056892395
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_639.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        738.0000066757202,
+        373.99969071149826,
+        48.99968147277832,
+        47.000160813331604
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_639.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1123.999969959259,
+        384.0001179277897,
+        55.999999046325684,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_640.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9717246724439771,
+      "score": 0.94133,
+      "gt_bbox": [
+        177.00032711029053,
+        246.00025087594986,
+        87.00032234191895,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_640.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8014584656552699,
+      "score": 0.56543,
+      "gt_bbox": [
+        1243.000327348709,
+        70.00019967556,
+        36.99968099594116,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_640.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        725.0003504753113,
+        374.99974697828293,
+        45.99936008453369,
+        47.000160813331604
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_641.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8545689745637985,
+      "score": 0.90784,
+      "gt_bbox": [
+        159.9993658065796,
+        257.0004031062126,
+        87.00032234191895,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_641.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8781424922973796,
+      "score": 0.77028,
+      "gt_bbox": [
+        1233.0003118515015,
+        66.00024148821831,
+        47.000322341918945,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_641.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        714.9996638298035,
+        373.99967193603516,
+        44.000000953674316,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_642.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8296675213560779,
+      "score": 0.88866,
+      "gt_bbox": [
+        143.00031185150146,
+        258.00012946128845,
+        89.99936103820801,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_642.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8905310002752806,
+      "score": 0.87327,
+      "gt_bbox": [
+        1217.0002818107605,
+        64.0000806748867,
+        63.00032138824463,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_642.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        395.9993505477905,
+        354.99959394335747,
+        47.000322341918945,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_643.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9375960250402645,
+      "score": 0.93056,
+      "gt_bbox": [
+        839.9993586540222,
+        523.9997783303261,
+        42.00064182281494,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_643.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.868638179899129,
+      "score": 0.91929,
+      "gt_bbox": [
+        123.00032138824463,
+        256.0003226995468,
+        91.00031852722168,
+        54.00000214576721
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_643.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9524114306972388,
+      "score": 0.87977,
+      "gt_bbox": [
+        1203.9999771118164,
+        61.0002002120018,
+        60.99967956542969,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_644.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8176909523404697,
+      "score": 0.94648,
+      "gt_bbox": [
+        120.00063896179199,
+        251.99963361024857,
+        85.99935531616211,
+        57.0002406835556
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_644.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9245736770014984,
+      "score": 0.89337,
+      "gt_bbox": [
+        1199.000289440155,
+        59.99976307153702,
+        62.00064182281494,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_644.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        383.00095319747925,
+        356.9997735321522,
+        45.99936008453369,
+        29.000159204006195
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_645.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8865711356525428,
+      "score": 0.94954,
+      "gt_bbox": [
+        98.00000190734863,
+        249.00011122226715,
+        95.00032424926758,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_645.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9397502064527021,
+      "score": 0.89405,
+      "gt_bbox": [
+        1192.0006561279297,
+        57.99996167421341,
+        60.0,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_646.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8699943515362817,
+      "score": 0.93189,
+      "gt_bbox": [
+        86.00000381469727,
+        250.99993139505386,
+        98.00064086914062,
+        58.00031840801239
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_646.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.8854459176467403,
+      "score": 0.86549,
+      "gt_bbox": [
+        1186.9996643066406,
+        54.99971777200699,
+        60.0,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_647.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8800098227317195,
+      "score": 0.9369,
+      "gt_bbox": [
+        80.0,
+        248.99975717067719,
+        96.00000381469727,
+        60.99983811378479
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_647.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9020890315651914,
+      "score": 0.89196,
+      "gt_bbox": [
+        1182.999656200409,
+        52.0002007484436,
+        63.00032138824463,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_647.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        384.99967217445374,
+        356.0000270605087,
+        27.000319957733154,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_647.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        361.0003364086151,
+        354.99959394335747,
+        23.000319004058838,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_647.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        332.9996645450592,
+        365.0003980100155,
+        27.000319957733154,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_648.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9264986610142512,
+      "score": 0.9191,
+      "gt_bbox": [
+        71.99999809265137,
+        245.00017046928406,
+        94.00064468383789,
+        65.000159740448
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_648.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9418928457593366,
+      "score": 0.89382,
+      "gt_bbox": [
+        1177.9999613761902,
+        49.0003202855587,
+        63.00032138824463,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_648.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.7858109045582605,
+      "score": 0.62635,
+      "gt_bbox": [
+        1231.9999623298645,
+        641.0001468658447,
+        35.000319480895996,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_650.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9564661762407869,
+      "score": 0.91271,
+      "gt_bbox": [
+        61.00031852722168,
+        244.99980032444,
+        95.00032424926758,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_650.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        378.00000071525574,
+        354.99997079372406,
+        23.000319004058838,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_650.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        351.9999998807907,
+        356.00005120038986,
+        16.00000023841858,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_651.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9399084112898718,
+      "score": 0.92237,
+      "gt_bbox": [
+        808.000602722168,
+        462.00022861361504,
+        40.99967956542969,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_651.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9219622132383376,
+      "score": 0.92023,
+      "gt_bbox": [
+        39.00032043457031,
+        237.9999616742134,
+        96.00000381469727,
+        61.99992120265961
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_652.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9701236545365027,
+      "score": 0.92922,
+      "gt_bbox": [
+        21.00031852722168,
+        238.00031572580338,
+        100.0,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_652.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        802.0006477832794,
+        45.000002682209015,
+        36.99968099594116,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_653.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9305882697809154,
+      "score": 0.91432,
+      "gt_bbox": [
+        11.00031852722168,
+        238.99968534708023,
+        99.00032043457031,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_653.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        319.0003204345703,
+        353.00016805529594,
+        19.000320434570312,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_653.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1003.999969959259,
+        369.00036826729774,
+        55.999999046325684,
+        43.9999195933342
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_654.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.881955515300376,
+      "score": 0.92097,
+      "gt_bbox": [
+        -0.0006389617919921875,
+        240.9998407959938,
+        103.00031661987305,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_655.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8455007175598969,
+      "score": 0.93795,
+      "gt_bbox": [
+        0.0006389617919921875,
+        244.99979496002197,
+        96.99968338012695,
+        64.00008201599121
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_655.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.8668481668633603,
+      "score": 0.48421,
+      "gt_bbox": [
+        1144.0006566047668,
+        622.0000863075256,
+        35.999999046325684,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_655.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9465967499810288,
+      "score": 0.39289,
+      "gt_bbox": [
+        241.00032448768616,
+        445.0003020465374,
+        27.999999523162842,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_655.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        1178.0006098747253,
+        638.9996239542961,
+        24.000000953674316,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_656.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.857515417255525,
+      "score": 0.94171,
+      "gt_bbox": [
+        0.0,
+        246.99995040893555,
+        94.00064468383789,
+        64.00008201599121
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_656.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9450889426577699,
+      "score": 0.91375,
+      "gt_bbox": [
+        778.9996635913849,
+        464.00003135204315,
+        37.99936056137085,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_656.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.8931860665521725,
+      "score": 0.58662,
+      "gt_bbox": [
+        1138.000625371933,
+        619.0002112090588,
+        32.00000047683716,
+        41.999758780002594
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_656.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        1169.000335931778,
+        638.0002771317959,
+        26.000640392303467,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_657.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.8432349344738224,
+      "score": 0.89213,
+      "gt_bbox": [
+        0.0,
+        253.99978905916214,
+        84.99967575073242,
+        61.99992120265961
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_657.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9584145665997409,
+      "score": 0.88238,
+      "gt_bbox": [
+        775.000296831131,
+        465.00013053417206,
+        36.99968099594116,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_657.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.8452369858573208,
+      "score": 0.71445,
+      "gt_bbox": [
+        1128.9996945858002,
+        616.0003320872784,
+        33.99935960769653,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_657.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        297.0009756088257,
+        362.9998657107353,
+        49.99936103820801,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_657.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        1161.0003054141998,
+        633.9999622106552,
+        26.000640392303467,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_91.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        554.0000009536743,
+        139.99967515468597,
+        72.99967765808105,
+        54.00000214576721
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_92.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        551.9999837875366,
+        140.000039935112,
+        68.99968147277832,
+        55.000079870224
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_94.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        533.999342918396,
+        140.99975556135178,
+        67.00032234191895,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_94.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        810.0006246566772,
+        282.9999603331089,
+        48.00000190734863,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_95.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "immature",
+      "iou": 0.9838544100201132,
+      "score": 0.78235,
+      "gt_bbox": [
+        1081.0002899169922,
+        191.00015491247177,
+        138.00064086914062,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_95.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6927532426071197,
+      "score": 0.53791,
+      "gt_bbox": [
+        1238.9996719360352,
+        201.99960976839066,
+        40.99967956542969,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_95.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        523.9999914169312,
+        138.9995974302292,
+        68.99968147277832,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_96.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        516.9996786117554,
+        129.0002390742302,
+        67.00032234191895,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_97.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6187722574830278,
+      "score": 0.40071,
+      "gt_bbox": [
+        1227.999382019043,
+        197.00028464198112,
+        39.00032043457031,
+        41.999758780002594
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_97.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        514.9996709823608,
+        124.99991744756699,
+        68.00000190734863,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_97.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        795.000319480896,
+        276.0001243650913,
+        48.00000190734863,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_98.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.662562979974236,
+      "score": 0.35311,
+      "gt_bbox": [
+        1219.9993515014648,
+        192.99959689378738,
+        39.00032043457031,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_98.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        508.0000066757202,
+        122.0000410079956,
+        68.99968147277832,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_98.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        488.00063371658325,
+        582.9998230934143,
+        35.999999046325684,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_99.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6387816470970341,
+      "score": 0.46369,
+      "gt_bbox": [
+        1214.999656677246,
+        187.9999177157879,
+        39.00032043457031,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/自然光_99.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        501.99934482574463,
+        118.99979710578918,
+        70.00063896179199,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_1000.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        209.00031328201294,
+        582.0001289248466,
+        35.999999046325684,
+        32.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_309.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        360.9996795654297,
+        97.99992173910141,
+        40.0,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_309.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        1200.0006175041199,
+        172.9997979104519,
+        24.999680519104004,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_310.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        1209.0003430843353,
+        172.99979388713837,
+        32.999680042266846,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_313.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "large",
+      "gt_bbox": [
+        22.999682426452637,
+        33.00011873245239,
+        131.99999809265137,
+        91.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_313.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        398.99967193603516,
+        102.00024336576462,
+        40.99967956542969,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_314.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "large",
+      "gt_bbox": [
+        44.000000953674316,
+        33.999837040901184,
+        131.00031852722168,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_315.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "large",
+      "gt_bbox": [
+        65.000319480896,
+        33.00011873245239,
+        128.99968147277832,
+        100.000079870224
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_316.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "large",
+      "gt_bbox": [
+        83.00032138824463,
+        32.000035643577576,
+        128.00000190734863,
+        97.99992442131042
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_317.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "large",
+      "gt_bbox": [
+        101.00032329559326,
+        32.0004004240036,
+        128.99968147277832,
+        94.999680519104
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_318.png",
+      "type": "misclassification",
+      "true": "half",
+      "pred": "ripe",
+      "iou": 0.9548768844450658,
+      "score": 0.73249,
+      "gt_bbox": [
+        -0.0006413459777832031,
+        540.0000107288361,
+        63.00032138824463,
+        65.000159740448
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_320.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8722325967307762,
+      "score": 0.51093,
+      "gt_bbox": [
+        434.99967217445374,
+        437.0003977417946,
+        27.999999523162842,
+        22.999679446220398
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_320.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "large",
+      "gt_bbox": [
+        153.00031661987305,
+        34.999560713768005,
+        119.00032043457031,
+        93.00024390220642
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_321.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.7094724662621088,
+      "score": 0.27837,
+      "gt_bbox": [
+        441.00030541419983,
+        438.9998397231102,
+        27.999999523162842,
+        22.000320553779602
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_323.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8049644904855395,
+      "score": 0.27093,
+      "gt_bbox": [
+        454.9996876716614,
+        433.99980515241623,
+        35.999999046325684,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_324.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8703633085131077,
+      "score": 0.25401,
+      "gt_bbox": [
+        462.9990243911743,
+        437.000020891428,
+        30.000638961791992,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_438.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        952.0006561279297,
+        127.00007557868958,
+        101.99935913085938,
+        85.000319480896
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_440.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        976.0006046295166,
+        125.99999785423279,
+        104.99967575073242,
+        85.000319480896
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_441.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "large",
+      "gt_bbox": [
+        992.0000219345093,
+        125.99999785423279,
+        108.99968147277832,
+        85.000319480896
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_442.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "large",
+      "gt_bbox": [
+        1008.000020980835,
+        125.99999785423279,
+        115.00032424926758,
+        85.000319480896
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_443.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9141141886677864,
+      "score": 0.64301,
+      "gt_bbox": [
+        0.0,
+        278.00027310848236,
+        30.000638961791992,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_443.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        420.99968671798706,
+        181.99979603290558,
+        43.00032138824463,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_444.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9322939754345078,
+      "score": 0.55702,
+      "gt_bbox": [
+        0.0006401538848876953,
+        279.0000008046627,
+        37.99936056137085,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_445.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8376735592401832,
+      "score": 0.42899,
+      "gt_bbox": [
+        0.0,
+        282.9995982348919,
+        43.00032138824463,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_445.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        1075.0002896785736,
+        244.99978959560394,
+        33.99935960769653,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_445.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        459.00097608566284,
+        179.99963521957397,
+        45.99936008453369,
+        64.00008201599121
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_474.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9641910144969009,
+      "score": 0.89401,
+      "gt_bbox": [
+        321.9999837875366,
+        53.99999678134918,
+        108.00000190734863,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_474.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        209.99999284744263,
+        119.99952480196953,
+        35.999999046325684,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_475.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9727868019818867,
+      "score": 0.48565,
+      "gt_bbox": [
+        337.0009756088257,
+        52.9995596408844,
+        49.99936103820801,
+        84.00024175643921
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_475.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        276.00001335144043,
+        561.0002455115318,
+        94.00064468383789,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_475.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        225.0003206729889,
+        120.9999606013298,
+        26.000640392303467,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_475.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        398.000648021698,
+        97.00019806623459,
+        44.999680519104004,
+        48.00023853778839
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_476.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.8431297261541573,
+      "score": 0.7233,
+      "gt_bbox": [
+        362.0006322860718,
+        52.9995596408844,
+        49.99936103820801,
+        84.00024175643921
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_476.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        420.99968671798706,
+        100.000079870224,
+        43.00032138824463,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_476.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        299.00030612945557,
+        559.0000659227371,
+        92.99967765808105,
+        74.00016188621521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_476.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        114.99967813491821,
+        497.99988985061646,
+        74.00063991546631,
+        66.00023746490479
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_476.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        448.00000071525574,
+        219.99959394335747,
+        22.00063943862915,
+        31.0003200173378
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_477.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9175353907270268,
+      "score": 0.34805,
+      "gt_bbox": [
+        381.0009527206421,
+        52.99991637468338,
+        49.99936103820801,
+        87.9998391866684
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_477.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        450.99969506263733,
+        222.00012624263763,
+        27.999999523162842,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_477.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        316.9996953010559,
+        593.9999940991402,
+        76.99967861175537,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_477.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        126.99968338012695,
+        499.99969124794006,
+        79.00032043457031,
+        65.000159740448
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_478.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.8222509109356065,
+      "score": 0.88573,
+      "gt_bbox": [
+        398.0000162124634,
+        54.00035887956619,
+        51.99999809265137,
+        86.99976146221161
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_478.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6738742379630973,
+      "score": 0.51608,
+      "gt_bbox": [
+        26.000642776489258,
+        49.999680519104004,
+        121.99935913085938,
+        85.000319480896
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_479.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.8685456618144143,
+      "score": 0.92672,
+      "gt_bbox": [
+        421.00032091140747,
+        56.0001602768898,
+        55.000319480895996,
+        87.9998391866684
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_479.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6325041582426492,
+      "score": 0.58178,
+      "gt_bbox": [
+        45.99935531616211,
+        50.99975824356079,
+        120.0,
+        85.000319480896
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_480.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9065251724355287,
+      "score": 0.93158,
+      "gt_bbox": [
+        441.0003352165222,
+        54.999720454216,
+        63.00032138824463,
+        93.00024390220642
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_480.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9169461160730255,
+      "score": 0.74822,
+      "gt_bbox": [
+        1180.0006175041199,
+        469.99980568885803,
+        64.999680519104,
+        46.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_480.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9681006615357988,
+      "score": 0.6123,
+      "gt_bbox": [
+        68.00000190734863,
+        52.99991637468338,
+        121.99935913085938,
+        83.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_480.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        382.00000047683716,
+        592.9999136924744,
+        77.99935817718506,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_480.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        -0.0006413459777832031,
+        513.9997386932373,
+        63.00032138824463,
+        70.99991798400879
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_481.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.8824813500508532,
+      "score": 0.94059,
+      "gt_bbox": [
+        460.0000071525574,
+        56.000162959098816,
+        62.00064182281494,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_481.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9353459335054803,
+      "score": 0.55303,
+      "gt_bbox": [
+        83.99999618530273,
+        52.99991637468338,
+        120.0,
+        83.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_481.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        0.0006413459777832031,
+        513.9997333288193,
+        77.99935817718506,
+        75.000239610672
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_482.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.951406068832106,
+      "score": 0.94699,
+      "gt_bbox": [
+        474.99967098236084,
+        52.000195384025574,
+        68.00000190734863,
+        97.99992442131042
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_482.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6043617348861259,
+      "score": 0.55722,
+      "gt_bbox": [
+        98.00064086914062,
+        52.99991637468338,
+        121.99935913085938,
+        83.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_482.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        415.99937438964844,
+        592.9999378323555,
+        79.00032043457031,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_482.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        -0.0006389617919921875,
+        514.9997895956039,
+        98.00064086914062,
+        75.000239610672
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_483.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9726755740227772,
+      "score": 0.95274,
+      "gt_bbox": [
+        496.00000858306885,
+        53.00027847290039,
+        71.99999809265137,
+        95.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_483.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9727695869485189,
+      "score": 0.69945,
+      "gt_bbox": [
+        121.99999809265137,
+        53.99999678134918,
+        116.00000381469727,
+        80.99999785423279
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_484.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9154985984965844,
+      "score": 0.95894,
+      "gt_bbox": [
+        528.9996957778931,
+        53.00027847290039,
+        71.99999809265137,
+        95.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_484.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        509.00030493736267,
+        219.99997079372406,
+        31.00032091140747,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_485.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9635495142978658,
+      "score": 0.9584,
+      "gt_bbox": [
+        548.9996719360352,
+        53.99999678134918,
+        80.0,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_485.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9240557520596424,
+      "score": 0.59973,
+      "gt_bbox": [
+        176.00063800811768,
+        57.99995630979538,
+        112.99967765808105,
+        77.9997593164444
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_485.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        498.00063371658325,
+        592.9999177157879,
+        76.99967861175537,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_486.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9674825958064803,
+      "score": 0.95855,
+      "gt_bbox": [
+        573.0003070831299,
+        55.00007450580597,
+        83.99999618530273,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_486.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9911434650391316,
+      "score": 0.65502,
+      "gt_bbox": [
+        199.99999523162842,
+        61.99955642223358,
+        108.99968147277832,
+        75.000239610672
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_487.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.977697719510095,
+      "score": 0.9612,
+      "gt_bbox": [
+        589.0003347396851,
+        56.000162959098816,
+        87.00032234191895,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_487.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8155550971418357,
+      "score": 0.58362,
+      "gt_bbox": [
+        214.0006399154663,
+        65.00015437602997,
+        108.99968147277832,
+        74.00016188621521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_487.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        975.9999704360962,
+        -0.00035941600799560547,
+        30.000638961791992,
+        46.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_487.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        534.0000081062317,
+        589.999683201313,
+        75.99999904632568,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_487.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        114.999680519104,
+        507.00025141239166,
+        112.99967765808105,
+        78.99984240531921
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_488.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9676536140873051,
+      "score": 0.96386,
+      "gt_bbox": [
+        612.0006322860718,
+        55.00007450580597,
+        88.99968147277832,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_488.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        762.9996645450592,
+        11.000160276889801,
+        26.000640392303467,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_488.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        558.0000162124634,
+        588.9995840191841,
+        72.99967765808105,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_489.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.961502689675107,
+      "score": 0.95829,
+      "gt_bbox": [
+        628.999719619751,
+        55.00007450580597,
+        84.99967575073242,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_489.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9716916352058652,
+      "score": 0.87078,
+      "gt_bbox": [
+        1077.0003032684326,
+        0.0,
+        116.00000381469727,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_489.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9136686671219034,
+      "score": 0.76656,
+      "gt_bbox": [
+        254.0000057220459,
+        66.00023478269577,
+        104.99967575073242,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_489.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9496218227576494,
+      "score": 0.27284,
+      "gt_bbox": [
+        163.00031185150146,
+        510.00010907649994,
+        107.00032234191895,
+        75.000239610672
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_489.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "small",
+      "gt_bbox": [
+        1123.9993512630463,
+        318.0002398788929,
+        31.00032091140747,
+        29.000159204006195
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_489.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        572.0000004768372,
+        588.9995840191841,
+        76.99967861175537,
+        38.00015866756439
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_490.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9759343387952644,
+      "score": 0.96217,
+      "gt_bbox": [
+        648.9996576309204,
+        54.999720454216,
+        92.99967765808105,
+        93.00024390220642
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_490.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.7726451313949564,
+      "score": 0.61894,
+      "gt_bbox": [
+        277.0003366470337,
+        63.00000160932541,
+        91.99999809265137,
+        76.99968159198761
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_490.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        328.9996862411499,
+        65.99988341331482,
+        49.99936103820801,
+        64.00008201599121
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_491.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9738235308742389,
+      "score": 0.96479,
+      "gt_bbox": [
+        662.0006704330444,
+        56.000162959098816,
+        89.99936103820801,
+        94.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_491.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9663953342333581,
+      "score": 0.94306,
+      "gt_bbox": [
+        1108.000020980835,
+        0.0,
+        115.00032424926758,
+        74.00016188621521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_491.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        289.99998569488525,
+        84.99996274709702,
+        71.00031852722168,
+        52.999919056892395
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_491.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        347.00031995773315,
+        70.00019565224648,
+        43.00032138824463,
+        43.9999195933342
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_537.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8458679754630997,
+      "score": 0.43745,
+      "gt_bbox": [
+        174.0006411075592,
+        335.0001637637615,
+        28.99967908859253,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_537.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        594.9996793270111,
+        529.0001951158047,
+        31.00032091140747,
+        25.999920666217804
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_538.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9052176089224466,
+      "score": 0.86677,
+      "gt_bbox": [
+        140.00000715255737,
+        331.0002002120018,
+        43.00032138824463,
+        48.00023853778839
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_538.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9044294598001924,
+      "score": 0.85571,
+      "gt_bbox": [
+        1246.000655889511,
+        403.9999222755432,
+        33.99935960769653,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_538.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        578.0000078678131,
+        529.9998986721039,
+        26.000640392303467,
+        24.999840259552002
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_538.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        158.99967908859253,
+        444.9999453127384,
+        44.000000953674316,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_538.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        104.999680519104,
+        65.000159740448,
+        68.99968147277832,
+        65.000159740448
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_538.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        79.0003252029419,
+        113.99976253509521,
+        52.999677658081055,
+        45.0
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_539.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9476950709627222,
+      "score": 0.90657,
+      "gt_bbox": [
+        1225.0002980232239,
+        404.00027096271515,
+        55.000319480895996,
+        55.000079870224
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_539.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9017967349309033,
+      "score": 0.89745,
+      "gt_bbox": [
+        115.000319480896,
+        330.99984884262085,
+        49.99936103820801,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_539.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        59.00031566619873,
+        124.99991610646248,
+        49.99936103820801,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_539.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        82.00000286102295,
+        66.99995577335358,
+        71.00031852722168,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_539.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        148.99967908859253,
+        446.0000444948673,
+        44.999680519104004,
+        39.000239074230194
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_540.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8577319487197911,
+      "score": 0.90564,
+      "gt_bbox": [
+        96.99967861175537,
+        334.999803006649,
+        51.00031852722168,
+        48.00023853778839
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_540.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9071389858440604,
+      "score": 0.85641,
+      "gt_bbox": [
+        1206.9996881484985,
+        397.9997831583023,
+        72.99967765808105,
+        59.999760389328
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_540.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        40.99967956542969,
+        124.99991610646248,
+        52.999677658081055,
+        33.9998397231102
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_541.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8131062171444701,
+      "score": 0.84904,
+      "gt_bbox": [
+        72.99968004226685,
+        333.0003583431244,
+        55.999999046325684,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_541.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        766.0000228881836,
+        627.0001262426376,
+        40.99967956542969,
+        30.000239610671997
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_542.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9553439331069316,
+      "score": 0.87831,
+      "gt_bbox": [
+        57.000324726104736,
+        331.0001975297928,
+        56.99967861175537,
+        55.000079870224
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_542.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.7983637606796558,
+      "score": 0.38796,
+      "gt_bbox": [
+        479.9999928474426,
+        540.000364780426,
+        54.00063991546631,
+        68.99976253509521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_542.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        35.9993577003479,
+        379.9997842311859,
+        63.00032138824463,
+        50.99975824356079
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_543.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8695385529351431,
+      "score": 0.86801,
+      "gt_bbox": [
+        45.00096082687378,
+        327.0002433657646,
+        57.99935817718506,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_543.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.952700618905671,
+      "score": 0.76353,
+      "gt_bbox": [
+        1161.9993877410889,
+        398.0001801252365,
+        96.00000381469727,
+        60.99983811378479
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_544.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9281544437822578,
+      "score": 0.79386,
+      "gt_bbox": [
+        32.99968242645264,
+        327.99960762262344,
+        60.99967956542969,
+        58.00031840801239
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_544.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9597898431691204,
+      "score": 0.69376,
+      "gt_bbox": [
+        1149.0003108978271,
+        398.0001801252365,
+        96.99968338012695,
+        60.99983811378479
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_544.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        1080.9996795654297,
+        337.0003245770931,
+        40.0,
+        31.999678909778595
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_545.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9619539880756621,
+      "score": 0.83403,
+      "gt_bbox": [
+        1127.9999780654907,
+        405.0000160932541,
+        92.99967765808105,
+        54.00000214576721
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_545.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9436092239067715,
+      "score": 0.74775,
+      "gt_bbox": [
+        12.000000476837158,
+        330.99984884262085,
+        62.00064182281494,
+        49.999680519104004
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_545.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        30.999679565429688,
+        64.00008469820023,
+        79.00032043457031,
+        67.9996794462204
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_545.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        769.9999690055847,
+        499.9996630847454,
+        44.000000953674316,
+        36.0000005364418
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_549.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "small",
+      "gt_bbox": [
+        1117.9999768733978,
+        568.9998064935207,
+        31.00032091140747,
+        21.0002401471138
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_550.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        512.0000004768372,
+        282.9999603331089,
+        35.000319480895996,
+        23.9997598528862
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_66.png",
+      "type": "unmatched_gt",
+      "true": "half",
+      "size": "medium",
+      "gt_bbox": [
+        857.9993510246277,
+        546.0001391172409,
+        43.00032138824463,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_69.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        488.0000066757202,
+        657.0000091195107,
+        107.00032234191895,
+        62.999998927116394
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_70.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.6118822247238443,
+      "score": 0.38988,
+      "gt_bbox": [
+        12.000640630722046,
+        374.00005012750626,
+        37.99936056137085,
+        37.000080943107605
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_70.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        539.0003061294556,
+        657.9997113347054,
+        91.00031852722168,
+        61.99992120265961
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_72.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        550.9990215301514,
+        665.000279545784,
+        94.00064468383789,
+        55.000079870224
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_74.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8955103296535643,
+      "score": 0.67879,
+      "gt_bbox": [
+        0.0006389617919921875,
+        23.00004154443741,
+        45.99936008453369,
+        52.999919056892395
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_75.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.8604643312889365,
+      "score": 0.51588,
+      "gt_bbox": [
+        0.0,
+        24.999840259552002,
+        65.99936008453369,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_76.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.7887065136590775,
+      "score": 0.36237,
+      "gt_bbox": [
+        38.000638484954834,
+        29.000160545110703,
+        44.999680519104004,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_77.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9352803583807532,
+      "score": 0.43844,
+      "gt_bbox": [
+        101.99935674667358,
+        374.00003135204315,
+        43.00032138824463,
+        34.999920129776
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_93.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1103.0003499984741,
+        40.000319480895996,
+        48.00000190734863,
+        58.999682664871216
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_93.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1122.0000314712524,
+        239.00003403425217,
+        51.99999809265137,
+        28.000078797340393
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_93.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        872.0006251335144,
+        555.9998488426208,
+        45.99936008453369,
+        40.000319480895996
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_94.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1156.0006475448608,
+        28.999802470207214,
+        48.99968147277832,
+        55.000079870224
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_95.png",
+      "type": "misclassification",
+      "true": "ripe",
+      "pred": "half",
+      "iou": 0.9085113368985059,
+      "score": 0.52088,
+      "gt_bbox": [
+        1152.9996728897095,
+        33.999842405319214,
+        52.999677658081055,
+        65.000159740448
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_95.png",
+      "type": "unmatched_gt",
+      "true": "ripe",
+      "size": "medium",
+      "gt_bbox": [
+        1181.0002827644348,
+        26.99999839067459,
+        56.99967861175537,
+        51.99984133243561
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_960.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        521.0009527206421,
+        616.9996628165245,
+        49.99936103820801,
+        72.0000010728836
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_961.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        528.0006325244904,
+        620.000274181366,
+        37.99936056137085,
+        68.99976253509521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_962.png",
+      "type": "misclassification",
+      "true": "immature",
+      "pred": "half",
+      "iou": 0.9490478067850303,
+      "score": 0.84296,
+      "gt_bbox": [
+        1225.0002980232239,
+        311.99975073337555,
+        55.000319480895996,
+        76.00031733512878
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_962.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        823.9999628067017,
+        332.99965023994446,
+        51.00031852722168,
+        46.00007772445679
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_962.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        510.0000071525574,
+        613.0004382133484,
+        44.000000953674316,
+        68.99976253509521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_962.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        166.00000381469727,
+        339.9998228251934,
+        40.99967956542969,
+        40.99968105554581
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_964.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        475.0003123283386,
+        621.0000032186508,
+        43.00032138824463,
+        49.00032162666321
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_966.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        772.9997098445892,
+        464.00004006922245,
+        32.00000047683716,
+        16.9999198615551
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_969.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "medium",
+      "gt_bbox": [
+        746.0006475448608,
+        245.00016510486603,
+        68.99968147277832,
+        74.00016188621521
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_997.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        655.0003433227539,
+        354.00022834539413,
+        19.000320434570312,
+        27.000001072883606
+      ]
+    },
+    {
+      "image": "/home/esir/ssd_2t/wy/u_RTdetr_v18/dataset/tomato_clean_v2/images/val/钠黄光_998.png",
+      "type": "unmatched_gt",
+      "true": "immature",
+      "size": "small",
+      "gt_bbox": [
+        634.0000307559967,
+        354.00024846196175,
+        26.000640392303467,
+        29.000159204006195
+      ]
+    }
+  ]
+}
