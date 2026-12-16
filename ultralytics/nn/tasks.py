@@ -7,10 +7,11 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
-from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, CGD, EMA, IASFFM, SPP, SPPF, BasicBlock, Blocks, Bottleneck,
-                                    BottleneckCSP, C2f, C3Ghost, C3x, Classify, Concat, Conv, Conv2, ConvNormLayer,
-                                    ConvTranspose, Detect, DWConv, DWConvTranspose2d, DySample, Focus, GhostBottleneck,
-                                    GhostConv, HGBlock, HGStem, Pose, RepC3, RepConv, RTDETRDecoder, Segment)
+from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, CGD, EMA, HiLoAIFI, IASFFM, SPP, SPPF, BasicBlock, Blocks,
+                                    Bottleneck, BottleneckCSP, C2f, C3Ghost, C3x, Classify, Concat, Conv, Conv2,
+                                    ConvNormLayer, ConvTranspose, Detect, DWConv, DWConvTranspose2d, DySample, Focus,
+                                    GhostBottleneck, GhostConv, HGBlock, HGStem, Pose, RepC3, RepConv, RTDETRDecoder,
+                                    Segment)
 from ultralytics.utils import DEFAULT_CFG_DICT, DEFAULT_CFG_KEYS, LOGGER, colorstr, emojis, yaml_load
 from ultralytics.utils.checks import check_requirements, check_suffix, check_yaml
 from ultralytics.utils.loss import v8ClassificationLoss, v8DetectionLoss, v8PoseLoss, v8SegmentationLoss
@@ -411,7 +412,15 @@ class RTDETRDetectionModel(DetectionModel):
         """Initialize the loss criterion for the RTDETRDetectionModel."""
         from ultralytics.models.utils.loss import RTDETRDetectionLoss
 
-        return RTDETRDetectionLoss(nc=self.nc, use_vfl=True)
+        return RTDETRDetectionLoss(
+            nc=self.nc,
+            use_vfl=True,
+            loss_cls=getattr(self, 'ch3_loss_cls', 'vfl'),
+            loss_iou=getattr(self, 'ch3_loss_iou', 'giou'),
+            inner_ratio=getattr(self, 'ch3_inner_ratio', 0.8),
+            o2m_k=getattr(self, 'ch3_o2m_k', 4),
+            o2m_loss_weight=getattr(self, 'ch3_o2m_weight', 1.0),
+        )
 
     def loss(self, batch, preds=None):
         """
@@ -440,20 +449,26 @@ class RTDETRDetectionModel(DetectionModel):
 
         preds = self.predict(img, batch=targets) if preds is None else preds
         dec_bboxes, dec_scores, enc_bboxes, enc_scores, dn_meta = preds if self.training else preds[1]
-        if dn_meta is None:
+        o2m_aux = None
+        if isinstance(dn_meta, dict) and 'o2m_aux' in dn_meta:
+            o2m_aux = dn_meta['o2m_aux']
+        if dn_meta is None or 'dn_num_split' not in dn_meta:
             dn_bboxes, dn_scores = None, None
+            dn_meta_clean = None
         else:
             dn_bboxes, dec_bboxes = torch.split(dec_bboxes, dn_meta['dn_num_split'], dim=2)
             dn_scores, dec_scores = torch.split(dec_scores, dn_meta['dn_num_split'], dim=2)
+            dn_meta_clean = dn_meta
 
-        dec_bboxes = torch.cat([enc_bboxes.unsqueeze(0), dec_bboxes])  # (7, bs, 300, 4)
+        dec_bboxes = torch.cat([enc_bboxes.unsqueeze(0), dec_bboxes])  # (4, bs, 300, 4)
         dec_scores = torch.cat([enc_scores.unsqueeze(0), dec_scores])
 
         loss = self.criterion((dec_bboxes, dec_scores),
                               targets,
                               dn_bboxes=dn_bboxes,
                               dn_scores=dn_scores,
-                              dn_meta=dn_meta)
+                              dn_meta=dn_meta_clean,
+                              o2m_aux=o2m_aux)
         # NOTE: There are like 12 losses in RTDETR, backward with all losses but only show the main three losses.
         return sum(loss.values()), torch.as_tensor([loss[k].detach() for k in ['loss_giou', 'loss_class', 'loss_bbox']],
                                                    device=img.device)
@@ -700,7 +715,7 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             block_type = globals()[args[1]]
             c1, c2 = ch[f], args[0] * block_type.expansion
             args = [c1, args[0], block_type, *args[2:]]
-        elif m is AIFI:
+        elif m in (AIFI, HiLoAIFI):
             args = [ch[f], *args]
         elif m in (IASFFM, DySample, EMA):
             c1 = ch[f]

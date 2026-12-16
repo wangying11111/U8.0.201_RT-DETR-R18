@@ -34,6 +34,7 @@ from experiments_ch3.common_eval import (
     write_diagnosis_markdown,
 )
 from experiments_ch3.publish import publish_result
+from experiments_ch3.compare_val_thresholds import S31
 from tools.ch3_weight_remap import VARIANT_REGISTRY
 
 RECIPE_MAP = {
@@ -148,11 +149,17 @@ def main() -> None:
         write_master_table(out_root, summaries)
     def finish_result(exp_dir, variant):
         refresh_table()
+        report = None
         if variant in ('cgd', 'adcff_v2') and args.recipe == 'baseline' and args.seed == 0:
             variants = ['dysample', 'adcff', 'cgd']
             if variant == 'adcff_v2':
                 variants.append(variant)
             report = exp_dir / 'CGD验证对照.md'
+        elif variant in S31 and args.recipe == 'baseline' and args.seed == 0:
+            variants = ['iasffm', 'yolov8m'] + [
+                v for v in S31 if (out_root / f'r18_{v}_baseline_seed0/summary.json').exists()]
+            report = out_root / '3.1候选对照.md'
+        if report is not None:
             temporary = report.with_suffix('.tmp')
             with temporary.open('w', encoding='utf-8') as output:
                 subprocess.run([sys.executable, '-m', 'experiments_ch3.compare_val_thresholds',
@@ -160,7 +167,7 @@ def main() -> None:
                                cwd=ROOT, env=env, stdout=output, check=True)
             temporary.replace(report)
         if args.publish:
-            publish_result(ROOT, exp_dir)
+            publish_result(ROOT, exp_dir, report if report and report.parent == out_root else None)
 
     refresh_table()
     for variant in args.variants:

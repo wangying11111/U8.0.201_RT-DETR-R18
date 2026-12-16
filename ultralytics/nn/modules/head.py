@@ -257,6 +257,29 @@ class RTDETRDecoder(nn.Module):
 
         self._reset_parameters()
 
+    def configure_o2m(self, num_queries, shared=False):
+        """Build independent train-only query selection heads before optimizer/EMA creation."""
+        self.o2m_num_queries = int(num_queries)
+        self.o2m_shared = shared
+        if not self.o2m_num_queries or shared or hasattr(self, 'o2m'):
+            return
+        if self.learnt_init_query:
+            raise ValueError('O2M-T requires feature-based query initialization')
+        dim = self.enc_score_head.in_features
+        self.o2m = nn.ModuleDict({
+            'enc_output': nn.Sequential(nn.Linear(dim, dim), nn.LayerNorm(dim)),
+            'enc_score_head': nn.Linear(dim, self.nc),
+            'enc_bbox_head': MLP(dim, dim, 4, num_layers=3),
+            'map_memory': nn.Sequential(nn.Linear(dim, dim), nn.LayerNorm(dim)),
+        })
+        for projection in (self.o2m.enc_output, self.o2m.map_memory):
+            linear_init_(projection[0])
+            xavier_uniform_(projection[0].weight)
+        constant_(self.o2m.enc_score_head.bias, bias_init_with_prob(0.01))
+        constant_(self.o2m.enc_bbox_head.layers[-1].weight, 0.)
+        constant_(self.o2m.enc_bbox_head.layers[-1].bias, 0.)
+        self.o2m.to(self.enc_score_head.weight)
+
     def forward(self, x, batch=None):
         """Runs the forward pass of the module, returning bounding box and classification scores for the input."""
         from ultralytics.models.utils.ops import get_cdn_group
@@ -275,8 +298,28 @@ class RTDETRDecoder(nn.Module):
                           self.box_noise_scale,
                           self.training)
 
-        embed, refer_bbox, enc_bboxes, enc_scores = \
-            self._get_decoder_input(feats, shapes, dn_embed, dn_bbox)
+        o2m_nq = int(getattr(self, 'o2m_num_queries', 0)) if self.training else 0
+        if o2m_nq > 0:
+            (embed, refer_bbox, enc_bboxes, enc_scores,
+             o2m_embed, o2m_refer_bbox, o2m_enc_bboxes, o2m_enc_scores) = \
+                self._get_decoder_input(feats, shapes, dn_embed, dn_bbox, o2m_num_queries=o2m_nq)
+            n_main = embed.shape[1]
+            actual_o2m_nq = o2m_embed.shape[1]
+            embed = torch.cat([embed, o2m_embed], dim=1)
+            refer_bbox = torch.cat([refer_bbox, o2m_refer_bbox], dim=1)
+
+            # Block-diagonal self-attention mask isolating [DN + O2O] from [O2M]
+            total_q = n_main + actual_o2m_nq
+            full_mask = torch.ones((total_q, total_q), dtype=torch.bool, device=feats.device)
+            if attn_mask is not None:
+                full_mask[:n_main, :n_main] = attn_mask
+            else:
+                full_mask[:n_main, :n_main] = False
+            full_mask[n_main:, n_main:] = False
+            attn_mask = full_mask
+        else:
+            embed, refer_bbox, enc_bboxes, enc_scores = \
+                self._get_decoder_input(feats, shapes, dn_embed, dn_bbox)
 
         # Decoder
         dec_bboxes, dec_scores = self.decoder(embed,
@@ -287,7 +330,13 @@ class RTDETRDecoder(nn.Module):
                                               self.dec_score_head,
                                               self.query_pos_head,
                                               attn_mask=attn_mask)
-        if self.training and dn_meta is None:
+        if o2m_nq > 0:
+            dec_bboxes, o2m_dec_bboxes = torch.split(dec_bboxes, [n_main, actual_o2m_nq], dim=2)
+            dec_scores, o2m_dec_scores = torch.split(dec_scores, [n_main, actual_o2m_nq], dim=2)
+            if dn_meta is None:
+                dn_meta = {}
+            dn_meta['o2m_aux'] = (o2m_dec_bboxes, o2m_dec_scores, o2m_enc_bboxes, o2m_enc_scores)
+        if self.training and (dn_meta is None or 'dn_num_split' not in dn_meta):
             dec_bboxes = dec_bboxes + 0 * self.denoising_class_embed.weight.sum()
         x = dec_bboxes, dec_scores, enc_bboxes, enc_scores, dn_meta
         if self.training:
@@ -334,7 +383,7 @@ class RTDETRDecoder(nn.Module):
         feats = torch.cat(feats, 1)
         return feats, shapes
 
-    def _get_decoder_input(self, feats, shapes, dn_embed=None, dn_bbox=None):
+    def _get_decoder_input(self, feats, shapes, dn_embed=None, dn_bbox=None, o2m_num_queries=0):
         """Generates and prepares the input required for the decoder from the provided features and shapes."""
         bs = len(feats)
         # Prepare input for decoder
@@ -343,33 +392,43 @@ class RTDETRDecoder(nn.Module):
 
         enc_outputs_scores = self.enc_score_head(features)  # (bs, h*w, nc)
 
-        # Query selection
-        # (bs, num_queries)
-        num_queries = min(self.num_queries, feats.shape[1])
-        topk_ind = torch.topk(enc_outputs_scores.max(-1).values, num_queries, dim=1).indices.view(-1)
-        # (bs, num_queries)
-        batch_ind = torch.arange(end=bs, dtype=topk_ind.dtype, device=feats.device).unsqueeze(-1).repeat(1, num_queries).view(-1)
+        def select_queries(scores, tokens, bbox_head, count):
+            count = min(count, feats.shape[1])
+            idx = torch.topk(scores.max(-1).values, count, dim=1).indices
+            batch = torch.arange(bs, device=feats.device).unsqueeze(1)
+            chosen = tokens[batch, idx]
+            boxes = bbox_head(chosen) + anchors[0, idx]
+            return chosen, boxes, scores[batch, idx], idx
 
-        # (bs, num_queries, 256)
-        top_k_features = features[batch_ind, topk_ind].view(bs, num_queries, -1)
-        # (bs, num_queries, 4)
-        top_k_anchors = anchors[:, topk_ind].view(bs, num_queries, -1)
-
-        # Dynamic anchors + static content
-        refer_bbox = self.enc_bbox_head(top_k_features) + top_k_anchors
-
+        embeddings, refer_bbox, enc_scores, _ = select_queries(
+            enc_outputs_scores, features, self.enc_bbox_head, self.num_queries)
         enc_bboxes = refer_bbox.sigmoid()
+        if self.learnt_init_query:
+            embeddings = self.tgt_embed.weight[:embeddings.shape[1]].unsqueeze(0).repeat(bs, 1, 1)
         if dn_bbox is not None:
             refer_bbox = torch.cat([dn_bbox, refer_bbox], 1)
-        enc_scores = enc_outputs_scores[batch_ind, topk_ind].view(bs, num_queries, -1)
-
-        embeddings = self.tgt_embed.weight[:num_queries].unsqueeze(0).repeat(bs, 1, 1) if self.learnt_init_query else top_k_features
         if self.training:
             refer_bbox = refer_bbox.detach()
             if not self.learnt_init_query:
                 embeddings = embeddings.detach()
         if dn_embed is not None:
             embeddings = torch.cat([dn_embed, embeddings], 1)
+
+        if o2m_num_queries and self.o2m_shared:
+            aux_tokens, aux_ref, aux_scores, _ = select_queries(
+                enc_outputs_scores, features, self.enc_bbox_head, o2m_num_queries)
+            return (embeddings, refer_bbox, enc_bboxes, enc_scores,
+                    aux_tokens.detach(), aux_ref.detach(), aux_ref.sigmoid(), aux_scores)
+        if o2m_num_queries:
+            memory = valid_mask * feats
+            aux_tokens = self.o2m.enc_output(memory)
+            aux_scores = self.o2m.enc_score_head(aux_tokens)
+            _, aux_ref, aux_scores, idx = select_queries(
+                aux_scores, aux_tokens, self.o2m.enc_bbox_head, o2m_num_queries)
+            # The content projection receives gradients. Stop gradients at the input memory only.
+            selected = memory.detach()[torch.arange(bs, device=feats.device).unsqueeze(1), idx]
+            aux_embed = self.o2m.map_memory(selected)
+            return embeddings, refer_bbox, enc_bboxes, enc_scores, aux_embed, aux_ref.detach(), aux_ref.sigmoid(), aux_scores
 
         return embeddings, refer_bbox, enc_bboxes, enc_scores
 

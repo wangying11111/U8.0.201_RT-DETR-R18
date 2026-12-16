@@ -30,7 +30,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from tools.ch3_weight_remap import VARIANT_REGISTRY, load_remapped_r18_weights
-from ultralytics.nn.modules.ch3_modules import CGD, DySample, EMA, IASFFM
+from ultralytics.models.utils.loss import MatchabilityAwareLoss, inner_mpdiou_xywh
+from ultralytics.nn.modules.ch3_modules import CGD, DySample, EMA, HiLoAIFI, IASFFM
+from ultralytics.utils.metrics import bbox_iou
 from ultralytics.nn.tasks import RTDETRDetectionModel
 from ultralytics.utils.torch_utils import ModelEMA, get_flops, get_num_params
 
@@ -134,10 +136,74 @@ def check_1_haar_and_modules() -> None:
         y_cgd_odd = cgd(x_cgd_odd)
     assert y_cgd_odd.shape == cgd.main(x_cgd_odd).shape, f'CGD odd shape mismatch: {y_cgd_odd.shape}'
 
+    # 1f. HiLoAIFI shape/odd-size + exact head-partitioned AIFI numerical equivalence check
+    from ultralytics.nn.modules.transformer import AIFI
+    hilo = HiLoAIFI(256, 1024, num_heads=8, window_size=2, alpha=0.5).eval()
+    x_hilo = torch.randn(2, 256, 20, 20)
+    with torch.no_grad():
+        y_hilo = hilo(x_hilo)
+        y_hilo_odd = hilo(torch.randn(1, 256, 19, 21))
+    assert y_hilo.shape == (2, 256, 20, 20) and torch.isfinite(y_hilo).all()
+    assert y_hilo_odd.shape == (1, 256, 19, 21) and torch.isfinite(y_hilo_odd).all()
+
+    # 1g. DEIM MatchabilityAwareLoss exact formula & NaN guard on negative numerical IoU
+    mal = MatchabilityAwareLoss(gamma=1.5, alpha=1.0)
+    logits = torch.randn(2, 10, 3, requires_grad=True)
+    label = torch.zeros(2, 10, 3)
+    label[0, 0, 1] = 1.0
+    label[1, 3, 2] = 1.0
+    gt_score = torch.zeros(2, 10, 3)
+    gt_score[0, 0, 1] = 0.72
+    gt_score[1, 3, 2] = -1e-7  # numerical guard test
+    mal_val = mal(logits, gt_score, label)
+    assert torch.isfinite(mal_val) and mal_val.item() > 0.0
+    # Cross-check exact official DEIM formula on clean positive IoU
+    gt_clean = gt_score.clamp(min=0.0)
+    ref_t = gt_clean.pow(1.5)
+    ref_w = logits.sigmoid().detach().pow(1.5) * (1.0 - label) + label
+    ref_val = (F.binary_cross_entropy_with_logits(logits, ref_t, reduction='none') * ref_w).mean(1).sum()
+    err_mal = (mal_val - ref_val).abs().item()
+    assert err_mal < 1e-6, f'MAL mismatch vs official DEIM formula: {err_mal}'
+
+    # Check the gradient and reduction applied by the actual criterion including the empty-GT path.
+    from ultralytics.models.utils.loss import RTDETRDetectionLoss
+    criterion = RTDETRDetectionLoss(nc=3, use_vfl=True, loss_cls='mal')
+    for n in (0, 2):
+        targets = torch.full((2, 10), 3, dtype=torch.long)
+        if n:
+            targets[0, 0], targets[1, 3] = 1, 2
+        target_mask = F.one_hot(targets, num_classes=4)[..., :3].float()
+        scores = gt_clean.sum(dim=-1)
+        actual = criterion._get_loss_class(logits, targets, scores, n)['loss_class']
+        prob = logits.sigmoid().detach()
+        weights = prob.pow(1.5) * (1 - target_mask) + target_mask
+        quality = target_mask * scores.unsqueeze(-1).pow(1.5)
+        expected = F.binary_cross_entropy_with_logits(logits, quality, weight=weights, reduction='sum') / max(n, 1)
+        torch.testing.assert_close(actual, expected)
+        grad = torch.autograd.grad(actual, logits)[0]
+        torch.testing.assert_close(grad, (prob - quality) * weights / max(n, 1))
+
+    # 1h. Inner-MPDIoU exact identity, disjoint non-zero corner gradient, and high-IoU gradient sharpness
+    b_gt = torch.tensor([[0.50, 0.50, 0.20, 0.20]])
+    id_iou = inner_mpdiou_xywh(b_gt, b_gt, ratio=0.8).item()
+    assert abs(id_iou - 1.0) < 1e-5, f'Inner-MPDIoU(gt, gt) != 1.0: {id_iou}'
+    b_disjoint = torch.tensor([[0.10, 0.10, 0.08, 0.08]], requires_grad=True)
+    loss_dis = (1.0 - inner_mpdiou_xywh(b_disjoint, b_gt, ratio=0.8)).sum()
+    loss_dis.backward()
+    assert b_disjoint.grad is not None and b_disjoint.grad.abs().sum().item() > 0.0, 'Disjoint Inner-MPDIoU zero grad!'
+    # High-IoU (IoU ~ 0.90) gradient magnitude check vs GIoU
+    b_hi1 = torch.tensor([[0.505, 0.505, 0.20, 0.20]], requires_grad=True)
+    (1.0 - inner_mpdiou_xywh(b_hi1, b_gt, ratio=0.8)).sum().backward()
+    b_hi2 = torch.tensor([[0.505, 0.505, 0.20, 0.20]], requires_grad=True)
+    (1.0 - bbox_iou(b_hi2, b_gt, xywh=True, GIoU=True)).sum().backward()
+    assert b_hi1.grad.norm().item() > b_hi2.grad.norm().item(), 'Inner-MPDIoU(0.8) should have steeper high-IoU grad than GIoU!'
+
     print(
         f'  [PASS] Haar recon err={err_recon:.2e}, LL=2*AvgPool err={err_ll:.2e}, '
         f'IASFFM zero-init err={err_id:.2e}, DySample bilinear err={err_dy:.2e}, '
-        f'EMA ref err={err_ema:.2e}, CGD zero-init err={err_cgd:.2e}'
+        f'EMA ref err={err_ema:.2e}, CGD zero-init err={err_cgd:.2e}, '
+        f'HiLo even and odd shapes valid, '
+        f'MAL err={err_mal:.2e}, Inner-MPDIoU hi-IoU grad={b_hi1.grad.norm().item():.3f}>{b_hi2.grad.norm().item():.3f}'
     )
 
 
@@ -148,12 +214,17 @@ def check_3_and_4_models_and_remapping(weights_path: Path | None) -> dict[str, R
     source_weights = weights_path
     print(f'  Using real pretrained checkpoint: {weights_path}')
 
+    from train_ch3 import Ch3RTDETRTrainer
     torch.manual_seed(0)
     dummy = torch.randn(1, 3, 640, 640)
     models = {}
     print(f'  {"Variant":<15} {"Layers":>6} {"Params":>11} {"GFLOPs":>8} {"Tx/533":>8} {"OutShape":>18}')
     for vname, spec in VARIANT_REGISTRY.items():
         m = RTDETRDetectionModel(str(spec.yaml_path), nc=3, verbose=False)
+        trainer = object.__new__(Ch3RTDETRTrainer)
+        trainer.ch3_variant = vname
+        trainer.ch3_training_overrides = {}
+        trainer._apply_ch3_training_config(m)
         report = load_remapped_r18_weights(m, source_weights, vname, strict_verify=True, verbose=False)
         m.eval()
         with torch.no_grad():
@@ -189,6 +260,35 @@ def check_3_and_4_models_and_remapping(weights_path: Path | None) -> dict[str, R
         assert cgd_mod.spatial_gate.weight.abs().max().item() == 0.0, f'CGD.{cgd_idx} spatial_gate zero init overwritten!'
         assert cgd_mod.comp_expand.weight.abs().max().item() == 0.0, f'CGD.{cgd_idx} comp_expand zero init overwritten!'
 
+    # Verify O2M-T eval output is bit-for-bit identical to baseline under identical weights (zero inference overhead)
+    for o2m_name in ('o2m_t', 'o2m_t_shared'):
+        m_o2m_same = deepcopy(models[o2m_name]).eval()
+        missing, extra = m_o2m_same.load_state_dict(models['baseline'].state_dict(), strict=False)
+        assert bool(missing) == (o2m_name == 'o2m_t') and all(k.startswith('model.26.o2m.') for k in missing) and not extra
+        assert m_o2m_same.model[-1].o2m_num_queries == 450
+        with torch.no_grad():
+            y_base, _ = models['baseline'](dummy)
+            y_o2m_eval, _ = m_o2m_same(dummy)
+        assert torch.equal(y_base, y_o2m_eval), 'o2m_t eval output must be bit-for-bit identical to baseline!'
+
+    # Validate the real remapper, then compare on a full-window, unpooled control only.
+    original = models['baseline'].model[9]
+    hilo = models['hilo_aifi'].model[9]
+    assert isinstance(hilo, HiLoAIFI)
+    assert get_num_params(hilo) == get_num_params(original)
+    for kind in ('weight', 'bias'):
+        packed = torch.cat([getattr(getattr(hilo, f'{branch}_{proj}'), kind)
+                            for proj in 'qkv' for branch in ('h', 'l')])
+        assert torch.equal(packed, getattr(original.ma, f'in_proj_{kind}'))
+        assert torch.equal(getattr(hilo.out_proj, kind), getattr(original.ma.out_proj, kind))
+    control = deepcopy(hilo)
+    control.ws = 4
+    control.sr = nn.Identity()
+    with torch.no_grad():
+        x = torch.randn(2, 256, 4, 4)
+        err = (control(x) - original(x)).abs().max().item()
+    assert err < 1e-5, f'HiLo head reconstruction error: {err}'
+    print(f'  [PASS] Real QKV slices reassembled exactly. Unpooled full-window control error={err:.2e}.')
     print(f'  [PASS] All {len(models)} variants built, remapped 524/524 exact tensors, and passed 640x640 eval forward.')
     return models
 
@@ -207,8 +307,45 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         'batch_idx': torch.tensor([0.0, 0.0, 1.0, 1.0]),
     }
 
+    # Verify O2M-T attention mask strictly isolates O2O queries from O2M queries in train mode
+    for o2m_name in ('o2m_t', 'o2m_t_shared'):
+        m_iso_on = deepcopy(models[o2m_name]).train()
+        m_iso_off = deepcopy(models[o2m_name]).train()
+        m_iso_off.model[-1].o2m_num_queries = 0
+        targets_iso = {
+            'cls': batch['cls'].long().view(-1),
+            'bboxes': batch['bboxes'],
+            'batch_idx': batch['batch_idx'].long().view(-1),
+            'gt_groups': [2, 2],
+        }
+        torch.manual_seed(123)
+        with torch.no_grad():
+            out_on = m_iso_on.predict(batch['img'], batch=targets_iso)
+        torch.manual_seed(123)
+        with torch.no_grad():
+            out_off = m_iso_off.predict(batch['img'], batch=targets_iso)
+        o2o_bbox_diff = (out_on[0] - out_off[0]).abs().max().item()
+        o2o_cls_diff = (out_on[1] - out_off[1]).abs().max().item()
+        assert o2o_bbox_diff < 1e-5 and o2o_cls_diff < 1e-5, (
+            f'O2M-T leaked into O2O queries! bbox_diff={o2o_bbox_diff}, cls_diff={o2o_cls_diff}'
+        )
+        assert 'o2m_aux' in out_on[4] and out_on[4]['o2m_aux'][0].shape[2] == 450
+        print(f'  [PASS] {o2m_name} attention-mask isolation verified (O2O diff bbox={o2o_bbox_diff:.2e}, cls={o2o_cls_diff:.2e}).')
+
+        # Perturb DN while holding image features fixed and check the reverse direction.
+        with torch.no_grad():
+            altered = {**targets_iso, 'cls': (targets_iso['cls'] + 1) % 3}
+            changed = m_iso_on.predict(batch['img'], batch=altered)
+        for first, second in zip(out_on[4]['o2m_aux'], changed[4]['o2m_aux']):
+            torch.testing.assert_close(first, second, atol=1e-5, rtol=1e-5)
+        print('  [PASS] O2M predictions invariant to changed denoising targets.')
+        del m_iso_on, m_iso_off, out_on, out_off, changed
     for vname, spec in VARIANT_REGISTRY.items():
         new_indices = spec.new_layers | spec.wrapped_conv_layers.keys()
+        if vname in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou'):
+            new_indices.add(spec.decoder_idx)
+        if vname == 'hilo_aifi':
+            new_indices.add(9)
         m = deepcopy(models[vname])
         m.nc = 3
         m.train()
@@ -242,13 +379,48 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         print(f'  [PASS] {vname}: 2-step losses={[round(x, 4) for x in losses]}; all new layers received finite non-zero grads.')
         last_m = m
 
-    # Check 7: Verify Ch3RTDETRTrainer optimizer builder (uniform and differential backbone LR)
+    # Verify empty-GT batch safety (forward + backward) on o2m_t and mal_inner_mpdiou
+    empty_batch = {
+        'img': torch.rand(2, 3, 320, 320),
+        'cls': torch.zeros((0, 1)),
+        'bboxes': torch.zeros((0, 4)),
+        'batch_idx': torch.zeros((0,)),
+    }
+    for ev in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou'):
+        m_empty = deepcopy(models[ev]).train()
+        m_empty.nc = 3
+        if hasattr(m_empty, 'criterion'):
+            delattr(m_empty, 'criterion')
+        loss_e, _ = m_empty.loss(empty_batch)
+        assert torch.isfinite(loss_e), f'{ev} empty-GT batch produced non-finite loss: {loss_e}'
+        loss_e.backward()
+        assert all(torch.isfinite(p.grad).all() for p in m_empty.parameters() if p.grad is not None)
+
+    # Optimizer: Verify Ch3RTDETRTrainer optimizer builder (uniform and differential backbone LR)
     from train_ch3 import Ch3RTDETRTrainer
     from ultralytics.utils import yaml_load
 
     for cfg_rel in ('configs/train-r18-v2-e150-p40.yaml', 'configs/train-r18-anti-overfit.yaml'):
         cfg_d = yaml_load(str(ROOT / cfg_rel))
         assert cfg_d['optimizer'] == 'AdamW' and cfg_d['batch'] == 8
+
+    for cfg_variant, expect_cls_type, expect_iou, expect_o2m in (
+        ('o2m_t', 'VarifocalLoss', 'giou', 450),
+        ('o2m_t_shared', 'VarifocalLoss', 'giou', 450),
+        ('mal', 'MatchabilityAwareLoss', 'giou', 0),
+        ('mal_inner_mpdiou', 'MatchabilityAwareLoss', 'inner_mpdiou', 0),
+        ('hilo_aifi', 'VarifocalLoss', 'giou', 0),
+    ):
+        t_chk = object.__new__(Ch3RTDETRTrainer)
+        t_chk.ch3_variant = cfg_variant
+        t_chk.ch3_training_overrides = {}
+        m_chk = deepcopy(models[cfg_variant])
+        m_chk.nc = 3
+        t_chk._apply_ch3_training_config(m_chk)
+        crit = m_chk.init_criterion()
+        assert type(crit.vfl).__name__ == expect_cls_type, f'{cfg_variant} vfl={type(crit.vfl).__name__}'
+        assert crit.loss_iou == expect_iou, f'{cfg_variant} loss_iou={crit.loss_iou}'
+        assert m_chk.model[-1].o2m_num_queries == expect_o2m, f'{cfg_variant} o2m={m_chk.model[-1].o2m_num_queries}'
 
     dummy_trainer = object.__new__(Ch3RTDETRTrainer)
     dummy_trainer.backbone_lr_mult = 0.1
@@ -258,7 +430,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
     total_opt_params = sum(len(g['params']) for g in opt_diff.param_groups)
     total_model_params = sum(1 for p in last_m.parameters() if p.requires_grad)
     assert total_opt_params == total_model_params, f'Optimizer param count mismatch: {total_opt_params} vs {total_model_params}'
-    print(f'  [PASS] Differential LR split verified ({total_opt_params} params).')
+    print(f'  [PASS] Empty GT, trainer configuration and differential LR split verified ({total_opt_params} params).')
 
 
 def _extract_decoder_inputs(model: RTDETRDetectionModel, x: torch.Tensor) -> list[torch.Tensor]:
@@ -309,8 +481,22 @@ def check_6_fuse_and_onnx(models: dict[str, RTDETRDetectionModel], check_onnx: b
             onnx_bytes = buf.getvalue()
             graph = onnx.load_from_string(onnx_bytes)
             onnx.checker.check_model(graph, full_check=True)
+            assert not any('.o2m.' in t.name for t in graph.graph.initializer)
             dims = graph.graph.input[0].type.tensor_type.shape.dim
             assert [d.dim_value for d in dims] == [1, 3, 640, 640]
+            if vname in ('o2m_t', 'o2m_t_shared', 'hilo_aifi'):
+                import onnxruntime as ort
+                options = ort.SessionOptions()
+                options.intra_op_num_threads = 2
+                options.inter_op_num_threads = 1
+                session = ort.InferenceSession(onnx_bytes, options, providers=['CPUExecutionProvider'])
+                actual = torch.from_numpy(session.run(None, {'images': x.numpy()})[0])
+                with torch.no_grad():
+                    expected = m(x)
+                assert actual.shape == expected.shape == (1, 300, 7)
+                diff = (expected - actual).abs().max().item()
+                assert diff < 1e-3, f'{vname} ONNX Runtime max error={diff}'
+                print(f'  [PASS] {vname} ONNX Runtime FP32 max abs error={diff:.2e}')
             print(f'  [PASS] {vname} static 640x640 ONNX opset 16 passed ({len(onnx_bytes) / 1e6:.2f} MB).')
 
 

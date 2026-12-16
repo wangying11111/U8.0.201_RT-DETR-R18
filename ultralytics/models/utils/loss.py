@@ -10,6 +10,66 @@ from ultralytics.utils.metrics import bbox_iou
 from .ops import HungarianMatcher
 
 
+class MatchabilityAwareLoss(nn.Module):
+    """DEIM Matchability-Aware Loss (Huang et al., CVPR 2025, Intellindust-AI-Lab/DEIM).
+
+    Replaces VarifocalLoss: target = clamp(iou, 0, 1)^gamma * one_hot,
+    positive weight = 1.0, with a quality-dependent soft target,
+    negative weight = alpha * pred_prob^gamma.
+    """
+
+    def __init__(self, gamma: float = 1.5, alpha: float = 1.0):
+        super().__init__()
+        self.gamma = float(gamma)
+        self.alpha = float(alpha)
+
+    def forward(self, pred_score: torch.Tensor, gt_score: torch.Tensor, label: torch.Tensor) -> torch.Tensor:
+        pred_prob = pred_score.sigmoid().detach()
+        target_score = gt_score.detach().clamp(min=0.0, max=1.0).pow(self.gamma)
+        weight = self.alpha * pred_prob.pow(self.gamma) * (1.0 - label) + label
+        with torch.cuda.amp.autocast(enabled=False):
+            loss = (
+                F.binary_cross_entropy_with_logits(pred_score.float(), target_score.float(), reduction="none")
+                * weight.float()
+            ).mean(1).sum()
+        return loss
+
+
+def inner_mpdiou_xywh(
+    pred_bboxes: torch.Tensor, gt_bboxes: torch.Tensor, ratio: float = 0.8, eps: float = 1e-7
+) -> torch.Tensor:
+    """Inner-MPDIoU for normalized [0, 1] xywh bounding boxes (W=1, H=1 -> W^2+H^2=2).
+
+    Combines Inner-IoU (auxiliary scaled boxes with ratio < 1 for sharper high-IoU gradients)
+    with MPDIoU top-left & bottom-right corner distance penalty (non-vanishing even when disjoint).
+    """
+    x1, y1, w1, h1 = pred_bboxes.chunk(4, -1)
+    x2, y2, w2, h2 = gt_bboxes.chunk(4, -1)
+
+    b1_x1, b1_x2 = x1 - w1 * 0.5, x1 + w1 * 0.5
+    b1_y1, b1_y2 = y1 - h1 * 0.5, y1 + h1 * 0.5
+    b2_x1, b2_x2 = x2 - w2 * 0.5, x2 + w2 * 0.5
+    b2_y1, b2_y2 = y2 - h2 * 0.5, y2 + h2 * 0.5
+
+    rw1, rh1 = w1 * (0.5 * ratio), h1 * (0.5 * ratio)
+    rw2, rh2 = w2 * (0.5 * ratio), h2 * (0.5 * ratio)
+    ib1_x1, ib1_x2 = x1 - rw1, x1 + rw1
+    ib1_y1, ib1_y2 = y1 - rh1, y1 + rh1
+    ib2_x1, ib2_x2 = x2 - rw2, x2 + rw2
+    ib2_y1, ib2_y2 = y2 - rh2, y2 + rh2
+
+    inter = (ib1_x2.minimum(ib2_x2) - ib1_x1.maximum(ib2_x1)).clamp(min=0.0) * (
+        ib1_y2.minimum(ib2_y2) - ib1_y1.maximum(ib2_y1)
+    ).clamp(min=0.0)
+    # Avoid adding a constant area to tiny boxes, which penalizes even identical boxes.
+    union = (w1 * h1 + w2 * h2) * (ratio * ratio) - inter
+    iou_inner = (inter / union.clamp_min(eps)).clamp(max=1.0)
+
+    d1_sq = (b1_x1 - b2_x1).pow(2) + (b1_y1 - b2_y1).pow(2)
+    d2_sq = (b1_x2 - b2_x2).pow(2) + (b1_y2 - b2_y2).pow(2)
+    return iou_inner - (d1_sq + d2_sq) * 0.5
+
+
 class DETRLoss(nn.Module):
     """
     DETR (DEtection TRansformer) Loss class. This class calculates and returns the different loss components for the
@@ -31,7 +91,19 @@ class DETRLoss(nn.Module):
     """
 
     def __init__(
-        self, nc=80, loss_gain=None, aux_loss=True, use_fl=True, use_vfl=False, use_uni_match=False, uni_match_ind=0
+        self,
+        nc=80,
+        loss_gain=None,
+        aux_loss=True,
+        use_fl=True,
+        use_vfl=False,
+        use_uni_match=False,
+        uni_match_ind=0,
+        loss_cls="vfl",
+        loss_iou="giou",
+        inner_ratio=0.8,
+        o2m_k=4,
+        o2m_loss_weight=1.0,
     ):
         """
         DETR loss function.
@@ -43,6 +115,11 @@ class DETRLoss(nn.Module):
             use_vfl (bool): Use VarifocalLoss or not.
             use_uni_match (bool): Whether to use a fixed layer to assign labels for auxiliary branch.
             uni_match_ind (int): The fixed indices of a layer.
+            loss_cls (str): Classification loss type ('vfl' or 'mal').
+            loss_iou (str): Box IoU regression loss type ('giou' or 'inner_mpdiou').
+            inner_ratio (float): Auxiliary box scale ratio for Inner-MPDIoU.
+            o2m_k (int): Ground-truth replication factor for RT-DETRv3 O2M-T branch.
+            o2m_loss_weight (float): Weight for O2M-T auxiliary branch loss.
         """
         super().__init__()
 
@@ -53,7 +130,23 @@ class DETRLoss(nn.Module):
         self.loss_gain = loss_gain
         self.aux_loss = aux_loss
         self.fl = FocalLoss() if use_fl else None
-        self.vfl = VarifocalLoss() if use_vfl else None
+        self.loss_cls = str(loss_cls)
+        self.loss_iou = str(loss_iou)
+        self.inner_ratio = float(inner_ratio)
+        self.o2m_k = int(o2m_k)
+        self.o2m_loss_weight = float(o2m_loss_weight)
+        if self.inner_ratio <= 0 or self.o2m_k < 1 or self.o2m_loss_weight < 0:
+            raise ValueError("Invalid Inner-MPDIoU or O2M loss configuration")
+        if not use_vfl:
+            self.vfl = None
+        elif self.loss_cls == "mal":
+            self.vfl = MatchabilityAwareLoss(gamma=1.5, alpha=1.0)
+        elif self.loss_cls == "vfl":
+            self.vfl = VarifocalLoss()
+        else:
+            raise ValueError(f"Unsupported loss_cls: {self.loss_cls}")
+        if self.loss_iou not in ("giou", "inner_mpdiou"):
+            raise ValueError(f"Unsupported loss_iou: {self.loss_iou}")
 
         self.use_uni_match = use_uni_match
         self.uni_match_ind = uni_match_ind
@@ -71,7 +164,7 @@ class DETRLoss(nn.Module):
         gt_scores = gt_scores.view(bs, nq, 1) * one_hot
 
         if self.fl:
-            if num_gts and self.vfl:
+            if self.vfl and (num_gts or isinstance(self.vfl, MatchabilityAwareLoss)):
                 loss_cls = self.vfl(pred_scores, gt_scores, one_hot)
             else:
                 loss_cls = self.fl(pred_scores, one_hot.float())
@@ -96,8 +189,11 @@ class DETRLoss(nn.Module):
             return loss
 
         loss[name_bbox] = self.loss_gain["bbox"] * F.l1_loss(pred_bboxes, gt_bboxes, reduction="sum") / len(gt_bboxes)
-        loss[name_giou] = 1.0 - bbox_iou(pred_bboxes, gt_bboxes, xywh=True, GIoU=True)
-        loss[name_giou] = loss[name_giou].sum() / len(gt_bboxes)
+        if getattr(self, "loss_iou", "giou") == "inner_mpdiou":
+            iou_val = inner_mpdiou_xywh(pred_bboxes, gt_bboxes, ratio=self.inner_ratio)
+        else:
+            iou_val = bbox_iou(pred_bboxes, gt_bboxes, xywh=True, GIoU=True)
+        loss[name_giou] = (1.0 - iou_val).sum() / len(gt_bboxes)
         loss[name_giou] = self.loss_gain["giou"] * loss[name_giou]
         return {k: v.squeeze() for k, v in loss.items()}
 
@@ -285,7 +381,7 @@ class RTDETRDetectionLoss(DETRLoss):
     an additional denoising training loss when provided with denoising metadata.
     """
 
-    def forward(self, preds, batch, dn_bboxes=None, dn_scores=None, dn_meta=None):
+    def forward(self, preds, batch, dn_bboxes=None, dn_scores=None, dn_meta=None, o2m_aux=None):
         """
         Forward pass to compute the detection loss.
 
@@ -295,9 +391,11 @@ class RTDETRDetectionLoss(DETRLoss):
             dn_bboxes (torch.Tensor, optional): Denoising bounding boxes. Default is None.
             dn_scores (torch.Tensor, optional): Denoising scores. Default is None.
             dn_meta (dict, optional): Metadata for denoising. Default is None.
+            o2m_aux (tuple, optional): RT-DETRv3 O2M-T auxiliary outputs
+                (o2m_dec_bboxes, o2m_dec_scores, o2m_enc_bboxes, o2m_enc_scores).
 
         Returns:
-            (dict): Dictionary containing the total loss and, if applicable, the denoising loss.
+            (dict): Dictionary containing the total loss and, if applicable, denoising & O2M-T losses.
         """
         pred_bboxes, pred_scores = preds
         total_loss = super().forward(pred_bboxes, pred_scores, batch)
@@ -316,6 +414,37 @@ class RTDETRDetectionLoss(DETRLoss):
         else:
             # If no denoising metadata is provided, set denoising loss to zero
             total_loss.update({f"{k}_dn": torch.tensor(0.0, device=self.device) for k in total_loss.keys()})
+
+        # RT-DETRv3 O2M-T training-only dense positive supervision (per-image GT replication)
+        if o2m_aux is not None and self.o2m_k > 1:
+            o2m_dec_bboxes, o2m_dec_scores, o2m_enc_bboxes, o2m_enc_scores = o2m_aux
+            o2m_nq = o2m_dec_bboxes.shape[2]
+            gt_groups = batch["gt_groups"]
+            if sum(gt_groups) > 0:
+                cls_chunks = batch["cls"].split(gt_groups)
+                box_chunks = batch["bboxes"].split(gt_groups)
+                o2m_cls_list, o2m_box_list, o2m_groups = [], [], []
+                for c_img, b_img, g_n in zip(cls_chunks, box_chunks, gt_groups):
+                    if g_n == 0:
+                        o2m_groups.append(0)
+                        continue
+                    k_i = max(1, min(self.o2m_k, o2m_nq // g_n))
+                    o2m_cls_list.append(c_img.repeat(k_i))
+                    o2m_box_list.append(b_img.repeat(k_i, 1))
+                    o2m_groups.append(g_n * k_i)
+                o2m_batch = {
+                    "cls": torch.cat(o2m_cls_list, dim=0),
+                    "bboxes": torch.cat(o2m_box_list, dim=0),
+                    "gt_groups": o2m_groups,
+                }
+            else:
+                o2m_batch = batch
+            o2m_all_bboxes = torch.cat([o2m_enc_bboxes.unsqueeze(0), o2m_dec_bboxes], dim=0)
+            o2m_all_scores = torch.cat([o2m_enc_scores.unsqueeze(0), o2m_dec_scores], dim=0)
+            o2m_loss = super().forward(o2m_all_bboxes, o2m_all_scores, o2m_batch, postfix="_o2m")
+            if self.o2m_loss_weight != 1.0:
+                o2m_loss = {k: v * self.o2m_loss_weight for k, v in o2m_loss.items()}
+            total_loss.update(o2m_loss)
 
         return total_loss
 

@@ -7,6 +7,7 @@ Every variant MUST transfer all 524/524 compatible pretrained tensors from weigh
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Set, Tuple, Union
@@ -47,6 +48,18 @@ class VariantSpec:
     # Optional mapping: target_layer_idx -> wrapped submodule prefix (e.g. 'main.' for CGD)
     # Keys starting with prefix map to baseline layer_map[tgt_idx]; other keys in that layer are new.
     wrapped_conv_layers: Dict[int, str] = field(default_factory=dict)
+    # Optional partial-layer remapping: target_layer_idx -> tuple of fresh-init prefixes
+    partial_layer_new_prefixes: Dict[int, Tuple[str, ...]] = field(default_factory=dict)
+    # Optional lossless head-partitioned AIFI -> HiLoAIFI remapping: target_layer_idx -> source_aifi_layer_idx
+    hilo_aifi_layers: Dict[int, int] = field(default_factory=dict)
+    # Training-only supervision & loss configuration (zero inference overhead when architecture unchanged)
+    o2m_num_queries: int = 0
+    o2m_shared: bool = False
+    o2m_k: int = 4
+    o2m_loss_weight: float = 1.0
+    loss_cls: str = 'vfl'
+    loss_iou: str = 'giou'
+    inner_ratio: float = 0.8
 
     @property
     def yaml_path(self) -> Path:
@@ -185,6 +198,66 @@ VARIANT_REGISTRY: Dict[str, VariantSpec] = {
         wrapped_conv_layers={21: 'main.', 24: 'main.'},
         description='RT-DETR-R18 + ADCFF v2 (DySample + CGD) + IA-SFFM',
     ),
+    # --- Section 3.1 New Candidates (individual mechanisms adapted for the R18 baseline) ---
+    'o2m_t': VariantSpec(
+        name='o2m_t',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml',
+        num_layers=27,
+        decoder_idx=26,
+        layer_map=_identity_map(range(27)),
+        new_layers=set(),
+        partial_layer_new_prefixes={26: ('o2m.',)},
+        o2m_num_queries=450,
+        o2m_k=4,
+        o2m_loss_weight=1.0,
+        description='Scheme A: RT-DETRv3 O2M-T shared-decoder dense positive supervision (WACV 2025 Oral, 0 inference cost)',
+    ),
+    'o2m_t_shared': VariantSpec(
+        name='o2m_t_shared',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml',
+        num_layers=27,
+        decoder_idx=26,
+        layer_map=_identity_map(range(27)),
+        new_layers=set(),
+        o2m_num_queries=450,
+        o2m_shared=True,
+        o2m_k=4,
+        o2m_loss_weight=1.0,
+        description='A2: patch variant with shared encoder heads and detached shared query content',
+    ),
+    'mal': VariantSpec(
+        name='mal',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml',
+        num_layers=27,
+        decoder_idx=26,
+        layer_map=_identity_map(range(27)),
+        new_layers=set(),
+        loss_cls='mal',
+        loss_iou='giou',
+        description='Scheme B1: DEIM Matchability-Aware Loss (CVPR 2025, gamma=1.5, alpha=1.0, 0 inference cost)',
+    ),
+    'mal_inner_mpdiou': VariantSpec(
+        name='mal_inner_mpdiou',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml',
+        num_layers=27,
+        decoder_idx=26,
+        layer_map=_identity_map(range(27)),
+        new_layers=set(),
+        loss_cls='mal',
+        loss_iou='inner_mpdiou',
+        inner_ratio=0.8,
+        description='Scheme B2: DEIM MAL + Inner-MPDIoU (ratio=0.8) high-IoU precision regression (0 inference cost)',
+    ),
+    'hilo_aifi': VariantSpec(
+        name='hilo_aifi',
+        yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-hilo-aifi.yaml',
+        num_layers=27,
+        decoder_idx=26,
+        layer_map=_identity_map(range(27)),
+        new_layers=set(),
+        hilo_aifi_layers={9: 9},
+        description='Scheme C: HiLo-AIFI decoupled high/low-frequency attention at layer 9 (100% lossless head-partitioned AIFI transfer)',
+    ),
 }
 
 
@@ -236,6 +309,7 @@ def load_remapped_r18_weights(
 
     transferred: Dict[str, torch.Tensor] = {}
     transferred_pairs = []
+    transferred_src_keys: Set[str] = set()
     skipped_nc_head = []
     new_module_keys = []
     unexpected_missing = []
@@ -244,7 +318,48 @@ def load_remapped_r18_weights(
     target_nc = int(getattr(target_model.model[spec.decoder_idx], 'nc', -1))
     nc_skip_set = set(EXPECTED_NC_SKIP_SUFFIXES)
 
+    # Pre-build exact head-partitioned AIFI -> HiLoAIFI attention tensor mappings (0 dropped weights)
+    hilo_precomputed: Dict[str, Tuple[str, torch.Tensor]] = {}
+    for tgt_idx, src_aifi_idx in spec.hilo_aifi_layers.items():
+        hilo_mod = target_model.model[tgt_idx]
+        c1 = int(hilo_mod.c1)
+        h_dim = int(hilo_mod.h_dim)
+        in_w_key = f'model.{src_aifi_idx}.ma.in_proj_weight'
+        in_b_key = f'model.{src_aifi_idx}.ma.in_proj_bias'
+        out_w_key = f'model.{src_aifi_idx}.ma.out_proj.weight'
+        out_b_key = f'model.{src_aifi_idx}.ma.out_proj.bias'
+        if all(k in src_sd for k in (in_w_key, in_b_key, out_w_key, out_b_key)):
+            wq, wk, wv = src_sd[in_w_key].split(c1, dim=0)
+            bq, bk, bv = src_sd[in_b_key].split(c1, dim=0)
+            p = f'model.{tgt_idx}'
+            hilo_precomputed.update({
+                f'{p}.h_q.weight': (in_w_key, wq[:h_dim].clone()),
+                f'{p}.h_q.bias': (in_b_key, bq[:h_dim].clone()),
+                f'{p}.h_k.weight': (in_w_key, wk[:h_dim].clone()),
+                f'{p}.h_k.bias': (in_b_key, bk[:h_dim].clone()),
+                f'{p}.h_v.weight': (in_w_key, wv[:h_dim].clone()),
+                f'{p}.h_v.bias': (in_b_key, bv[:h_dim].clone()),
+                f'{p}.l_q.weight': (in_w_key, wq[h_dim:].clone()),
+                f'{p}.l_q.bias': (in_b_key, bq[h_dim:].clone()),
+                f'{p}.l_k.weight': (in_w_key, wk[h_dim:].clone()),
+                f'{p}.l_k.bias': (in_b_key, bk[h_dim:].clone()),
+                f'{p}.l_v.weight': (in_w_key, wv[h_dim:].clone()),
+                f'{p}.l_v.bias': (in_b_key, bv[h_dim:].clone()),
+                f'{p}.out_proj.weight': (out_w_key, src_sd[out_w_key].clone()),
+                f'{p}.out_proj.bias': (out_b_key, src_sd[out_b_key].clone()),
+            })
+
     for tgt_key, tgt_tensor in tgt_sd.items():
+        if tgt_key in hilo_precomputed:
+            src_key, sliced_tensor = hilo_precomputed[tgt_key]
+            if sliced_tensor.shape != tgt_tensor.shape:
+                shape_mismatches.append((src_key, list(sliced_tensor.shape), tgt_key, list(tgt_tensor.shape)))
+            else:
+                transferred[tgt_key] = sliced_tensor.to(dtype=tgt_tensor.dtype)
+                transferred_pairs.append((src_key, tgt_key))
+                transferred_src_keys.add(src_key)
+            continue
+
         parts = tgt_key.split('.', 2)
         if len(parts) < 3 or parts[0] != 'model' or not parts[1].isdigit():
             unexpected_missing.append((tgt_key, 'unrecognized_key_format'))
@@ -261,6 +376,10 @@ def load_remapped_r18_weights(
             continue
 
         src_idx = spec.layer_map[tgt_idx]
+        if tgt_idx in spec.partial_layer_new_prefixes:
+            if suffix.startswith(spec.partial_layer_new_prefixes[tgt_idx]):
+                new_module_keys.append(tgt_key)
+                continue
         if tgt_idx in spec.wrapped_conv_layers:
             wrap_prefix = spec.wrapped_conv_layers[tgt_idx]
             if suffix.startswith(wrap_prefix):
@@ -277,6 +396,7 @@ def load_remapped_r18_weights(
                 # Only happens when nc == 80 (same as COCO)
                 transferred[tgt_key] = src_sd[src_key].to(dtype=tgt_tensor.dtype)
                 transferred_pairs.append((src_key, tgt_key))
+                transferred_src_keys.add(src_key)
             else:
                 skipped_nc_head.append((tgt_key, list(src_sd[src_key].shape) if src_key in src_sd else None, list(tgt_tensor.shape)))
             continue
@@ -292,23 +412,31 @@ def load_remapped_r18_weights(
 
         transferred[tgt_key] = src_tensor.to(dtype=tgt_tensor.dtype)
         transferred_pairs.append((src_key, tgt_key))
+        transferred_src_keys.add(src_key)
 
     if strict_verify:
         if unexpected_missing:
             raise RuntimeError(f'Unexpected missing keys during remapping ({variant_name}): {unexpected_missing[:10]}')
         if shape_mismatches:
             raise RuntimeError(f'Shape mismatches during remapping ({variant_name}): {shape_mismatches[:10]}')
-        expected_tx = EXPECTED_BASELINE_TOTAL_ITEMS if target_nc == 80 else EXPECTED_TRANSFERRED_ITEMS
-        used_keys = [src for src, _ in transferred_pairs]
-        remaining = set(src_sd) - set(used_keys)
+        expected_tx = (
+            EXPECTED_BASELINE_TOTAL_ITEMS if target_nc == 80 else EXPECTED_TRANSFERRED_ITEMS
+        )
+        remaining = set(src_sd) - transferred_src_keys
         expected_remaining = {f'model.26.{suffix}' for suffix in nc_skip_set} if target_nc != 80 else set()
-        if len(used_keys) != len(set(used_keys)) or remaining != expected_remaining:
-            raise RuntimeError(f'Incomplete or duplicated source mapping for {variant_name}: {remaining}')
+        if remaining != expected_remaining:
+            raise RuntimeError(f'Unexpected unused source tensors for {variant_name}: {remaining}')
+        # Each fused in-projection (weight and bias) maps to six slices, all other tensors map once.
+        split_sources = {f'model.{idx}.ma.in_proj_{kind}' for idx in spec.hilo_aifi_layers.values()
+                         for kind in ('weight', 'bias')}
+        for key, count in Counter(src for src, _ in transferred_pairs).items():
+            if count != (6 if key in split_sources else 1):
+                raise RuntimeError(f'Unexpected source mapping count for {key}: {count}')
         expected_nc_skips = 0 if target_nc == 80 else len(EXPECTED_NC_SKIP_SUFFIXES)
-        if len(transferred) != expected_tx:
+        if len(transferred_src_keys) != expected_tx:
             raise RuntimeError(
-                f'Expected exactly {expected_tx} transferred pretrained items for {variant_name} (nc={target_nc}), '
-                f'got {len(transferred)}'
+                f'Expected exactly {expected_tx} transferred pretrained source items for {variant_name} (nc={target_nc}), '
+                f'got {len(transferred_src_keys)}'
             )
         if len(skipped_nc_head) != expected_nc_skips:
             raise RuntimeError(
@@ -332,7 +460,8 @@ def load_remapped_r18_weights(
         'target_nc': target_nc,
         'source_items': len(src_sd),
         'target_items': len(tgt_sd),
-        'transferred_count': len(transferred),
+        'transferred_count': len(transferred_src_keys),
+        'transferred_target_tensors': len(transferred),
         'skipped_nc_head_count': len(skipped_nc_head),
         'skipped_nc_head_keys': [k for k, _, _ in skipped_nc_head],
         'new_module_layers': sorted(spec.new_layers),

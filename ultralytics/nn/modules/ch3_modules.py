@@ -20,8 +20,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .conv import Conv
+from .transformer import AIFI
 
-__all__ = ('IASFFM', 'DySample', 'EMA', 'CGD')
+__all__ = ('IASFFM', 'DySample', 'EMA', 'CGD', 'HiLoAIFI')
 
 
 class IASFFM(nn.Module):
@@ -323,3 +324,126 @@ class CGD(nn.Module):
         gate = 1.0 + self.alpha * torch.tanh(self.spatial_gate(f_diff))
         comp = self.comp_expand(self.comp_act(self.comp_reduce(self.comp_dw(f_diff))))
         return main_out * gate + comp
+
+
+class HiLoAIFI(nn.Module):
+    """HiLo-Attention Intra-scale Feature Interaction (Scheme C, layer 9).
+
+    Based on Pan et al., "Fast Vision Transformers with HiLo Attention" (NeurIPS 2022),
+    adapted for RT-DETR AIFI (256ch, 20x20 P5 feature map):
+      - Hi-Fi heads (0..h_heads-1): local window self-attention (window_size=2 -> 2x2 local detail windows)
+      - Lo-Fi heads (h_heads..num_heads-1): global attention over AvgPool2d(window_size)-pooled K/V tokens
+      - Exact DETR AIFI positional-encoding semantics: 2D sin-cos pos_embed added to Q/K only (V=src)
+      - Unified cross-frequency `out_proj` + head-partitioned Q/K/V allow head-wise reuse of the 12
+        pretrained AIFI tensors (ma.in_proj, ma.out_proj, fc1, fc2, norm1, norm2) -> 524/533 (same parameter count, different attention neighborhoods).
+    """
+
+    def __init__(
+        self,
+        c1: int = 256,
+        cm: int = 1024,
+        num_heads: int = 8,
+        window_size: int = 2,
+        alpha: float = 0.5,
+        dropout: float = 0.0,
+    ) -> None:
+        super().__init__()
+        assert c1 % num_heads == 0, f'c1 ({c1}) must be divisible by num_heads ({num_heads})'
+        self.c1 = int(c1)
+        self.num_heads = int(num_heads)
+        self.head_dim = self.c1 // self.num_heads
+        self.scale = self.head_dim ** -0.5
+        self.ws = int(window_size)
+
+        self.l_heads = int(self.num_heads * float(alpha))
+        self.h_heads = self.num_heads - self.l_heads
+        assert self.l_heads > 0 and self.h_heads > 0, 'Both Hi-Fi and Lo-Fi require >= 1 attention head'
+        self.l_dim = self.l_heads * self.head_dim
+        self.h_dim = self.h_heads * self.head_dim
+
+        # Hi-Fi local window attention (heads 0..h_heads-1)
+        self.h_q = nn.Linear(self.c1, self.h_dim, bias=True)
+        self.h_k = nn.Linear(self.c1, self.h_dim, bias=True)
+        self.h_v = nn.Linear(self.c1, self.h_dim, bias=True)
+
+        # Lo-Fi global pooled attention (heads h_heads..num_heads-1)
+        self.l_q = nn.Linear(self.c1, self.l_dim, bias=True)
+        self.l_k = nn.Linear(self.c1, self.l_dim, bias=True)
+        self.l_v = nn.Linear(self.c1, self.l_dim, bias=True)
+        self.sr = nn.AvgPool2d(kernel_size=self.ws, stride=self.ws)
+
+        # Unified cross-frequency output projection (exact match to pretrained AIFI ma.out_proj)
+        self.out_proj = nn.Linear(self.c1, self.c1, bias=True)
+
+        # FFN and LayerNorms (exact AIFI names for pretrained weight transfer)
+        self.fc1 = nn.Linear(self.c1, int(cm))
+        self.fc2 = nn.Linear(int(cm), self.c1)
+        self.norm1 = nn.LayerNorm(self.c1)
+        self.norm2 = nn.LayerNorm(self.c1)
+        self.dropout = nn.Dropout(dropout)
+        self.dropout1 = nn.Dropout(dropout)
+        self.dropout2 = nn.Dropout(dropout)
+        self.act = nn.GELU()
+
+        self._init_hilo_weights()
+
+    def _init_hilo_weights(self) -> None:
+        for lin in (self.h_q, self.h_k, self.h_v, self.l_q, self.l_k, self.l_v, self.out_proj):
+            nn.init.trunc_normal_(lin.weight, std=0.02)
+            if lin.bias is not None:
+                nn.init.zeros_(lin.bias)
+
+    def _hifi(self, qk_hwc: torch.Tensor, v_hwc: torch.Tensor) -> torch.Tensor:
+        b, h, w, c = qk_hwc.shape
+        h_g, w_g = h // self.ws, w // self.ws
+        ws2 = self.ws * self.ws
+        qk_win = qk_hwc.reshape(b, h_g, self.ws, w_g, self.ws, c).permute(0, 1, 3, 2, 4, 5).reshape(
+            b * h_g * w_g, ws2, c
+        )
+        v_win = v_hwc.reshape(b, h_g, self.ws, w_g, self.ws, c).permute(0, 1, 3, 2, 4, 5).reshape(
+            b * h_g * w_g, ws2, c
+        )
+        q = self.h_q(qk_win).reshape(b * h_g * w_g, ws2, self.h_heads, self.head_dim).permute(0, 2, 1, 3)
+        k = self.h_k(qk_win).reshape(b * h_g * w_g, ws2, self.h_heads, self.head_dim).permute(0, 2, 1, 3)
+        v = self.h_v(v_win).reshape(b * h_g * w_g, ws2, self.h_heads, self.head_dim).permute(0, 2, 1, 3)
+        attn = (torch.matmul(q, k.transpose(-2, -1)) * self.scale).softmax(dim=-1)
+        out = torch.matmul(attn, v).transpose(1, 2).reshape(b * h_g * w_g, ws2, self.h_dim)
+        out = out.reshape(b, h_g, w_g, self.ws, self.ws, self.h_dim).permute(0, 1, 3, 2, 4, 5).reshape(
+            b, h, w, self.h_dim
+        )
+        return out
+
+    def _lofi(self, qk_hwc: torch.Tensor, v_hwc: torch.Tensor) -> torch.Tensor:
+        b, h, w, c = qk_hwc.shape
+        q = self.l_q(qk_hwc).reshape(b, h * w, self.l_heads, self.head_dim).permute(0, 2, 1, 3)
+        k_pool = self.sr(qk_hwc.permute(0, 3, 1, 2)).reshape(b, c, -1).permute(0, 2, 1)
+        v_pool = self.sr(v_hwc.permute(0, 3, 1, 2)).reshape(b, c, -1).permute(0, 2, 1)
+        n_pool = k_pool.shape[1]
+        k = self.l_k(k_pool).reshape(b, n_pool, self.l_heads, self.head_dim).permute(0, 2, 1, 3)
+        v = self.l_v(v_pool).reshape(b, n_pool, self.l_heads, self.head_dim).permute(0, 2, 1, 3)
+        attn = (torch.matmul(q, k.transpose(-2, -1)) * self.scale).softmax(dim=-1)
+        out = torch.matmul(attn, v).transpose(1, 2).reshape(b, h, w, self.l_dim)
+        return out
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        b, c, h, w = x.shape
+        pad_h = (self.ws - h % self.ws) % self.ws
+        pad_w = (self.ws - w % self.ws) % self.ws
+        x_in = F.pad(x, (0, pad_w, 0, pad_h), mode='replicate') if (pad_h or pad_w) else x
+        hp, wp = x_in.shape[2], x_in.shape[3]
+
+        pos_embed = AIFI.build_2d_sincos_position_embedding(wp, hp, c).to(device=x.device, dtype=x.dtype)
+        src = x_in.flatten(2).permute(0, 2, 1)  # (B, hp*wp, C)
+        qk_hwc = (src + pos_embed).reshape(b, hp, wp, c)
+        v_hwc = src.reshape(b, hp, wp, c)
+
+        attn_cat = torch.cat([self._hifi(qk_hwc, v_hwc), self._lofi(qk_hwc, v_hwc)], dim=-1).reshape(b, hp * wp, c)
+        attn_out = self.out_proj(attn_cat)
+        src = self.norm1(src + self.dropout1(attn_out))
+        ffn_out = self.fc2(self.dropout(self.act(self.fc1(src))))
+        src = self.norm2(src + self.dropout2(ffn_out))
+
+        out = src.permute(0, 2, 1).reshape(b, c, hp, wp)
+        if pad_h or pad_w:
+            out = out[:, :, :h, :w]
+        return out.contiguous()

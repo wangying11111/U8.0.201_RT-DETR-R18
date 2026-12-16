@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import time
 
 
-def publish_result(root, exp_dir):
+def publish_result(root, exp_dir, combined_report=None):
     name = exp_dir.name
     run = exp_dir / 'train' / name
     relative = Path('research_results/ch3') / name
@@ -31,6 +31,9 @@ def publish_result(root, exp_dir):
                 shutil.copy2(file, target / file.name)
             shutil.copy2(exp_dir.parent / 'summary_table.md', target.parent / 'summary_table.md')
             git(work, 'add', '-f', '--', relative, relative.parent / 'summary_table.md')
+            if combined_report is not None:
+                shutil.copy2(combined_report, target.parent / combined_report.name)
+                git(work, 'add', '-f', '--', relative.parent / combined_report.name)
             if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=work).returncode:
                 git(work, 'commit', '-qm', f'Archive chapter 3 validation and analysis for {name}')
             for delay in (0, 10, 30, 90, 300, 900, 1800):

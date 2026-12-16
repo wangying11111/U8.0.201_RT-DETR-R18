@@ -1,0 +1,74 @@
+[Check 1 & 2] Haar orthogonality + IASFFM / DySample / EMA math checks...
+  [PASS] Haar recon err=4.77e-07, LL=2*AvgPool err=0.00e+00, IASFFM zero-init err=5.96e-08, DySample bilinear err=1.43e-06, EMA ref err=4.77e-07, CGD zero-init err=0.00e+00, HiLo even and odd shapes valid, MAL err=0.00e+00, Inner-MPDIoU hi-IoU grad=15.213>12.851
+[Check 3 & 4] Building all registered variants, forward pass (640x640), and strict 524/524 weight remapping...
+  Using real pretrained checkpoint: weights/rtdetr-r18.pt
+  Variant         Layers      Params   GFLOPs   Tx/533           OutShape
+  baseline            27  20,085,340    58.29  524/533        (1, 300, 7)
+  iasffm              28  20,118,916    58.29  524/533        (1, 300, 7)
+  dysample            27  20,101,788    58.31  524/533        (1, 300, 7)
+  ema                 29  20,086,684    58.36  524/533        (1, 300, 7)
+  adcff               29  20,103,132    58.39  524/533        (1, 300, 7)
+  adcff_iasffm        30  20,136,708    58.39  524/533        (1, 300, 7)
+  cgd                 27  20,157,150    58.43  524/533        (1, 300, 7)
+  adcff_v2            27  20,173,598    58.46  524/533        (1, 300, 7)
+  adcff_v2_iasffm     28  20,207,174    58.46  524/533        (1, 300, 7)
+  o2m_t               27  20,351,331    58.29  524/533        (1, 300, 7)
+  o2m_t_shared        27  20,085,340    58.29  524/533        (1, 300, 7)
+  mal                 27  20,085,340    58.29  524/533        (1, 300, 7)
+  mal_inner_mpdiou     27  20,085,340    58.29  524/533        (1, 300, 7)
+  hilo_aifi           27  20,085,340    58.46  524/533        (1, 300, 7)
+  [PASS] Real QKV slices reassembled exactly. Unpooled full-window control error=1.55e-06.
+  [PASS] All 14 variants built, remapped 524/524 exact tensors, and passed 640x640 eval forward.
+[Check 5] Simulating trainer.py auto-unfreeze + ModelEMA + 2-step backward on every registered variant...
+  [PASS] o2m_t attention-mask isolation verified (O2O diff bbox=0.00e+00, cls=0.00e+00).
+  [PASS] O2M predictions invariant to changed denoising targets.
+  [PASS] o2m_t_shared attention-mask isolation verified (O2O diff bbox=0.00e+00, cls=0.00e+00).
+  [PASS] O2M predictions invariant to changed denoising targets.
+  [PASS] baseline: 2-step losses=[217.3337, 99.0461]; all new layers received finite non-zero grads.
+  [PASS] iasffm: 2-step losses=[251.7077, 116.679]; all new layers received finite non-zero grads.
+  [PASS] dysample: 2-step losses=[175.5578, 100.6088]; all new layers received finite non-zero grads.
+  [PASS] ema: 2-step losses=[230.1468, 103.6399]; all new layers received finite non-zero grads.
+  [PASS] adcff: 2-step losses=[249.6819, 120.6916]; all new layers received finite non-zero grads.
+  [PASS] adcff_iasffm: 2-step losses=[220.8055, 114.7757]; all new layers received finite non-zero grads.
+  [PASS] cgd: 2-step losses=[277.8024, 109.8435]; all new layers received finite non-zero grads.
+  [PASS] adcff_v2: 2-step losses=[257.4304, 127.5186]; all new layers received finite non-zero grads.
+  [PASS] adcff_v2_iasffm: 2-step losses=[257.605, 120.537]; all new layers received finite non-zero grads.
+  [PASS] o2m_t: 2-step losses=[386.5793, 162.2851]; all new layers received finite non-zero grads.
+  [PASS] o2m_t_shared: 2-step losses=[323.4647, 152.0419]; all new layers received finite non-zero grads.
+  [PASS] mal: 2-step losses=[357.0949, 183.5385]; all new layers received finite non-zero grads.
+  [PASS] mal_inner_mpdiou: 2-step losses=[461.7107, 231.8219]; all new layers received finite non-zero grads.
+  [PASS] hilo_aifi: 2-step losses=[213.5316, 124.7604]; all new layers received finite non-zero grads.
+  [PASS] Empty GT, trainer configuration and differential LR split verified (336 params).
+[Check 6] Verifying BaseModel.fuse() safety and ONNX export compatibility on all registered variants...
+  [PASS] baseline fuse() max abs diffs=[1.1e-05, 6.8e-06, 4.4e-06].
+  [PASS] baseline static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] iasffm fuse() max abs diffs=[1.1e-05, 6.9e-06, 3.9e-06].
+  [PASS] iasffm static 640x640 ONNX opset 16 passed (79.96 MB).
+  [PASS] dysample fuse() max abs diffs=[1e-05, 6.4e-06, 4e-06].
+  [PASS] dysample static 640x640 ONNX opset 16 passed (79.86 MB).
+  [PASS] ema fuse() max abs diffs=[1.1e-05, 4.7e-06, 3.3e-06].
+  [PASS] ema static 640x640 ONNX opset 16 passed (79.80 MB).
+  [PASS] adcff fuse() max abs diffs=[1e-05, 4.2e-06, 3.3e-06].
+  [PASS] adcff static 640x640 ONNX opset 16 passed (79.88 MB).
+  [PASS] adcff_iasffm fuse() max abs diffs=[1.19e-05, 5.2e-06, 3.2e-06].
+  [PASS] adcff_iasffm static 640x640 ONNX opset 16 passed (80.05 MB).
+  [PASS] cgd fuse() max abs diffs=[1.1e-05, 6.8e-06, 4.4e-06].
+  [PASS] cgd static 640x640 ONNX opset 16 passed (80.00 MB).
+  [PASS] adcff_v2 fuse() max abs diffs=[1.14e-05, 6.3e-06, 4.8e-06].
+  [PASS] adcff_v2 static 640x640 ONNX opset 16 passed (80.08 MB).
+  [PASS] adcff_v2_iasffm fuse() max abs diffs=[1.34e-05, 6.1e-06, 5.4e-06].
+  [PASS] adcff_v2_iasffm static 640x640 ONNX opset 16 passed (80.26 MB).
+  [PASS] o2m_t fuse() max abs diffs=[1.1e-05, 6.8e-06, 4.4e-06].
+  [PASS] o2m_t ONNX Runtime FP32 max abs error=1.31e-05
+  [PASS] o2m_t static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] o2m_t_shared fuse() max abs diffs=[1.1e-05, 6.8e-06, 4.4e-06].
+  [PASS] o2m_t_shared ONNX Runtime FP32 max abs error=1.12e-05
+  [PASS] o2m_t_shared static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] mal fuse() max abs diffs=[1.1e-05, 6.8e-06, 4.4e-06].
+  [PASS] mal static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] mal_inner_mpdiou fuse() max abs diffs=[1.1e-05, 6.8e-06, 4.4e-06].
+  [PASS] mal_inner_mpdiou static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] hilo_aifi fuse() max abs diffs=[1.1e-05, 6.1e-06, 8.2e-06].
+  [PASS] hilo_aifi ONNX Runtime FP32 max abs error=5.63e-06
+  [PASS] hilo_aifi static 640x640 ONNX opset 16 passed (79.79 MB).
+=== ALL CHAPTER 3 PRE-FLIGHT CHECKS PASSED ===

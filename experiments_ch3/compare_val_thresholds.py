@@ -1,4 +1,4 @@
-"""Compare operating points from the six frozen tomato_clean_v2 validation runs."""
+"""Compare operating points and IoU slices on the frozen tomato_clean_v2 validation split."""
 import argparse
 from collections import defaultdict
 from contextlib import redirect_stdout
@@ -16,7 +16,10 @@ from experiments_ch3.common_eval import _iou_xywh, _sodium_ripe_ap, parse_result
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'r18_tomato_clean_v2_e150_p40_seed0'
 VARIANTS = ['iasffm', 'dysample', 'ema', 'adcff', 'adcff_iasffm']
+S31 = ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'hilo_aifi')
 LABELS = {'baseline': '① R18', 'iasffm': '② IA-SFFM', 'dysample': '③ DySample',
+          'o2m_t': 'O2M 独立头', 'o2m_t_shared': 'O2M 共享头', 'mal': 'MAL',
+          'mal_inner_mpdiou': 'MAL + Inner-MPDIoU', 'hilo_aifi': 'HiLo-AIFI', 'yolov8m': 'YOLOv8m',
           'ema': '④ EMA', 'adcff': '⑤ ADCFF (EMA)', 'adcff_iasffm': '⑥ ADCFF + IA-SFFM',
           'cgd': 'CGD', 'adcff_v2': 'ADCFF v2', 'adcff_v2_iasffm': 'ADCFF v2 + IA-SFFM'}
 
@@ -60,11 +63,15 @@ def score_arrays(gt, preds):
         coco.createIndex()
         dt = coco.loadRes([{**p, 'image_id': images[p['image_id']]} for p in preds])
         ev = COCOeval(coco, dt, 'bbox')
-        ev.params.iouThrs = np.array([0.5])
         ev.params.areaRng = [ev.params.areaRng[0]]
         ev.params.areaRngLbl = ['all']
         ev.params.maxDets = [100]
         ev.evaluate()
+        ev.accumulate()
+        precision = ev.eval['precision'][:, :, :, 0, 0]
+        if precision.shape != (10, 101, 3) or np.any(precision < 0):
+            raise ValueError('Missing classes or invalid IoU grid in validation COCOeval')
+        ap_iou = precision.mean(axis=(1, 2))
 
     tp, fp, n_gt = [], [], 0
     for item in ev.evalImgs:
@@ -76,19 +83,25 @@ def score_arrays(gt, preds):
         tp.extend(scores[valid & matched])
         fp.extend(scores[valid & ~matched])
         n_gt += np.count_nonzero(~item['gtIgnore'].astype(bool))
-    return [np.sort(a) for a in (tp, fp, bg, immature)], n_gt
+    return [np.sort(a) for a in (tp, fp, bg, immature)], n_gt, ap_iou
 
 
 def evaluate(folder, digest):
     if sha256_file(folder / 'val_gt.json') != digest:
         raise ValueError(f'Validation ground truth mismatch: {folder}')
     val = folder / 'inference/r18_val'
-    if load(val / 'metrics.json')['split'] != 'val':
+    diag = load(folder / 'diagnosis.json')
+    if diag['protocol']['split'] != 'val only':
+        raise ValueError(f'Unexpected split: {folder}')
+    if (folder.name != 'yolov8m' or (val / 'metrics.json').exists()) and load(val / 'metrics.json')['split'] != 'val':
         raise ValueError(f'Unexpected split: {val}')
     truth = load(folder / 'val_gt.json')
     if len(truth['images']) != 385 or len(truth['annotations']) != 3582:
         raise ValueError(f'Unexpected validation set: {folder}')
-    arrays, gt = score_arrays(truth, load(val / 'predictions.json'))
+    arrays, gt, ap_iou = score_arrays(truth, load(val / 'predictions.json'))
+    if not np.allclose([ap_iou.mean(), ap_iou[0]], [diag['whole_coco'][k] for k in ('AP', 'AP50')],
+                       rtol=0, atol=1e-8):
+        raise ValueError(f'IoU grid and archived validation AP disagree: {folder}')
     tp_scores, fp_scores, bg_scores, _ = arrays
     # Evaluate every distinct saved class-aware score; tied predictions always enter together.
     thresholds = np.unique(np.concatenate(([0.25], tp_scores, fp_scores)))
@@ -97,7 +110,6 @@ def evaluate(folder, digest):
     precision = np.divide(tp, tp + fp, out=np.zeros_like(recall), where=tp + fp > 0)
     f1 = 2 * tp / (gt + tp + fp)
     idx = int(np.searchsorted(thresholds, 0.25))
-    diag = load(folder / 'diagnosis.json')
     micro = diag['overall_point_counts']['micro']
     matrix = diag['confusion']
     bg_row = matrix['matrix'][matrix['labels'].index('background')]
@@ -121,7 +133,7 @@ def evaluate(folder, digest):
     if bins.sum() != bg[idx]:
         raise ValueError(f'{folder.name} score bins do not sum to fixed-point unmatched count')
     medians = [np.median(a[a >= 0.25]) if np.any(a >= 0.25) else np.nan for a in (tp_scores, bg_scores)]
-    return points, bins, medians
+    return points, bins, medians, ap_iou
 
 
 def print_diagnostic_comparison(variants, folders):
@@ -130,10 +142,10 @@ def print_diagnostic_comparison(variants, folders):
     convergence = {}
     for variant, folder in zip(variants, folders):
         diag = load(folder / 'diagnosis.json')
-        train = folder / 'runs/train' if variant == 'baseline' else folder / 'train'
+        train = folder / {'baseline': 'runs/train', 'yolov8m': 'runs'}.get(variant, 'train')
         history = parse_results_csv(train / folder.name / 'results.csv')
         map_key = 'metrics/mAP50-95(B)'
-        best = max(range(len(history)), key=lambda i: float(history[i][map_key]))
+        best = max(range(len(history)), key=lambda i: (float(history[i][map_key]), i))
         early = history[max(0, best - 9):best + 1]
         late = history[-10:]
         windows = [mean(float(row[key]) for row in window) for key in ('val/cls_loss', map_key)
@@ -161,7 +173,9 @@ def print_diagnostic_comparison(variants, folders):
     for k in rows['baseline']:
         print('|' + k + '|' + '|'.join(f'{100 * rows[v][k]:.2f}' for v in variants) + '|')
     print('\n## 收敛窗口\n')
-    print('|模型|最佳轮 / 停止轮|val/cls_loss 最佳前10轮 → 末10轮|验证 mAP50–95 同窗口 (%)|')
+    print('以训练 CSV 中验证 mAP50–95 的峰值定位最佳轮（同分取末轮）。窗口截至最佳轮，包含该轮。'
+          '曲线取训练器原始值，汇总 AP 由 best.pt 的 val 预测按 COCOeval 计算。各损失定义不同，只比较组内趋势。\n')
+    print('|模型|峰值轮 / 停止轮|val/cls_loss 截至峰值10轮 → 末10轮|验证 mAP50–95 同窗口 (%)|')
     print('|---|---:|---:|---:|')
     for v, (best, last, c1, c2, a1, a2) in convergence.items():
         print(f'|{LABELS[v]}|{best} / {last}|{c1:.4f} → {c2:.4f}|{100*a1:.2f} → {100*a2:.2f}|')
@@ -178,6 +192,58 @@ def print_diagnostic_comparison(variants, folders):
         others = [k for k in rows['dysample'] if k not in higher]
         print('相对 DySample 提高的指标：' + ('、'.join(higher) or '无') + '。'
               '持平或下降的指标：' + ('、'.join(others) or '无') + '。以上为单种子验证结果。')
+    return rows, convergence
+
+
+def print_s31(rows, convergence, results):
+    """Compare each complete run with R18, plus the two within-family contrasts."""
+    completed = [v for v in S31 if v in rows]
+    print('\n## 3.1 候选分析\n')
+    print(f'已完成 {len(completed)}/{len(S31)} 组。仅用 seed=0 的验证集结果筛选。'
+          '以总体 AP50–95 排序，同时核查高 IoU 定位、钠黄光、误报和后期回落。'
+          '下表 AP 和 F1 变化单位为百分点，FP 为个数，负值表示减少。\n')
+    print('|实验减参照|ΔAP|ΔAP85|ΔAP90|ΔAP95|Δ钠黄光 ripe|Δsmall|Δ最佳 F1|ΔFP@R85|')
+    print('|---|' + '---:|' * 8)
+    pairs = [(v, 'baseline') for v in completed]
+    for a, b in (('o2m_t', 'o2m_t_shared'), ('mal_inner_mpdiou', 'mal')):
+        if a in rows and b in rows:
+            pairs.append((a, b))
+    for a, b in pairs:
+        pa, pb = results[a][0], results[b][0]
+        fp = f"{pa['R≥85%'][5]-pb['R≥85%'][5]:+d}" if 'R≥85%' in pa and 'R≥85%' in pb else '未达标'
+        values = [rows[a]['AP50–95'] - rows[b]['AP50–95'], *(results[a][3] - results[b][3])[-3:],
+                  rows[a]['钠黄光 ripe'] - rows[b]['钠黄光 ripe'], rows[a]['AP_S'] - rows[b]['AP_S'],
+                  pa['最佳 F1'][3] - pb['最佳 F1'][3]]
+        print(f'|{LABELS[a]} − {LABELS[b]}|' + '|'.join(f'{100*x:+.2f}' for x in values) + f'|{fp}|')
+    print('\n峰值至末段的变化采用上述两个 10 轮窗口。分类损失上升并伴随验证 AP 下降提示后期泛化回落。'
+          '早停更晚或分类损失更低，单独看都不能证明过拟合缓解。\n')
+    for v in ['baseline', *completed]:
+        best, last, c1, c2, a1, a2 = convergence[v]
+        change = '两项同时恶化' if c2 > c1 and a2 < a1 else '没有同时恶化'
+        print(f'- {LABELS[v]} 第 {best} 轮达峰，第 {last} 轮结束，分类损失变化 {100*(c2/c1-1):+.1f}%，'
+              f'验证 AP 变化 {100*(a2-a1):+.2f} 个百分点，{change}。')
+    for a, b in pairs:
+        if a not in ('o2m_t', 'o2m_t_shared', 'mal_inner_mpdiou'):
+            continue
+        high = (results[a][3] - results[b][3])[-3:]
+        outcome = '均提升' if np.all(high > 0) else '均未提升' if np.all(high <= 0) else '有升有降'
+        print(f'\n{LABELS[a]} 相对 {LABELS[b]} 在 IoU 0.85、0.90、0.95 三档{outcome}。')
+    if len(completed) < len(S31):
+        print('\n其余组完成后再作最终筛选。')
+        return
+    ranked = sorted(completed, key=lambda v: rows[v]['AP50–95'], reverse=True)
+    winner = ranked[0]
+    print('\n按总体 AP 排名为 ' + '、'.join(f"{LABELS[v]}（{100*rows[v]['AP50–95']:.2f}%）" for v in ranked) + '。')
+    if rows[winner]['AP50–95'] > rows['baseline']['AP50–95']:
+        print(f'\n首选 {LABELS[winner]} 做第二种子复核，稳定后再与 IA-SFFM 组合。'
+              '组合增益仍须独立实验验证。')
+    else:
+        print('\n五组均未超过 R18，本轮不推荐直接叠加 IA-SFFM。')
+    rejected = [LABELS[v] for v in ranked if rows[v]['AP50–95'] <= rows['baseline']['AP50–95']]
+    if rejected:
+        print('\n按总体 AP 目标暂不进入组合阶段的方案为' + '、'.join(rejected) + '。')
+    print('\n以上为单种子筛选，未估计随机种子间的方差。两种 O2M 同时改变候选选择及内容映射，'
+          '差异不能单独归因于监督冲突。')
 
 
 def main():
@@ -189,7 +255,8 @@ def main():
     args = parser.parse_args()
     variants = ['baseline', *args.variants]
     labels = [LABELS[v] for v in variants]
-    folders = [args.baseline] + [args.runs / f'r18_{v}_baseline_seed0' for v in args.variants]
+    folders = [args.baseline] + [args.baseline.parent / 'yolo_comparison_v2/yolov8m' if v == 'yolov8m'
+                                 else args.runs / f'r18_{v}_baseline_seed0' for v in args.variants]
     digest = sha256_file(args.baseline / 'val_gt.json')
     results = [evaluate(folder, digest) for folder in folders]
     print('# R18 验证集置信度与误报复核\n')
@@ -203,11 +270,15 @@ def main():
           '给定召回目标取仍达标的最高阈值，以实际 R 核对可比性。判定时先比较同召回总 FP 和未匹配数，'
           '再用固定 0.25 下的分箱差值定位额外预测的分数区间。阈值在同一验证集选择，结论为描述性。')
     if args.details:
-        print_diagnostic_comparison(variants, folders)
+        rows, convergence = print_diagnostic_comparison(variants, folders)
+        print('\n## 分 IoU 的 COCO AP（%）\n\n|模型|' + '|'.join(f'{i / 100:.2f}' for i in range(50, 100, 5)) + '|')
+        print('|---|' + '---:|' * 10)
+        for label, result in zip(labels, results):
+            print('|' + label + '|' + '|'.join(f'{a*100:.2f}' for a in result[3]) + '|')
     for key in ('conf=0.25', '最佳 F1', 'R≥80%', 'R≥85%', 'R≥87%'):
         print(f'\n## {key}\n\n|组别|conf|P (%)|R (%)|F1 (%)|TP|总 FP|未匹配|其中报 immature|')
         print('|---|---:|---:|---:|---:|---:|---:|---:|---:|')
-        for name, (points, _, _) in zip(labels, results):
+        for name, (points, _, _, _) in zip(labels, results):
             if key not in points:
                 print(f'|{name}|未达标|—|—|—|—|—|—|—|')
                 continue
@@ -215,10 +286,12 @@ def main():
             print(f'|{name}|{conf:.5f}|{100*p:.2f}|{100*r:.2f}|{100*f1:.2f}|{tp}|{fp}|{bg}|{imm}|')
     print('\n## 未匹配预测的分数分布\n\n|组别|[0.25,0.35)|[0.35,0.45)|[0.45,0.60)|[0.60,1.00]|TP 中位分|未匹配中位分|')
     print('|---|---:|---:|---:|---:|---:|---:|')
-    for name, (_, bins, medians) in zip(labels, results):
+    for name, (_, bins, medians, _) in zip(labels, results):
         cells = [name, *map(str, bins), *(f'{v:.3f}' for v in medians)]
         print('|' + '|'.join(cells) + '|')
     print('\n两类中位数均仅使用分数 ≥0.25 的预测。')
+    if args.details and set(S31).intersection(variants):
+        print_s31(rows, convergence, dict(zip(variants, results)))
 
 
 if __name__ == '__main__':
