@@ -1,0 +1,35 @@
+{
+  "experiment": "r18_mal_inner_mpdiou_baseline_seed0",
+  "variant": "mal_inner_mpdiou",
+  "recipe": "baseline",
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "624af27d132583272fb1d3bb8a62db5d9154e122",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 0,
+  "epochs_completed": 87,
+  "best_epoch": 47,
+  "AP50": 0.8294893985226947,
+  "AP": 0.7065570881466028,
+  "AP_S": 0.4206556048883799,
+  "sodium_AP": 0.590088648305348,
+  "sodium_ripe_AP": 0.4857129595239879,
+  "ripe_AP": 0.6576955716570309,
+  "immature_bg_fp": 896,
+  "evaluated": "val only",
+  "resumes": [
+    {
+      "variant": "mal_inner_mpdiou",
+      "completed": 46,
+      "next_epoch": 47,
+      "best_epoch": 37,
+      "best_fitness": 0.70374,
+      "ema_updates": 2450,
+      "optimizer_states": 326,
+      "lr": 7.03e-05,
+      "restored": "raw weights, Adam moments, EMA, LR, early stopping",
+      "limitation": "RNG, sampler state and partial accumulated gradients unavailable"
+    }
+  ]
+}
