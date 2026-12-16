@@ -103,6 +103,7 @@ def main() -> None:
                         help='Finish reporting a trained run with completed standalone val predictions')
     parser.add_argument('--publish', action='store_true', help='Archive completed runs on thesis/ch3-code')
     parser.add_argument('--skip-verify', action='store_true')
+    parser.add_argument('--resume-incomplete', action='store_true', help='Resume existing unfinished runs from last.pt')
     parser.add_argument('--skip-dataset-verify', action='store_true')
     args = parser.parse_args()
 
@@ -187,7 +188,7 @@ def main() -> None:
         val_dir = exp_dir / 'inference'
         if train_dir.exists():
             from ultralytics.utils import yaml_load
-            if not args.finish_evaluated:
+            if not (args.finish_evaluated or args.resume_incomplete):
                 raise FileExistsError(f'Run already exists: {train_dir}')
             saved = yaml_load(train_dir / 'args.yaml')
             cfg = yaml_load(cfg_path)
@@ -196,6 +197,10 @@ def main() -> None:
             for key, value in expected.items():
                 if saved.get(key) != value:
                     raise ValueError(f'Saved training setting differs: {key}')
+            report = json.loads((train_dir / 'weight_remap_report.json').read_text())
+            if report['variant'] != variant or not report['strict_verified']:
+                raise ValueError('Saved run variant or remap verification differs')
+        if train_dir.exists() and args.finish_evaluated:
             val_meta = json.loads((val_dir / 'r18_val/metrics.json').read_text())
             if val_meta['split'] != 'val' or not best_pt.is_file():
                 raise ValueError('Missing completed best-weight validation')
@@ -203,6 +208,7 @@ def main() -> None:
         else:
             exp_dir.mkdir(parents=True, exist_ok=True)
 
+            resume_args = ['--resume', str(train_dir / 'weights/last.pt')] if train_dir.exists() else []
             print(f'\n==================== STARTING {exp_name} ====================', flush=True)
             run_cmd([
                 sys.executable, '-u', str(ROOT / 'train_ch3.py'),
@@ -215,6 +221,7 @@ def main() -> None:
                 '--backbone-lr-mult', str(args.backbone_lr_mult),
                 '--project', str(train_dir.parent),
                 '--name', exp_name,
+                *resume_args,
             ], env=env)
 
             if not best_pt.is_file():
@@ -243,7 +250,7 @@ def main() -> None:
         write_diagnosis_markdown(exp_name, diag, results_csv, exp_dir / '验证集诊断.md', baseline_ref=BASELINE_REF)
 
         history = parse_results_csv(results_csv)
-        best_row = max(history, key=lambda r: float(r['metrics/mAP50-95(B)']))
+        best_row = max(history, key=lambda r: (float(r['metrics/mAP50-95(B)']), int(float(r['epoch']))))
         summary = {
             'experiment': exp_name,
             'variant': variant,
@@ -265,6 +272,13 @@ def main() -> None:
             'immature_bg_fp': int(diag['confusion']['matrix'][3][0]),
             'evaluated': 'val only',
         }
+        recovery = train_dir / 'resume_history.jsonl'
+        if recovery.is_file():
+            summary['resumes'] = [json.loads(line) for line in recovery.read_text().splitlines()]
+            with (exp_dir / '验证集诊断.md').open('a', encoding='utf-8') as note:
+                for record in summary['resumes']:
+                    note.write(f"\n本组从第 {record['next_epoch']} 轮续训，恢复训练权重、优化器、EMA、学习率及早停计数。"
+                               "检查点未保存随机数、采样器及未累积完成的梯度，无法保证与连续运行逐步一致。\n")
         summary_file.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         finish_result(exp_dir, variant)
         print(f'[DONE] {exp_name} | AP50={summary["AP50"]*100:.2f}% AP50-95={summary["AP"]*100:.2f}% '

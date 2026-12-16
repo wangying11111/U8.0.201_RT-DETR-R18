@@ -16,9 +16,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
+import torch
 import torch.nn as nn
 import torch.optim as optim
 
@@ -52,6 +54,61 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             super().__init__(overrides=overrides, _callbacks=_callbacks)
         else:
             super().__init__(cfg=cfg, overrides=overrides, _callbacks=_callbacks)
+
+    def check_resume(self, overrides):
+        path = self.args.resume
+        if path and not Path(path).is_file():
+            raise FileNotFoundError(path)
+        super().check_resume(overrides)
+        if self.resume:
+            self.resume_path = Path(path).resolve()
+            run = self.resume_path.parent.parent
+            if run != Path(self.args.save_dir).resolve() or run.name != overrides['name']:
+                raise ValueError('Resume must use the original run directory')
+            if Path(self.args.data).resolve() != Path(overrides['data']).resolve():
+                raise ValueError('Resume dataset changed')
+            self.args.model = str(VARIANT_REGISTRY[self.ch3_variant].yaml_path)
+
+    def setup_model(self):
+        if not self.resume:
+            return super().setup_model()
+        # The generic inference loader prefers EMA. Adam moments belong to the raw model.
+        ckpt = torch.load(self.resume_path, map_location='cpu', weights_only=False)
+        if not ckpt.get('optimizer') or ckpt.get('ema') is None or ckpt['epoch'] < 0:
+            raise ValueError('Resume needs an unstripped checkpoint with optimizer and EMA')
+        raw = ckpt['model'].float()
+        self.model = self.get_model(cfg=raw.yaml, weights=raw, verbose=False)
+        self.model.load_state_dict(raw.state_dict(), strict=True)
+        return ckpt
+
+    def resume_training(self, ckpt):
+        super().resume_training(ckpt)
+        if not self.resume:
+            return
+        with self.csv.open() as f:
+            rows = list(csv.reader(f))
+        if [int(r[0]) for r in rows[1:]] != list(range(1, self.start_epoch + 1)):
+            raise ValueError('CSV and checkpoint epochs disagree')
+        best = torch.load(self.best, map_location='cpu', weights_only=False)
+        if best['best_fitness'] != self.best_fitness or best['epoch'] > ckpt['epoch']:
+            raise ValueError('Inconsistent best checkpoint')
+        self.stopper.best_epoch = best['epoch'] + 1
+        self.stopper.best_fitness = self.best_fitness
+        self.stopper.possible_stop = self.start_epoch - self.stopper.best_epoch >= self.stopper.patience - 1
+        record = dict(variant=self.ch3_variant, completed=self.start_epoch, next_epoch=self.start_epoch + 1,
+                      best_epoch=self.stopper.best_epoch, best_fitness=self.best_fitness, ema_updates=ckpt['updates'],
+                      optimizer_states=len(ckpt['optimizer']['state']), lr=self.optimizer.param_groups[0]['lr'],
+                      restored='raw weights, Adam moments, EMA, LR, early stopping',
+                      limitation='RNG, sampler state and partial accumulated gradients unavailable')
+        with (self.save_dir / 'resume_history.jsonl').open('a') as f:
+            f.write(json.dumps(record) + '\n')
+        LOGGER.info(f'[Resume] {record}')
+
+    def _setup_train(self, world_size):
+        super()._setup_train(world_size)
+        if self.resume:
+            # 8.0.201 saves AFTER the end-of-epoch scheduler step.
+            self.scheduler.last_epoch = self.start_epoch
 
     def _apply_ch3_training_config(self, model) -> dict:
         spec = VARIANT_REGISTRY[self.ch3_variant]
