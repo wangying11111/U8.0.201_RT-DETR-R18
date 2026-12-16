@@ -244,6 +244,20 @@ def check_3_and_4_models_and_remapping(weights_path: Path | None) -> dict[str, R
         del training_copy, train_output
         models[vname] = m
 
+    a1 = models['iasffm_dysample'].model
+    assert all(isinstance(a1[i], DySample) for i in (11, 16)) and isinstance(a1[20], IASFFM)
+    assert all(type(a1[i]).__name__ == 'Conv' for i in (21, 24))
+    a3 = models['iasffm_magnitude'].model[20]
+    assert a3.magnitude_pool and not models['iasffm'].model[20].magnitude_pool
+    inputs = []
+    hook = a3.hf_eca.register_forward_pre_hook(lambda m, args: inputs.append(args[0]))
+    with torch.no_grad():
+        x = torch.randn(2, 256, 8, 8)
+        torch.testing.assert_close(a3(x), x, rtol=0, atol=1e-6)
+        torch.testing.assert_close(inputs[0], torch.cat(a3.dwt(x)[1:], 1).abs().mean((2, 3)).unsqueeze(1))
+    hook.remove()
+    print('  [PASS] A1 layer positions and A3 high-frequency magnitude descriptor, signed identity reconstruction.')
+
     # Verify IASFFM + DySample zero-init survived DetectionModel.__init__ -> initialize_weights()
     full_m = models['adcff_iasffm']
     iasffm = full_m.model[20]
@@ -261,13 +275,15 @@ def check_3_and_4_models_and_remapping(weights_path: Path | None) -> dict[str, R
         assert cgd_mod.comp_expand.weight.abs().max().item() == 0.0, f'CGD.{cgd_idx} comp_expand zero init overwritten!'
 
     # Verify O2M-T eval output is bit-for-bit identical to baseline under identical weights (zero inference overhead)
-    for o2m_name in ('o2m_t', 'o2m_t_shared'):
+    for o2m_name in ('o2m_t', 'o2m_t_shared', 'iasffm_o2m_t'):
         m_o2m_same = deepcopy(models[o2m_name]).eval()
-        missing, extra = m_o2m_same.load_state_dict(models['baseline'].state_dict(), strict=False)
-        assert bool(missing) == (o2m_name == 'o2m_t') and all(k.startswith('model.26.o2m.') for k in missing) and not extra
+        reference = models['iasffm' if o2m_name == 'iasffm_o2m_t' else 'baseline']
+        prefix = f'model.{len(reference.model)-1}.o2m.'
+        missing, extra = m_o2m_same.load_state_dict(reference.state_dict(), strict=False)
+        assert bool(missing) == (o2m_name != 'o2m_t_shared') and all(k.startswith(prefix) for k in missing) and not extra
         assert m_o2m_same.model[-1].o2m_num_queries == 450
         with torch.no_grad():
-            y_base, _ = models['baseline'](dummy)
+            y_base, _ = reference(dummy)
             y_o2m_eval, _ = m_o2m_same(dummy)
         assert torch.equal(y_base, y_o2m_eval), 'o2m_t eval output must be bit-for-bit identical to baseline!'
 
@@ -307,8 +323,42 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         'batch_idx': torch.tensor([0.0, 0.0, 1.0, 1.0]),
     }
 
+    from ultralytics.models.utils.loss import adjacent_pairs, adjacent_ordinal_loss
+    labels, images = torch.arange(3).repeat(3), torch.arange(3).repeat_interleave(3)
+    for mode in ('batch', 'image'):
+        used = torch.zeros(len(labels), dtype=torch.bool)
+        for boundary in (0, 1):
+            a, b = adjacent_pairs(labels, images, boundary, mode)
+            assert len(a) == len(b) == 3 and (labels[b] - labels[a] == 1).all()
+            used[a] = used[b] = True
+            if mode == 'image':
+                assert (images[a] == images[b]).all()
+        scores = torch.eye(3).repeat(3, 1).requires_grad_()
+        rank = adjacent_ordinal_loss(scores, labels, images, mode, .5)
+        torch.testing.assert_close(rank, F.softplus(torch.tensor(-1.5)))
+        rank.backward()
+        assert torch.isfinite(scores.grad).all()
+        assert (scores.grad[torch.arange(9), labels][used] < 0).all()
+        assert scores.grad[~used].abs().sum() == 0
+        assert adjacent_ordinal_loss(-scores, labels, images, mode, .5) > rank
+        no_pairs = adjacent_ordinal_loss(scores[:3], labels[:3], torch.arange(3), mode, .5)
+        assert no_pairs.item() == 0 and no_pairs.requires_grad
+        variant = deepcopy(models['ordinal_' + mode])
+        variant.nc = 3
+        criterion = variant.init_criterion()
+        gt = dict(cls=labels[:3], bboxes=batch['bboxes'][:3], gt_groups=[3])
+        boxes = gt['bboxes'][None, None].repeat(2, 1, 1, 1)
+        logits = torch.eye(3)[None, None].repeat(2, 1, 1, 1).requires_grad_()
+        losses = criterion((boxes, logits), gt, ordinal=True)
+        base = criterion((boxes, logits), gt)
+        assert set(losses) - set(base) == {'loss_ordinal'}
+        assert all(torch.equal(losses[k], v) for k, v in base.items())
+        torch.testing.assert_close(losses['loss_ordinal'], rank.detach() * 0.1)
+        losses['loss_ordinal'].backward()
+        assert logits.grad[0].abs().sum() == 0 and logits.grad[1].abs().sum() > 0
+    print('  [PASS] B1/B2 matched pair counts, ordering, gradients, missing pairs, final O2O only, validation unchanged.')
     # Verify O2M-T attention mask strictly isolates O2O queries from O2M queries in train mode
-    for o2m_name in ('o2m_t', 'o2m_t_shared'):
+    for o2m_name in ('o2m_t', 'o2m_t_shared', 'iasffm_o2m_t'):
         m_iso_on = deepcopy(models[o2m_name]).train()
         m_iso_off = deepcopy(models[o2m_name]).train()
         m_iso_off.model[-1].o2m_num_queries = 0
@@ -342,7 +392,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         del m_iso_on, m_iso_off, out_on, out_off, changed
     for vname, spec in VARIANT_REGISTRY.items():
         new_indices = spec.new_layers | spec.wrapped_conv_layers.keys()
-        if vname in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou'):
+        if vname in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image'):
             new_indices.add(spec.decoder_idx)
         if vname == 'hilo_aifi':
             new_indices.add(9)
@@ -386,7 +436,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         'bboxes': torch.zeros((0, 4)),
         'batch_idx': torch.zeros((0,)),
     }
-    for ev in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou'):
+    for ev in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image'):
         m_empty = deepcopy(models[ev]).train()
         m_empty.nc = 3
         if hasattr(m_empty, 'criterion'):
@@ -410,6 +460,9 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         ('mal', 'MatchabilityAwareLoss', 'giou', 0),
         ('mal_inner_mpdiou', 'MatchabilityAwareLoss', 'inner_mpdiou', 0),
         ('hilo_aifi', 'VarifocalLoss', 'giou', 0),
+        ('iasffm_o2m_t', 'VarifocalLoss', 'giou', 450),
+        ('ordinal_batch', 'VarifocalLoss', 'giou', 0),
+        ('ordinal_image', 'VarifocalLoss', 'giou', 0),
     ):
         t_chk = object.__new__(Ch3RTDETRTrainer)
         t_chk.ch3_variant = cfg_variant
@@ -418,6 +471,8 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         m_chk.nc = 3
         t_chk._apply_ch3_training_config(m_chk)
         crit = m_chk.init_criterion()
+        assert crit.ordinal_mode == VARIANT_REGISTRY[cfg_variant].ordinal_mode
+        assert crit.ordinal_weight == VARIANT_REGISTRY[cfg_variant].ordinal_weight
         assert type(crit.vfl).__name__ == expect_cls_type, f'{cfg_variant} vfl={type(crit.vfl).__name__}'
         assert crit.loss_iou == expect_iou, f'{cfg_variant} loss_iou={crit.loss_iou}'
         assert m_chk.model[-1].o2m_num_queries == expect_o2m, f'{cfg_variant} o2m={m_chk.model[-1].o2m_num_queries}'
@@ -442,6 +497,26 @@ def _extract_decoder_inputs(model: RTDETRDetectionModel, x: torch.Tensor) -> lis
         y.append(x if m.i in model.save else None)
     head = model.model[-1]
     return [y[j] for j in head.f]
+
+
+def compare_onnx_output(vname, expected, actual):
+    """Keep the raw difference and require every box and all class scores to agree one to one."""
+    assert actual.shape == expected.shape == (1, 300, 7)
+    assert torch.isfinite(actual).all() and torch.isfinite(expected).all()
+    diff = (expected - actual).abs().max().item()
+    if diff >= 1e-3:
+        # Query order is not a semantic ID. Require a bijection without discarding any predictions.
+        from scipy.optimize import linear_sum_assignment
+        cost = (expected[0, :, None, :] - actual[0, None, :, :]).abs().amax(-1).numpy()
+        rows, cols = linear_sum_assignment(cost)
+        matched = float(cost[rows, cols].max())
+        changed = [(int(i), int(j)) for i, j in zip(rows, cols) if i != j]
+        print(f'  [CHECK] {vname} raw max={diff:.8g}, aligned max={matched:.8g}, '
+              f'permuted rows={len(changed)}, first changes={changed[:8]}')
+        assert len(rows) == len(set(cols)) == 300 and matched < 1e-3, f'{vname}: unmatched ONNX detections'
+        print(f'  [PASS] {vname} ONNX Runtime FP32 detection set max abs error={matched:.2e} after alignment.')
+    else:
+        print(f'  [PASS] {vname} ONNX Runtime FP32 max abs error={diff:.2e}')
 
 
 def check_6_fuse_and_onnx(models: dict[str, RTDETRDetectionModel], check_onnx: bool) -> None:
@@ -484,7 +559,7 @@ def check_6_fuse_and_onnx(models: dict[str, RTDETRDetectionModel], check_onnx: b
             assert not any('.o2m.' in t.name for t in graph.graph.initializer)
             dims = graph.graph.input[0].type.tensor_type.shape.dim
             assert [d.dim_value for d in dims] == [1, 3, 640, 640]
-            if vname in ('o2m_t', 'o2m_t_shared', 'hilo_aifi'):
+            if vname in ('o2m_t', 'o2m_t_shared', 'hilo_aifi', 'iasffm_dysample', 'iasffm_magnitude', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image'):
                 import onnxruntime as ort
                 options = ort.SessionOptions()
                 options.intra_op_num_threads = 2
@@ -493,10 +568,7 @@ def check_6_fuse_and_onnx(models: dict[str, RTDETRDetectionModel], check_onnx: b
                 actual = torch.from_numpy(session.run(None, {'images': x.numpy()})[0])
                 with torch.no_grad():
                     expected = m(x)
-                assert actual.shape == expected.shape == (1, 300, 7)
-                diff = (expected - actual).abs().max().item()
-                assert diff < 1e-3, f'{vname} ONNX Runtime max error={diff}'
-                print(f'  [PASS] {vname} ONNX Runtime FP32 max abs error={diff:.2e}')
+                compare_onnx_output(vname, expected, actual)
             print(f'  [PASS] {vname} static 640x640 ONNX opset 16 passed ({len(onnx_bytes) / 1e6:.2f} MB).')
 
 

@@ -1,0 +1,140 @@
+CPU, static opset 16 (1,3,640,640) -> (1,300,7). 2 x THOP MACs (approximate GFLOPs).
+Random tensor checks and numerical smoke checks on one val image per light.
+Compare the raw row order first. If reordered, require a bijection over 300 rows, max error <1e-3 across every coordinate and class score.
+COCO-pretrained SHA256 and training recipe SHA256
+affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452  weights/rtdetr-r18.pt
+350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992  configs/train-r18-v2-e150-p40.yaml
+python tools/verify_chapter3.py --weights weights/rtdetr-r18.pt --check-onnx
+[Check 1 & 2] Haar orthogonality + IASFFM / DySample / EMA math checks...
+  [PASS] Haar recon err=4.77e-07, LL=2*AvgPool err=0.00e+00, IASFFM zero-init err=5.96e-08, DySample bilinear err=1.43e-06, EMA ref err=4.77e-07, CGD zero-init err=0.00e+00, HiLo even and odd shapes valid, MAL err=0.00e+00, Inner-MPDIoU hi-IoU grad=15.213>12.851
+[Check 3 & 4] Building all registered variants, forward pass (640x640), and strict 524/524 weight remapping...
+  Using real pretrained checkpoint: weights/rtdetr-r18.pt
+  Variant         Layers      Params   GFLOPs   Tx/533           OutShape
+  baseline            27  20,085,340    58.29  524/533        (1, 300, 7)
+  iasffm              28  20,118,916    58.29  524/533        (1, 300, 7)
+  dysample            27  20,101,788    58.31  524/533        (1, 300, 7)
+  ema                 29  20,086,684    58.36  524/533        (1, 300, 7)
+  adcff               29  20,103,132    58.39  524/533        (1, 300, 7)
+  adcff_iasffm        30  20,136,708    58.39  524/533        (1, 300, 7)
+  cgd                 27  20,157,150    58.43  524/533        (1, 300, 7)
+  adcff_v2            27  20,173,598    58.46  524/533        (1, 300, 7)
+  adcff_v2_iasffm     28  20,207,174    58.46  524/533        (1, 300, 7)
+  o2m_t               27  20,351,331    58.29  524/533        (1, 300, 7)
+  o2m_t_shared        27  20,085,340    58.29  524/533        (1, 300, 7)
+  mal                 27  20,085,340    58.29  524/533        (1, 300, 7)
+  mal_inner_mpdiou     27  20,085,340    58.29  524/533        (1, 300, 7)
+  hilo_aifi           27  20,085,340    58.46  524/533        (1, 300, 7)
+  iasffm_dysample     28  20,135,364    58.32  524/533        (1, 300, 7)
+  iasffm_magnitude     28  20,118,916    58.29  524/533        (1, 300, 7)
+  ordinal_batch       27  20,085,340    58.29  524/533        (1, 300, 7)
+  ordinal_image       27  20,085,340    58.29  524/533        (1, 300, 7)
+  iasffm_o2m_t        28  20,384,907    58.29  524/533        (1, 300, 7)
+  [PASS] A1 layer positions and A3 high-frequency magnitude descriptor, signed identity reconstruction.
+  [PASS] Real QKV slices reassembled exactly. Unpooled full-window control error=1.67e-06.
+  [PASS] All 19 variants built, remapped 524/524 exact tensors, and passed 640x640 eval forward.
+[Check 5] Simulating trainer.py auto-unfreeze + ModelEMA + 2-step backward on every registered variant...
+  [PASS] B1/B2 matched pair counts, ordering, gradients, missing pairs, final O2O only, validation unchanged.
+  [PASS] o2m_t attention-mask isolation verified (O2O diff bbox=0.00e+00, cls=0.00e+00).
+  [PASS] O2M predictions invariant to changed denoising targets.
+  [PASS] o2m_t_shared attention-mask isolation verified (O2O diff bbox=0.00e+00, cls=0.00e+00).
+  [PASS] O2M predictions invariant to changed denoising targets.
+  [PASS] iasffm_o2m_t attention-mask isolation verified (O2O diff bbox=0.00e+00, cls=0.00e+00).
+  [PASS] O2M predictions invariant to changed denoising targets.
+  [PASS] baseline: 2-step losses=[212.6264, 99.6146]; all new layers received finite non-zero grads.
+  [PASS] iasffm: 2-step losses=[254.7707, 130.167]; all new layers received finite non-zero grads.
+  [PASS] dysample: 2-step losses=[176.464, 101.6228]; all new layers received finite non-zero grads.
+  [PASS] ema: 2-step losses=[238.2608, 108.1438]; all new layers received finite non-zero grads.
+  [PASS] adcff: 2-step losses=[250.2231, 121.8608]; all new layers received finite non-zero grads.
+  [PASS] adcff_iasffm: 2-step losses=[219.6382, 104.6358]; all new layers received finite non-zero grads.
+  [PASS] cgd: 2-step losses=[285.1151, 110.8143]; all new layers received finite non-zero grads.
+  [PASS] adcff_v2: 2-step losses=[256.0825, 127.8478]; all new layers received finite non-zero grads.
+  [PASS] adcff_v2_iasffm: 2-step losses=[263.0495, 118.0397]; all new layers received finite non-zero grads.
+  [PASS] o2m_t: 2-step losses=[393.3808, 170.2028]; all new layers received finite non-zero grads.
+  [PASS] o2m_t_shared: 2-step losses=[327.8992, 156.6753]; all new layers received finite non-zero grads.
+  [PASS] mal: 2-step losses=[351.0549, 185.7746]; all new layers received finite non-zero grads.
+  [PASS] mal_inner_mpdiou: 2-step losses=[462.0657, 236.8805]; all new layers received finite non-zero grads.
+  [PASS] hilo_aifi: 2-step losses=[212.4038, 120.4447]; all new layers received finite non-zero grads.
+  [PASS] iasffm_dysample: 2-step losses=[259.5151, 114.6666]; all new layers received finite non-zero grads.
+  [PASS] iasffm_magnitude: 2-step losses=[302.9158, 134.0215]; all new layers received finite non-zero grads.
+  [PASS] ordinal_batch: 2-step losses=[236.4093, 115.501]; all new layers received finite non-zero grads.
+  [PASS] ordinal_image: 2-step losses=[218.08, 111.0825]; all new layers received finite non-zero grads.
+  [PASS] iasffm_o2m_t: 2-step losses=[244.5214, 118.3648]; all new layers received finite non-zero grads.
+  [PASS] Empty GT, trainer configuration and differential LR split verified (351 params).
+[Check 6] Verifying BaseModel.fuse() safety and ONNX export compatibility on all registered variants...
+  [PASS] baseline fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] baseline static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] iasffm fuse() max abs diffs=[1.05e-05, 8.1e-06, 5.3e-06].
+  [PASS] iasffm static 640x640 ONNX opset 16 passed (79.96 MB).
+  [PASS] dysample fuse() max abs diffs=[1.24e-05, 8.3e-06, 4.1e-06].
+  [PASS] dysample static 640x640 ONNX opset 16 passed (79.86 MB).
+  [PASS] ema fuse() max abs diffs=[1.05e-05, 4.8e-06, 3.5e-06].
+  [PASS] ema static 640x640 ONNX opset 16 passed (79.80 MB).
+  [PASS] adcff fuse() max abs diffs=[1.24e-05, 4.6e-06, 3.3e-06].
+  [PASS] adcff static 640x640 ONNX opset 16 passed (79.88 MB).
+  [PASS] adcff_iasffm fuse() max abs diffs=[9.5e-06, 5.5e-06, 3.5e-06].
+  [PASS] adcff_iasffm static 640x640 ONNX opset 16 passed (80.05 MB).
+  [PASS] cgd fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] cgd static 640x640 ONNX opset 16 passed (80.00 MB).
+  [PASS] adcff_v2 fuse() max abs diffs=[9.1e-06, 5.4e-06, 4.4e-06].
+  [PASS] adcff_v2 static 640x640 ONNX opset 16 passed (80.08 MB).
+  [PASS] adcff_v2_iasffm fuse() max abs diffs=[1.14e-05, 4.8e-06, 4.4e-06].
+  [PASS] adcff_v2_iasffm static 640x640 ONNX opset 16 passed (80.26 MB).
+  [PASS] o2m_t fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] o2m_t ONNX Runtime FP32 max abs error=1.61e-06
+  [PASS] o2m_t static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] o2m_t_shared fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] o2m_t_shared ONNX Runtime FP32 max abs error=7.75e-06
+  [PASS] o2m_t_shared static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] mal fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] mal static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] mal_inner_mpdiou fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] mal_inner_mpdiou static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] hilo_aifi fuse() max abs diffs=[1e-05, 8.1e-06, 7.2e-06].
+  [PASS] hilo_aifi ONNX Runtime FP32 max abs error=4.47e-06
+  [PASS] hilo_aifi static 640x640 ONNX opset 16 passed (79.79 MB).
+  [PASS] iasffm_dysample fuse() max abs diffs=[1.29e-05, 5.9e-06, 4.3e-06].
+  [PASS] iasffm_dysample ONNX Runtime FP32 max abs error=3.64e-06
+  [PASS] iasffm_dysample static 640x640 ONNX opset 16 passed (80.04 MB).
+  [PASS] iasffm_magnitude fuse() max abs diffs=[1.05e-05, 8.1e-06, 5.3e-06].
+  [CHECK] iasffm_magnitude raw max=0.045977354, aligned max=3.4570694e-06, permuted rows=2, first changes=[(161, 162), (162, 161)]
+  [PASS] iasffm_magnitude ONNX Runtime FP32 detection set max abs error=3.46e-06 after alignment.
+  [PASS] iasffm_magnitude static 640x640 ONNX opset 16 passed (79.96 MB).
+  [PASS] ordinal_batch fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] ordinal_batch ONNX Runtime FP32 max abs error=6.97e-06
+  [PASS] ordinal_batch static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] ordinal_image fuse() max abs diffs=[1.05e-05, 7.6e-06, 4.2e-06].
+  [PASS] ordinal_image ONNX Runtime FP32 max abs error=4.14e-06
+  [PASS] ordinal_image static 640x640 ONNX opset 16 passed (79.78 MB).
+  [PASS] iasffm_o2m_t fuse() max abs diffs=[1.05e-05, 8.1e-06, 5.3e-06].
+  [PASS] iasffm_o2m_t ONNX Runtime FP32 max abs error=1.05e-05
+  [PASS] iasffm_o2m_t static 640x640 ONNX opset 16 passed (79.96 MB).
+=== ALL CHAPTER 3 PRE-FLIGHT CHECKS PASSED ===
+python -m tools.verify_phase1_outputs
+VAL-only smoke test of untrained variants with COCO remap. Seed 20261216. One image per light, first sorted filename. No AP evaluation.
+  [CHECK] iasffm_dysample 自然光 raw max=0.90059108, aligned max=1.7613173e-05, permuted rows=2, first changes=[(238, 239), (239, 238)]
+  [PASS] iasffm_dysample 自然光 ONNX Runtime FP32 detection set max abs error=1.76e-05 after alignment.
+  [PASS] iasffm_dysample 钠黄光 ONNX Runtime FP32 max abs error=1.81e-05
+  [PASS] iasffm_dysample 人工光 ONNX Runtime FP32 max abs error=1.53e-05
+  [PASS] iasffm_dysample 微弱光 ONNX Runtime FP32 max abs error=6.14e-06
+  [PASS] iasffm_magnitude 自然光 ONNX Runtime FP32 max abs error=9.72e-06
+  [PASS] iasffm_magnitude 钠黄光 ONNX Runtime FP32 max abs error=1.47e-05
+  [CHECK] iasffm_magnitude 人工光 raw max=0.4549644, aligned max=2.1845102e-05, permuted rows=2, first changes=[(102, 103), (103, 102)]
+  [PASS] iasffm_magnitude 人工光 ONNX Runtime FP32 detection set max abs error=2.18e-05 after alignment.
+  [CHECK] iasffm_magnitude 微弱光 raw max=0.7115171, aligned max=9.1418624e-06, permuted rows=2, first changes=[(250, 251), (251, 250)]
+  [PASS] iasffm_magnitude 微弱光 ONNX Runtime FP32 detection set max abs error=9.14e-06 after alignment.
+  [PASS] ordinal_batch 自然光 ONNX Runtime FP32 max abs error=3.43e-06
+  [PASS] ordinal_batch 钠黄光 ONNX Runtime FP32 max abs error=1.08e-05
+  [PASS] ordinal_batch 人工光 ONNX Runtime FP32 max abs error=1.39e-05
+  [PASS] ordinal_batch 微弱光 ONNX Runtime FP32 max abs error=1.89e-05
+  [PASS] ordinal_image 自然光 ONNX Runtime FP32 max abs error=5.28e-06
+  [PASS] ordinal_image 钠黄光 ONNX Runtime FP32 max abs error=5.84e-06
+  [PASS] ordinal_image 人工光 ONNX Runtime FP32 max abs error=1.53e-05
+  [CHECK] ordinal_image 微弱光 raw max=0.16671783, aligned max=9.3281269e-06, permuted rows=2, first changes=[(171, 172), (172, 171)]
+  [PASS] ordinal_image 微弱光 ONNX Runtime FP32 detection set max abs error=9.33e-06 after alignment.
+  [PASS] iasffm_o2m_t 自然光 ONNX Runtime FP32 max abs error=5.48e-06
+  [PASS] iasffm_o2m_t 钠黄光 ONNX Runtime FP32 max abs error=6.26e-06
+  [CHECK] iasffm_o2m_t 人工光 raw max=0.32653251, aligned max=7.5995922e-06, permuted rows=2, first changes=[(223, 224), (224, 223)]
+  [PASS] iasffm_o2m_t 人工光 ONNX Runtime FP32 detection set max abs error=7.60e-06 after alignment.
+  [CHECK] iasffm_o2m_t 微弱光 raw max=0.83759445, aligned max=1.0222197e-05, permuted rows=4, first changes=[(146, 147), (147, 146), (153, 154), (154, 153)]
+  [PASS] iasffm_o2m_t 微弱光 ONNX Runtime FP32 detection set max abs error=1.02e-05 after alignment.
+Real val image numerical checks passed.

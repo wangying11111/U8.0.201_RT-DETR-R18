@@ -10,6 +10,36 @@ from ultralytics.utils.metrics import bbox_iou
 from .ops import HungarianMatcher
 
 
+def adjacent_pairs(labels, images, boundary, mode):
+    """Return matched GT indices. Both controls budget the same number of pairs per boundary."""
+    low = torch.where(labels == boundary)[0]
+    high = torch.where(labels == boundary + 1)[0]
+    a, b = low.repeat_interleave(high.numel()), high.repeat(low.numel())
+    same = torch.where(images[a] == images[b])[0]
+    n = same.numel()
+    if mode == 'image' or not n:
+        take = same
+    elif mode == 'batch':
+        # Independent deterministic sampling without replacement. Do not alter the trainer RNG.
+        generator = torch.Generator().manual_seed(1000003 * a.numel() + 101 * n + boundary)
+        take = torch.randperm(a.numel(), generator=generator, device='cpu')[:n].to(labels.device)
+    else:
+        raise ValueError(mode)
+    return a[take], b[take]
+
+
+def adjacent_ordinal_loss(logits, labels, images, mode, margin):
+    """Rank adjacent maturity classes on final O2O positives only, equally weighting available boundaries."""
+    labels, images = labels.flatten().to(logits.device), images.flatten().to(logits.device)
+    terms = []
+    for boundary in (0, 1):
+        low, high = adjacent_pairs(labels, images, boundary, mode)
+        if low.numel():
+            score = logits[:, boundary + 1] - logits[:, boundary]
+            terms.append(F.softplus(margin + score[low] - score[high]).mean())
+    return torch.stack(terms).mean() if terms else logits.sum() * 0.0
+
+
 class MatchabilityAwareLoss(nn.Module):
     """DEIM Matchability-Aware Loss (Huang et al., CVPR 2025, Intellindust-AI-Lab/DEIM).
 
@@ -104,6 +134,9 @@ class DETRLoss(nn.Module):
         inner_ratio=0.8,
         o2m_k=4,
         o2m_loss_weight=1.0,
+        ordinal_mode='off',
+        ordinal_weight=0.0,
+        ordinal_margin=0.5,
     ):
         """
         DETR loss function.
@@ -135,6 +168,12 @@ class DETRLoss(nn.Module):
         self.inner_ratio = float(inner_ratio)
         self.o2m_k = int(o2m_k)
         self.o2m_loss_weight = float(o2m_loss_weight)
+        self.ordinal_mode = ordinal_mode
+        self.ordinal_weight = float(ordinal_weight)
+        self.ordinal_margin = float(ordinal_margin)
+        if ordinal_mode not in ('off', 'batch', 'image') or (ordinal_mode != 'off' and
+                (nc != 3 or self.ordinal_weight <= 0 or self.ordinal_margin < 0)):
+            raise ValueError('Invalid adjacent maturity ranking configuration')
         if self.inner_ratio <= 0 or self.o2m_k < 1 or self.o2m_loss_weight < 0:
             raise ValueError("Invalid Inner-MPDIoU or O2M loss configuration")
         if not use_vfl:
@@ -319,6 +358,7 @@ class DETRLoss(nn.Module):
         gt_mask=None,
         postfix="",
         match_indices=None,
+        ordinal=False,
     ):
         """Get losses."""
         if match_indices is None:
@@ -340,6 +380,9 @@ class DETRLoss(nn.Module):
         loss = {}
         loss.update(self._get_loss_class(pred_scores, targets, gt_scores, len(gt_bboxes), postfix))
         loss.update(self._get_loss_bbox(pred_bboxes, gt_bboxes, postfix))
+        if ordinal and not postfix and getattr(self, 'ordinal_mode', 'off') != 'off':
+            loss['loss_ordinal'] = self.ordinal_weight * adjacent_ordinal_loss(
+                pred_scores[idx], gt_cls[gt_idx], idx[0], self.ordinal_mode, self.ordinal_margin)
         # if masks is not None and gt_mask is not None:
         #     loss.update(self._get_loss_mask(masks, gt_mask, match_indices, postfix))
         return loss
@@ -360,7 +403,8 @@ class DETRLoss(nn.Module):
         gt_cls, gt_bboxes, gt_groups = batch["cls"], batch["bboxes"], batch["gt_groups"]
 
         total_loss = self._get_loss(
-            pred_bboxes[-1], pred_scores[-1], gt_bboxes, gt_cls, gt_groups, postfix=postfix, match_indices=match_indices
+            pred_bboxes[-1], pred_scores[-1], gt_bboxes, gt_cls, gt_groups, postfix=postfix,
+            match_indices=match_indices, ordinal=kwargs.get('ordinal', False)
         )
 
         if self.aux_loss:
@@ -381,7 +425,7 @@ class RTDETRDetectionLoss(DETRLoss):
     an additional denoising training loss when provided with denoising metadata.
     """
 
-    def forward(self, preds, batch, dn_bboxes=None, dn_scores=None, dn_meta=None, o2m_aux=None):
+    def forward(self, preds, batch, dn_bboxes=None, dn_scores=None, dn_meta=None, o2m_aux=None, ordinal=False):
         """
         Forward pass to compute the detection loss.
 
@@ -398,7 +442,7 @@ class RTDETRDetectionLoss(DETRLoss):
             (dict): Dictionary containing the total loss and, if applicable, denoising & O2M-T losses.
         """
         pred_bboxes, pred_scores = preds
-        total_loss = super().forward(pred_bboxes, pred_scores, batch)
+        total_loss = super().forward(pred_bboxes, pred_scores, batch, ordinal=ordinal)
 
         # Check for denoising metadata to compute denoising training loss
         if dn_meta is not None:
@@ -413,7 +457,7 @@ class RTDETRDetectionLoss(DETRLoss):
             total_loss.update(dn_loss)
         else:
             # If no denoising metadata is provided, set denoising loss to zero
-            total_loss.update({f"{k}_dn": torch.tensor(0.0, device=self.device) for k in total_loss.keys()})
+            total_loss.update({f"{k}_dn": torch.tensor(0.0, device=self.device) for k in total_loss if k != 'loss_ordinal'})
 
         # RT-DETRv3 O2M-T training-only dense positive supervision (per-image GT replication)
         if o2m_aux is not None and self.o2m_k > 1:

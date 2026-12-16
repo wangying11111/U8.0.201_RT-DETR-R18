@@ -122,6 +122,11 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         model.ch3_loss_cls = loss_cls
         model.ch3_loss_iou = loss_iou
         model.ch3_inner_ratio = inner_ratio
+        for field in ('ordinal_mode', 'ordinal_margin', 'ordinal_weight'):
+            value = getattr(spec, field)
+            if self.ch3_training_overrides.get(field, value) != value:
+                raise ValueError(f'Resume changed {field}')
+            setattr(model, 'ch3_' + field, value)
         if hasattr(model, 'criterion'):
             delattr(model, 'criterion')
 
@@ -133,6 +138,9 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             'loss_cls': loss_cls,
             'loss_iou': loss_iou,
             'inner_ratio': inner_ratio,
+            'ordinal_mode': spec.ordinal_mode,
+            'ordinal_weight': spec.ordinal_weight,
+            'ordinal_margin': spec.ordinal_margin,
         }
         model.ch3_training_config = cfg_summary
         if RANK in (-1, 0):

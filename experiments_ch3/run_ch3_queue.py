@@ -34,7 +34,7 @@ from experiments_ch3.common_eval import (
     write_diagnosis_markdown,
 )
 from experiments_ch3.publish import publish_result
-from experiments_ch3.compare_val_thresholds import S31
+from experiments_ch3.compare_val_thresholds import LABELS, PHASE1, S31
 from tools.ch3_weight_remap import VARIANT_REGISTRY
 
 RECIPE_MAP = {
@@ -160,6 +160,10 @@ def main() -> None:
             variants = ['iasffm', 'yolov8m'] + [
                 v for v in S31 if (out_root / f'r18_{v}_baseline_seed0/summary.json').exists()]
             report = out_root / '3.1候选对照.md'
+        elif variant in PHASE1 and args.recipe == 'baseline' and args.seed == 0:
+            variants = ['iasffm', 'dysample', 'o2m_t', 'yolov8m'] + [
+                v for v in PHASE1 if (out_root / f'r18_{v}_baseline_seed0/summary.json').exists()]
+            report = out_root / '第一阶段五组消融分析.md'
         if report is not None:
             temporary = report.with_suffix('.tmp')
             with temporary.open('w', encoding='utf-8') as output:
@@ -167,6 +171,12 @@ def main() -> None:
                                 '--runs', str(out_root), '--variants', *variants, '--details'],
                                cwd=ROOT, env=env, stdout=output, check=True)
             temporary.replace(report)
+            if variant in PHASE1:
+                body = report.read_text(encoding='utf-8').split(f'\n### {LABELS[variant]}\n', 1)[1].split('\n### ', 1)[0]
+                (exp_dir / '消融分析.md').write_text(
+                    f'# {LABELS[variant]}\n\ntomato_clean_v2 验证集，seed=0。表中各项为本组减参照，'
+                    'AP 单位为百分点，误判和漏检取 conf≥0.25 的混淆矩阵，FP 取召回至少 85% 的最高阈值。'
+                    '窗口分别为截至峰值的 10 轮和末 10 轮。80 个大目标中有 67 个来自钠黄光，解读 AP_L 时需同时考虑光照。\n' + body, encoding='utf-8')
         if args.publish:
             publish_result(ROOT, exp_dir, report if report and report.parent == out_root else None)
 
@@ -208,21 +218,37 @@ def main() -> None:
         else:
             exp_dir.mkdir(parents=True, exist_ok=True)
 
-            resume_args = ['--resume', str(train_dir / 'weights/last.pt')] if train_dir.exists() else []
-            print(f'\n==================== STARTING {exp_name} ====================', flush=True)
-            run_cmd([
-                sys.executable, '-u', str(ROOT / 'train_ch3.py'),
-                '--variant', variant,
-                '--data', str(data_yaml),
-                '--cfg', str(cfg_path),
-                '--weights', str(weights_path),
-                '--device', str(args.device),
-                '--seed', str(args.seed),
-                '--backbone-lr-mult', str(args.backbone_lr_mult),
-                '--project', str(train_dir.parent),
-                '--name', exp_name,
-                *resume_args,
-            ], env=env)
+            # Final validation strips the optimizer from last.pt. If the machine later
+            # rebooted before standalone COCO evaluation, do not retrain a completed model.
+            finalized = False
+            if train_dir.exists() and best_pt.is_file() and (train_dir / 'results.png').is_file():
+                import torch
+                checkpoint = torch.load(train_dir / 'weights/last.pt', map_location='cpu', weights_only=False)
+                finalized = checkpoint.get('epoch') == -1 and checkpoint.get('optimizer') is None
+                del checkpoint
+            if finalized:
+                print(f'[RECOVER] Completed training, restarting val only: {exp_name}', flush=True)
+                partial = val_dir / 'r18_val'
+                if partial.is_dir():
+                    if (partial / 'metrics.json').is_file():
+                        raise RuntimeError('Validation exists. Check predictions and use --finish-evaluated.')
+                    partial.rename(val_dir / f'r18_val.partial.{partial.stat().st_mtime_ns}')
+            else:
+                resume_args = ['--resume', str(train_dir / 'weights/last.pt')] if train_dir.exists() else []
+                print(f'\n==================== STARTING {exp_name} ====================', flush=True)
+                run_cmd([
+                    sys.executable, '-u', str(ROOT / 'train_ch3.py'),
+                    '--variant', variant,
+                    '--data', str(data_yaml),
+                    '--cfg', str(cfg_path),
+                    '--weights', str(weights_path),
+                    '--device', str(args.device),
+                    '--seed', str(args.seed),
+                    '--backbone-lr-mult', str(args.backbone_lr_mult),
+                    '--project', str(train_dir.parent),
+                    '--name', exp_name,
+                    *resume_args,
+                ], env=env)
 
             if not best_pt.is_file():
                 raise FileNotFoundError(f'Missing best.pt for {exp_name}: {best_pt}')

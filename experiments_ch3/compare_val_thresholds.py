@@ -17,7 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = 'r18_tomato_clean_v2_e150_p40_seed0'
 VARIANTS = ['iasffm', 'dysample', 'ema', 'adcff', 'adcff_iasffm']
 S31 = ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'hilo_aifi')
+PHASE1 = ('iasffm_dysample', 'iasffm_magnitude', 'ordinal_batch', 'ordinal_image', 'iasffm_o2m_t')
 LABELS = {'baseline': '① R18', 'iasffm': '② IA-SFFM', 'dysample': '③ DySample',
+          'iasffm_dysample': 'A1 IA-SFFM + DySample', 'iasffm_magnitude': 'A3 IA-SFFM 高频幅值',
+          'ordinal_batch': 'B1 批内排序', 'ordinal_image': 'B2 同图排序', 'iasffm_o2m_t': 'A2 IA-SFFM + O2M 独立头',
           'o2m_t': 'O2M 独立头', 'o2m_t_shared': 'O2M 共享头', 'mal': 'MAL',
           'mal_inner_mpdiou': 'MAL + Inner-MPDIoU', 'hilo_aifi': 'HiLo-AIFI', 'yolov8m': 'YOLOv8m',
           'ema': '④ EMA', 'adcff': '⑤ ADCFF (EMA)', 'adcff_iasffm': '⑥ ADCFF + IA-SFFM',
@@ -246,6 +249,60 @@ def print_s31(rows, convergence, results):
           '差异不能单独归因于监督冲突。')
 
 
+def print_phase1(rows, convergence, results, folders):
+    """Compare each change to its own controls. Preserve fixed-threshold errors alongside matched recall."""
+    completed = [v for v in PHASE1 if v in rows]
+    notes = {
+        'iasffm_dysample': '只替换第 11、16 层上采样，保留原下采样。检验 IA-SFFM 与 DySample 对小目标的互补性。',
+        'iasffm_magnitude': '只把通道描述量改为高频系数绝对值的均值，重构保留符号。检验正负响应抵消的影响。',
+        'ordinal_batch': '对最后一层匹配的正样本做批内相邻成熟度排序，检验额外顺序监督。',
+        'ordinal_image': '限同图配对，与 B1 比较，检验共享光照和背景时的相邻成熟度排序。',
+        'iasffm_o2m_t': '在 IA-SFFM 上增加独立选框的 O2M 辅助分支，450 查询、k=4，仅训练时启用。',
+    }
+    controls = {'iasffm_dysample': ['iasffm', 'dysample'], 'iasffm_magnitude': ['iasffm'],
+                'ordinal_batch': [], 'ordinal_image': ['ordinal_batch'], 'iasffm_o2m_t': ['iasffm', 'o2m_t']}
+    matrices = {v: np.asarray(load(f / 'diagnosis.json')['confusion']['matrix']) for v, f in folders.items()}
+    def errors(v):
+        m = matrices[v]
+        return np.array([m[0, 1] + m[1, 0], m[1, 2] + m[2, 1], m[:3, 3].sum()])
+    print(f'\n## 第一阶段消融分析（已完成 {len(completed)}/{len(PHASE1)}）\n')
+    print('仅用 seed=0 进行初筛。AP 变化以百分点计，错误变化以框计。相邻误判为两个方向之和，'
+          '漏检取混淆矩阵背景列，均使用 conf≥0.25，需同时检查召回和同召回误报。'
+          '组合交互量为组合 AP 减两个单模块 AP 再加基线 AP，单次正值不能证明稳定协同。')
+    print('\n验证集按原图框面积划分，小、中、大目标分别有 383、3119、80 个。大目标中有 67 个来自钠黄光，'
+          '应结合钠黄光 AP 解读 AP_L，不能从大目标一项推断普遍的尺度收益。')
+    for v in completed:
+        print(f'\n### {LABELS[v]}\n\n{notes[v]}')
+        if v.startswith('ordinal_'):
+            print('权重 0.1，间隔 0.5。两个相邻类别边界分别使用同图有效对数作预算，'
+                  'B1 从全批对应边界中无放回取样，允许同图。B2 使用所有同图对。无同图对时均跳过该边界。')
+        print('\n|参照|ΔAP|Δ小目标|Δ自然光|Δ钠黄光|Δ钠黄光 ripe|Δhalf|Δripe|ΔAP90|Δ误判 未熟↔半熟|Δ误判 半熟↔成熟|Δ漏检|ΔFP@R85|')
+        print('|---|' + '---:|' * 12)
+        for ref in ['baseline', *controls[v], 'yolov8m']:
+            if ref not in rows:
+                continue
+            diffs = [rows[v][k] - rows[ref][k] for k in ('AP50–95', 'AP_S', '自然光', '钠黄光', '钠黄光 ripe', 'half', 'ripe')]
+            diffs.append(results[v][3][-2] - results[ref][3][-2])
+            p, q = results[v][0].get('R≥85%'), results[ref][0].get('R≥85%')
+            fp = f'{p[5]-q[5]:+d}' if p and q else '未达标'
+            print(f'|{LABELS[ref]}|' + '|'.join(f'{100*d:+.2f}' for d in diffs) + '|' +
+                  '|'.join(f'{d:+d}' for d in errors(v) - errors(ref)) + f'|{fp}|')
+        if len(controls[v]) == 2 and set(controls[v]) <= rows.keys():
+            a, b = controls[v]
+            ap = [rows[k]['AP50–95'] for k in (v, a, b, 'baseline')]
+            print(f'\n组合交互量 {100*(ap[0]-ap[1]-ap[2]+ap[3]):+.2f} 个百分点，'
+                  f'相对较强单模块 {100*(ap[0]-max(ap[1:3])):+.2f} 个百分点。')
+        best, last, c1, c2, a1, a2 = convergence[v]
+        flag = '两项同时恶化，提示后期泛化回落。' if c2 > c1 and a2 < a1 else '未见两项同时恶化。'
+        print(f'\n第 {best} 轮达峰，第 {last} 轮结束。两个窗口间验证分类损失变化 {100*(c2/c1-1):+.1f}%，'
+              f'训练器验证 mAP50–95 变化 {100*(a2-a1):+.2f} 个百分点。{flag}')
+        primary = next((k for k in controls[v] if k in rows), 'baseline')
+        delta = errors(v) - errors(primary)
+        outcome = '提高' if rows[v]['AP50–95'] > rows[primary]['AP50–95'] else '未提高'
+        print(f'\n相对 {LABELS[primary]}，总体 AP {outcome}，相邻误判总数变化 {sum(delta[:2]):+d}，'
+              f'漏检变化 {delta[2]:+d}。单次验证的差值可能受场景构成和随机训练波动影响。')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', type=Path, default=ROOT.parent / 'experiments' / BASE)
@@ -290,7 +347,9 @@ def main():
         cells = [name, *map(str, bins), *(f'{v:.3f}' for v in medians)]
         print('|' + '|'.join(cells) + '|')
     print('\n两类中位数均仅使用分数 ≥0.25 的预测。')
-    if args.details and set(S31).intersection(variants):
+    if args.details and set(PHASE1).intersection(variants):
+        print_phase1(rows, convergence, dict(zip(variants, results)), dict(zip(variants, folders)))
+    elif args.details and set(S31).intersection(variants):
         print_s31(rows, convergence, dict(zip(variants, results)))
 
 

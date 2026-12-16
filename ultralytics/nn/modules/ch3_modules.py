@@ -36,6 +36,7 @@ class IASFFM(nn.Module):
         beta_h: float = 0.5,
         eca_k: int = 5,
         init_lambda: float = 0.1,
+        magnitude_pool: bool = False,
     ) -> None:
         super().__init__()
         if eca_k % 2 == 0 or eca_k < 1:
@@ -44,6 +45,7 @@ class IASFFM(nn.Module):
         self.reduction_channels = int(reduction_channels)
         self.alpha = float(alpha)
         self.beta_h = float(beta_h)
+        self.magnitude_pool = bool(magnitude_pool)
         self.eca_k = int(eca_k)
 
         # Fixed 1-level orthogonal 2D Haar kernels (4*C, 1, 2, 2).
@@ -115,7 +117,9 @@ class IASFFM(nn.Module):
         f_ll_hat = (1.0 + self.alpha * torch.tanh(gamma)) * f_ll + beta
 
         # 3. High-frequency branch: low-frequency-guided bounded bidirectional modulation
-        gap_h = f_h.mean(dim=(2, 3)).unsqueeze(1)                       # (B, 1, 3C)
+        # Only change the descriptor. Keep signed coefficients for modulation and IDWT.
+        descriptor = f_h.abs() if getattr(self, 'magnitude_pool', False) else f_h
+        gap_h = descriptor.mean(dim=(2, 3)).unsqueeze(1)                # (B, 1, 3C)
         s_c = self.hf_eca(gap_h).transpose(1, 2).unsqueeze(-1)          # (B, 3C, 1, 1)
         s_s = self.hf_spatial(f_ll_hat)                                 # (B, 1, H/2, W/2)
         a_h = torch.tanh(s_c + s_s)                                     # (-1, 1)

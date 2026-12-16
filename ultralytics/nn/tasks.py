@@ -420,6 +420,9 @@ class RTDETRDetectionModel(DetectionModel):
             inner_ratio=getattr(self, 'ch3_inner_ratio', 0.8),
             o2m_k=getattr(self, 'ch3_o2m_k', 4),
             o2m_loss_weight=getattr(self, 'ch3_o2m_weight', 1.0),
+            ordinal_mode=getattr(self, 'ch3_ordinal_mode', 'off'),
+            ordinal_weight=getattr(self, 'ch3_ordinal_weight', 0.0),
+            ordinal_margin=getattr(self, 'ch3_ordinal_margin', 0.5),
         )
 
     def loss(self, batch, preds=None):
@@ -468,7 +471,7 @@ class RTDETRDetectionModel(DetectionModel):
                               dn_bboxes=dn_bboxes,
                               dn_scores=dn_scores,
                               dn_meta=dn_meta_clean,
-                              o2m_aux=o2m_aux)
+                              o2m_aux=o2m_aux, ordinal=self.training)
         # NOTE: There are like 12 losses in RTDETR, backward with all losses but only show the main three losses.
         return sum(loss.values()), torch.as_tensor([loss[k].detach() for k in ['loss_giou', 'loss_class', 'loss_bbox']],
                                                    device=img.device)

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Dict, Set, Tuple, Union
 
@@ -60,6 +60,9 @@ class VariantSpec:
     loss_cls: str = 'vfl'
     loss_iou: str = 'giou'
     inner_ratio: float = 0.8
+    ordinal_mode: str = 'off'
+    ordinal_weight: float = 0.0
+    ordinal_margin: float = 0.5
 
     @property
     def yaml_path(self) -> Path:
@@ -259,6 +262,28 @@ VARIANT_REGISTRY: Dict[str, VariantSpec] = {
         description='Scheme C: HiLo-AIFI decoupled high/low-frequency attention at layer 9 (100% lossless head-partitioned AIFI transfer)',
     ),
 }
+
+
+_ia = VARIANT_REGISTRY['iasffm']
+_base = VARIANT_REGISTRY['baseline']
+VARIANT_REGISTRY.update({
+    'iasffm_dysample': replace(
+        _ia, name='iasffm_dysample', yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-iasffm-dysample.yaml',
+        layer_map={k: v for k, v in _ia.layer_map.items() if k not in (11, 16)}, new_layers={11, 16, 20},
+        description='A1: IA-SFFM plus two DySample upsamplers, native bottom-up path'),
+    'iasffm_magnitude': replace(
+        _ia, name='iasffm_magnitude', yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-iasffm-magnitude.yaml',
+        description='A3: mean absolute high-frequency response for channel attention only'),
+    'ordinal_batch': replace(
+        _base, name='ordinal_batch', ordinal_mode='batch', ordinal_weight=0.1,
+        description='B1: batch-level adjacent maturity ranking on final matched positives'),
+    'ordinal_image': replace(
+        _base, name='ordinal_image', ordinal_mode='image', ordinal_weight=0.1,
+        description='B2: within-image adjacent maturity ranking with the same pair budget as B1'),
+    'iasffm_o2m_t': replace(
+        _ia, name='iasffm_o2m_t', partial_layer_new_prefixes={27: ('o2m.',)}, o2m_num_queries=450,
+        description='A2: IA-SFFM plus independent O2M selection, 450 queries and k=4'),
+})
 
 
 def _extract_source_state_dict(source: Union[str, Path, dict, nn.Module]) -> Dict[str, torch.Tensor]:

@@ -294,7 +294,7 @@ def write_diagnosis_markdown(
         return '—' if v is None else f'{v * 100:.2f}%'
 
     history = parse_results_csv(results_csv)
-    best_row = max(history, key=lambda r: float(r['metrics/mAP50-95(B)']))
+    best_row = max(history, key=lambda r: (float(r['metrics/mAP50-95(B)']), int(float(r['epoch']))))
     best_ep = int(float(best_row['epoch']))
     last_row = history[-1]
     last_ep = int(float(last_row['epoch']))
