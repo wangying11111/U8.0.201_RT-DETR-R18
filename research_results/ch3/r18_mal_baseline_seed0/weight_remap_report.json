@@ -1,0 +1,35 @@
+{
+  "variant": "mal",
+  "yaml": "ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml",
+  "target_nc": 3,
+  "source_items": 533,
+  "target_items": 533,
+  "transferred_count": 524,
+  "transferred_target_tensors": 524,
+  "skipped_nc_head_count": 9,
+  "skipped_nc_head_keys": [
+    "model.26.denoising_class_embed.weight",
+    "model.26.enc_score_head.weight",
+    "model.26.enc_score_head.bias",
+    "model.26.dec_score_head.0.weight",
+    "model.26.dec_score_head.0.bias",
+    "model.26.dec_score_head.1.weight",
+    "model.26.dec_score_head.1.bias",
+    "model.26.dec_score_head.2.weight",
+    "model.26.dec_score_head.2.bias"
+  ],
+  "new_module_layers": [],
+  "new_module_keys_count": 0,
+  "new_module_keys": [],
+  "decoder_remapped": "model.26 -> model.26",
+  "strict_verified": true,
+  "ch3_training_config": {
+    "o2m_num_queries": 0,
+    "o2m_shared": false,
+    "o2m_k": 4,
+    "o2m_loss_weight": 1.0,
+    "loss_cls": "mal",
+    "loss_iou": "giou",
+    "inner_ratio": 0.8
+  }
+}
