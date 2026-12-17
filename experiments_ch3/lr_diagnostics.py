@@ -51,12 +51,13 @@ def measure(path, csv_file, digest):
 
 
 def write_report(out_root, recipe):
-    base = out_root.parent.parent / 'experiments' / BASE
+    controls = out_root.parent if out_root.name == 'lr_study' else out_root
+    base = controls.parent.parent / 'experiments' / BASE
     digest = sha256_file(base / 'val_gt.json')
     table = {'① R18': measure(base, base/'runs/train'/BASE/'results.csv', digest)}
     completed = PROBES[:PROBES.index(recipe)+1] if recipe in PROBES else ()
     for key in ['baseline', *completed]:
-        folder = out_root / f'r18_iasffm_{key}_seed0'
+        folder = (controls if key == 'baseline' else out_root) / f'r18_iasffm_{key}_seed0'
         table['② IA-SFFM' if key == 'baseline' else key.upper()] = measure(
             folder, folder/'train'/folder.name/'results.csv', digest)
     lines = ['# IA-SFFM 学习率诊断', '',
@@ -93,4 +94,5 @@ def write_report(out_root, recipe):
     temporary = report.with_suffix('.tmp')
     temporary.write_text('\n'.join(lines)+'\n')
     temporary.replace(report)
+    (out_root / REPORT).write_bytes(report.read_bytes())
     return report

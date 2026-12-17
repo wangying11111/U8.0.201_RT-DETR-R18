@@ -147,7 +147,8 @@ def main() -> None:
         if (args.variants, args.seed, args.backbone_lr_mult, cfg_path) != (
                 ['iasffm'], 0, expected_mult, RECIPE_MAP[args.recipe]):
             raise ValueError('Wrong IA-SFFM LR probe settings')
-        reference = json.loads((out_root / 'r18_iasffm_baseline_seed0/summary.json').read_text())
+        controls = out_root.parent if out_root.name == 'lr_study' else out_root
+        reference = json.loads((controls / 'r18_iasffm_baseline_seed0/summary.json').read_text())
         assert reference['dataset_manifest_sha256'] == manifest_hash and reference['pretrained_sha256'] == weight_hash
         assert reference['recipe_sha256'] == sha256_file(RECIPE_MAP['baseline'])
 

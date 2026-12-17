@@ -10,8 +10,8 @@ from experiments_ch3.lr_diagnostics import PROBES, REPORT
 from experiments_ch3.publish import publish_result
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS = ROOT/'runs_ch3'
-A2 = RUNS/'r18_iasffm_o2m_t_baseline_seed0'
+RUNS = ROOT/'runs_ch3'/'lr_study'
+A2 = RUNS.parent/'r18_iasffm_o2m_t_baseline_seed0'
 
 
 def git(*args):
@@ -27,7 +27,8 @@ def archived(folder):
         if remote != git('rev-parse', 'thesis/ch3-code'):
             git('fetch', 'thesis', 'ch3-code')
         for name,path in files.items():
-            obj = f'{remote}:research_results/ch3/{folder.name}/{name}'
+            subdir = '' if folder == A2 else 'lr_study/'
+            obj = f'{remote}:research_results/ch3/{subdir}{folder.name}/{name}'
             if git('rev-parse', '--verify', obj) != git('hash-object', str(path)):
                 return False
         return True
@@ -50,7 +51,7 @@ def main():
         if action == 'train':
             args = [sys.executable, '-u', 'experiments_ch3/run_ch3_queue.py', '--recipe', key, '--variants', 'iasffm',
                     '--seed', '0', '--device', '0', '--backbone-lr-mult', '0.1' if key=='lr1' else '1.0',
-                    '--skip-verify', '--resume-incomplete']
+                    '--out-root', str(RUNS), '--skip-verify', '--resume-incomplete']
             with (RUNS/f'{key}.log').open('a') as log:
                 subprocess.run(args,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,check=True)
         else:

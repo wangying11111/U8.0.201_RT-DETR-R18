@@ -12,7 +12,8 @@ from experiments_ch3.catalog import write_index
 def publish_result(root, exp_dir, combined_report=None):
     name = exp_dir.name
     run = exp_dir / 'train' / name
-    relative = Path('research_results/ch3') / name
+    lr = exp_dir.parent.name == 'lr_study'
+    relative = Path('research_results/ch3') / ('lr_study' if lr else '') / name
     files = [exp_dir / f for f in ('summary.json', '验证集诊断.md', 'diagnosis.json')]
     files += [run / f for f in ('args.yaml', 'results.csv', 'results.png', 'weight_remap_report.json')]
     for comparison in (exp_dir / 'CGD验证对照.md', exp_dir / '消融分析.md', exp_dir / '学习率诊断总表.md'):
@@ -28,7 +29,8 @@ def publish_result(root, exp_dir, combined_report=None):
         git(root, 'worktree', 'add', '--quiet', '--detach', work, 'thesis/ch3-code')
 
         def publish_stage(stage):
-            write_index(work)
+            if not lr:
+                write_index(work)
             git(work, 'add', '-f', '--', relative.parent / 'README.md')
             changes = subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=work)
             if changes.returncode == 0:
@@ -53,8 +55,9 @@ def publish_result(root, exp_dir, combined_report=None):
             # Make the results readable even if the larger checkpoint transfer needs retries.
             for file in files:
                 shutil.copy2(file, target / file.name)
-            shutil.copy2(exp_dir.parent / 'summary_table.md', target.parent / 'summary_table.md')
-            git(work, 'add', '-f', '--', relative, relative.parent / 'summary_table.md')
+            if not lr:
+                shutil.copy2(exp_dir.parent / 'summary_table.md', target.parent / 'summary_table.md')
+            git(work, 'add', '-f', '--', relative, *([] if lr else [relative.parent / 'summary_table.md']))
             if combined_report is not None:
                 shutil.copy2(combined_report, target.parent / combined_report.name)
                 git(work, 'add', '-f', '--', relative.parent / combined_report.name)
