@@ -35,7 +35,12 @@ def describe():
     if not active:
         lines.append('未检测到本工作目录的训练进程。验证、归档或等待阶段也可能出现此状态。')
     for pid, key, train in active:
-        lines += [f'**正在训练 {LABELS.get(key, key)}**　PID {pid}　`--variant {key}`', '']
+        display = LABELS.get(key, key)
+        if key == 'iasffm':
+            probe = train.name.removeprefix('r18_iasffm_').split('_')[0]
+            if probe in ('lr1', 'lr2', 'lr3'):
+                display = f'{probe.upper()} · IA-SFFM'
+        lines += [f'**正在训练 {display}**　PID {pid}　`--variant {key}`', '']
         settings = train / 'weight_remap_report.json'
         csv_file = train / 'results.csv'
         if settings.exists():

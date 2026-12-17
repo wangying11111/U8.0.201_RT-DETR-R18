@@ -69,6 +69,9 @@ def write_report(out_root, recipe):
     lines.extend(['', '## 对照解释', '',
                   'LR-1 只降主干 LR，LR-2 全网 LR 减半，两者分别与②对照。LR-3 为 80 轮原生余弦，'
                   '同时更改训练预算和早停窗口。AdamW 每步收缩依赖 LR 与衰减系数的乘积。'])
+    lines.extend(['', '各组固定数据增强和 seed=0，预热 3 轮，warmup_bias_lr=0。LR-1 的 pg0–2 对应颈部与检测头，'
+                  'pg3–5 对应第 0–7 层主干。两侧均按 bias、衰减权重、归一化权重分组。'
+                  'LR-1、LR-2 的早停窗口为 40。LR-3 上限和 patience 均为 80。'])
     ref_ap, ref_hi, ref_gap, ref_rebound = table['② IA-SFFM'][1]
     eligible = []
     for name, (_, (score, high, gap, rebound)) in list(table.items())[2:]:
