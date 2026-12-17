@@ -18,3 +18,4 @@ P、R 取 conf≥0.25、IoU=0.50 的同类别匹配结果，跨三类汇总 TP�
 |r18_mal_inner_mpdiou_baseline_seed0|mal_inner_mpdiou|47/87|66.50%|87.80%|82.95%|70.66%|59.01%|48.57%|42.07%|65.77%|896|
 |r18_hilo_aifi_baseline_seed0|hilo_aifi|35/75|67.44%|86.68%|82.62%|69.70%|57.43%|48.42%|39.87%|63.77%|757|
 |r18_iasffm_dysample_baseline_seed0|iasffm_dysample|32/72|67.46%|85.96%|82.74%|70.14%|56.53%|44.10%|39.48%|64.58%|679|
+|r18_iasffm_magnitude_baseline_seed0|iasffm_magnitude|64/104|71.43%|86.32%|83.21%|70.68%|56.99%|47.20%|39.51%|66.56%|698|
