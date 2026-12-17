@@ -54,7 +54,8 @@ def write_report(out_root, recipe):
     base = out_root.parent.parent / 'experiments' / BASE
     digest = sha256_file(base / 'val_gt.json')
     table = {'① R18': measure(base, base/'runs/train'/BASE/'results.csv', digest)}
-    for key in ['baseline', *PROBES[:PROBES.index(recipe)+1]]:
+    completed = PROBES[:PROBES.index(recipe)+1] if recipe in PROBES else ()
+    for key in ['baseline', *completed]:
         folder = out_root / f'r18_iasffm_{key}_seed0'
         table['② IA-SFFM' if key == 'baseline' else key.upper()] = measure(
             folder, folder/'train'/folder.name/'results.csv', digest)
@@ -82,6 +83,8 @@ def write_report(out_root, recipe):
         lines += ['', ('建议用 '+max(eligible)[1]+' 原样作为 LR-Best 候选，在基线、独立 O2M 和 A2 做相同配方复核。'
                        if eligible else '三个探针均未同时改善总体 AP 与 AP90/95 均值，优先转入多种子复核，再单独排查增强。'),
                   '单种子用于筛选。三个探针不能排除其他学习率设置，也没有验证几个改动叠加后的效果。']
+    if not completed:
+        return '\n'.join(lines) + '\n'
     # Per-run snapshot avoids changing a report while a slow remote push is retried.
     report = out_root / f'r18_iasffm_{recipe}_seed0' / REPORT
     temporary = report.with_suffix('.tmp')

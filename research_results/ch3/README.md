@@ -53,6 +53,10 @@
 |[MAL + Inner-MPDIoU](r18_mal_inner_mpdiou_baseline_seed0/)|`mal_inner_mpdiou`|替换回归损失，缩尺比 0.8|MAL|47 / 87|70.66%|-0.37|[诊断](r18_mal_inner_mpdiou_baseline_seed0/验证集诊断.md) · [曲线](r18_mal_inner_mpdiou_baseline_seed0/results.png) · [配置](r18_mal_inner_mpdiou_baseline_seed0/weight_remap_report.json) · [权重](r18_mal_inner_mpdiou_baseline_seed0/best.pt)|
 |[HiLo-AIFI](r18_hilo_aifi_baseline_seed0/)|`hilo_aifi`|替换第 9 层特征交互模块|①|35 / 75|69.70%|-1.32|[诊断](r18_hilo_aifi_baseline_seed0/验证集诊断.md) · [曲线](r18_hilo_aifi_baseline_seed0/results.png) · [配置](r18_hilo_aifi_baseline_seed0/weight_remap_report.json) · [权重](r18_hilo_aifi_baseline_seed0/best.pt)|
 
+## IA-SFFM 学习率排查
+
+[五组诊断、逐 IoU AP 与判定](学习率诊断总表.md)
+
 ## 怎样核对一次实验
 
 - 点击实验名进入原始目录。先看验证诊断和曲线，再用 `results.csv` 复核逐轮记录。
