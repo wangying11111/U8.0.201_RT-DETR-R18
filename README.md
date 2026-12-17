@@ -1,4 +1,10 @@
-**U8.0.201_RT-DETR-R18**
+# U8.0.201_RT-DETR-R18
+
+**[第三章消融索引](research_results/ch3/README.md)** · [论文实验导航](research_results/README.md) · [本轮五组分析](research_results/ch3/第一阶段五组消融分析.md) · [工控机交付](工控机交付/README.md)
+
+本分支为 `ch3-code`。查看训练机当前实验，在本仓库执行 `python3 -m experiments_ch3.status`。已完成的实验按编号归档。
+
+## 基线说明
 
 用于论文对照与后续消融实验的 RT-DETR-R18 基线。以官方 Ultralytics 8.0.201 为框架起点，保留从魔鬼面具版本提取的 ResNet18、窄颈部和3层 Decoder，恢复官方训练器语义，并修正审计发现的实际缺陷。原始 `uRTdetr`、审计目录和已有训练结果均未改动。
 

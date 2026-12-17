@@ -6,13 +6,15 @@ import subprocess
 from tempfile import TemporaryDirectory
 import time
 
+from experiments_ch3.catalog import write_index
+
 
 def publish_result(root, exp_dir, combined_report=None):
     name = exp_dir.name
     run = exp_dir / 'train' / name
     relative = Path('research_results/ch3') / name
     files = [exp_dir / f for f in ('summary.json', '验证集诊断.md', 'diagnosis.json')]
-    files += [run / f for f in ('args.yaml', 'results.csv', 'results.png', 'weight_remap_report.json', 'weights/best.pt')]
+    files += [run / f for f in ('args.yaml', 'results.csv', 'results.png', 'weight_remap_report.json')]
     for comparison in (exp_dir / 'CGD验证对照.md', exp_dir / '消融分析.md'):
         if comparison.is_file():
             files.append(comparison)
@@ -24,9 +26,31 @@ def publish_result(root, exp_dir, combined_report=None):
     with TemporaryDirectory(prefix='publish_ch3_') as temp:
         work = Path(temp) / 'repo'
         git(root, 'worktree', 'add', '--quiet', '--detach', work, 'thesis/ch3-code')
+
+        def publish_stage(stage):
+            write_index(work)
+            git(work, 'add', '-f', '--', relative.parent / 'README.md')
+            changes = subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=work)
+            if changes.returncode == 0:
+                return
+            if changes.returncode != 1:
+                changes.check_returncode()
+            git(work, 'commit', '-qm', f'Archive chapter 3 {stage} for {name}')
+            for delay in (0, 10, 30, 90, 300, 900, 1800):
+                time.sleep(delay)
+                try:
+                    git(work, 'pull', '--rebase', 'thesis', 'ch3-code')
+                    git(work, '-c', 'http.postBuffer=134217728', 'push', 'thesis', 'HEAD:ch3-code')
+                    print(f'[PUBLISHED {stage}] {name}', flush=True)
+                    return
+                except subprocess.CalledProcessError:
+                    print(f'[PUBLICATION PENDING {stage}] {name}', flush=True)
+            raise RuntimeError(f'Publication incomplete for {name}. Local results retained.')
+
         try:
             target = work / relative
             target.mkdir(parents=True, exist_ok=True)
+            # Make the results readable even if the larger checkpoint transfer needs retries.
             for file in files:
                 shutil.copy2(file, target / file.name)
             shutil.copy2(exp_dir.parent / 'summary_table.md', target.parent / 'summary_table.md')
@@ -34,17 +58,10 @@ def publish_result(root, exp_dir, combined_report=None):
             if combined_report is not None:
                 shutil.copy2(combined_report, target.parent / combined_report.name)
                 git(work, 'add', '-f', '--', relative.parent / combined_report.name)
-            if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=work).returncode:
-                git(work, 'commit', '-qm', f'Archive chapter 3 validation and analysis for {name}')
-            for delay in (0, 10, 30, 90, 300, 900, 1800):
-                time.sleep(delay)
-                try:
-                    git(work, 'pull', '--rebase', 'thesis', 'ch3-code')
-                    git(work, '-c', 'http.postBuffer=134217728', 'push', 'thesis', 'HEAD:ch3-code')
-                    print(f'[PUBLISHED] {name}', flush=True)
-                    return
-                except subprocess.CalledProcessError:
-                    print(f'[PUBLICATION PENDING] {name}', flush=True)
-            raise RuntimeError(f'Publication incomplete for {name}. Local results retained.')
+            publish_stage('validation and analysis')
+            shutil.copy2(run / 'weights/best.pt', target / 'best.pt')
+            git(work, 'add', '-f', '--', relative / 'best.pt')
+            publish_stage('best checkpoint')
+            print(f'[PUBLISHED] {name}', flush=True)
         finally:
             git(root, 'worktree', 'remove', '--force', work)
