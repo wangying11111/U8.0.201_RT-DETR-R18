@@ -1,6 +1,6 @@
 # 第三章 · RT-DETR-R18 消融实验索引
 
-已列入计划的 17 组消融中，**17 组验证结果、16 份最佳权重**已归档。训练中的指标不参与排名。
+已列入计划的 17 组消融中，**17 组验证结果、17 份最佳权重**已归档。训练中的指标不参与排名。
 
 [① R18 唯一基线 · 71.02%](../r18_tomato_clean_v2_e150_p40_seed0/) · [YOLO 对照与历史实验](../README.md) · [完整指标表](summary_table.md) · [同召回误报](同召回误报复核.md)
 
@@ -18,7 +18,7 @@
 |[A3 IA-SFFM 高频幅值](r18_iasffm_magnitude_baseline_seed0/)|`iasffm_magnitude`|通道描述改用高频绝对值均值|②|64 / 104|70.68%|-0.34|[诊断](r18_iasffm_magnitude_baseline_seed0/验证集诊断.md) · [分析](r18_iasffm_magnitude_baseline_seed0/消融分析.md) · [曲线](r18_iasffm_magnitude_baseline_seed0/results.png) · [配置](r18_iasffm_magnitude_baseline_seed0/weight_remap_report.json) · [权重](r18_iasffm_magnitude_baseline_seed0/best.pt)|
 |[B1 批内成熟度排序](r18_ordinal_batch_baseline_seed0/)|`ordinal_batch`|在同一批中抽取相邻成熟度对|①|52 / 92|70.68%|-0.34|[诊断](r18_ordinal_batch_baseline_seed0/验证集诊断.md) · [分析](r18_ordinal_batch_baseline_seed0/消融分析.md) · [曲线](r18_ordinal_batch_baseline_seed0/results.png) · [配置](r18_ordinal_batch_baseline_seed0/weight_remap_report.json) · [权重](r18_ordinal_batch_baseline_seed0/best.pt)|
 |[B2 同图成熟度排序](r18_ordinal_image_baseline_seed0/)|`ordinal_image`|只在同一张图中配对|B1、①|33 / 73|70.93%|-0.09|[诊断](r18_ordinal_image_baseline_seed0/验证集诊断.md) · [分析](r18_ordinal_image_baseline_seed0/消融分析.md) · [曲线](r18_ordinal_image_baseline_seed0/results.png) · [配置](r18_ordinal_image_baseline_seed0/weight_remap_report.json) · [权重](r18_ordinal_image_baseline_seed0/best.pt)|
-|[A2 IA-SFFM + O2M 独立头](r18_iasffm_o2m_t_baseline_seed0/)|`iasffm_o2m_t`|训练时加 450 个辅助查询，k=4|②、独立头|76 / 116|70.59%|-0.43|[诊断](r18_iasffm_o2m_t_baseline_seed0/验证集诊断.md) · [分析](r18_iasffm_o2m_t_baseline_seed0/消融分析.md) · [曲线](r18_iasffm_o2m_t_baseline_seed0/results.png) · [配置](r18_iasffm_o2m_t_baseline_seed0/weight_remap_report.json) · 权重待传|
+|[A2 IA-SFFM + O2M 独立头](r18_iasffm_o2m_t_baseline_seed0/)|`iasffm_o2m_t`|训练时加 450 个辅助查询，k=4|②、独立头|76 / 116|70.59%|-0.43|[诊断](r18_iasffm_o2m_t_baseline_seed0/验证集诊断.md) · [分析](r18_iasffm_o2m_t_baseline_seed0/消融分析.md) · [曲线](r18_iasffm_o2m_t_baseline_seed0/results.png) · [配置](r18_iasffm_o2m_t_baseline_seed0/weight_remap_report.json) · [权重](r18_iasffm_o2m_t_baseline_seed0/best.pt)|
 
 ## 初轮 · 光照校准与采样
 
