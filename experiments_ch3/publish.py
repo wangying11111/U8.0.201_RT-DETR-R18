@@ -15,7 +15,7 @@ def publish_result(root, exp_dir, combined_report=None):
     relative = Path('research_results/ch3') / name
     files = [exp_dir / f for f in ('summary.json', '验证集诊断.md', 'diagnosis.json')]
     files += [run / f for f in ('args.yaml', 'results.csv', 'results.png', 'weight_remap_report.json')]
-    for comparison in (exp_dir / 'CGD验证对照.md', exp_dir / '消融分析.md'):
+    for comparison in (exp_dir / 'CGD验证对照.md', exp_dir / '消融分析.md', exp_dir / '学习率诊断总表.md'):
         if comparison.is_file():
             files.append(comparison)
     env = dict(os.environ, GIT_TERMINAL_PROMPT='0')

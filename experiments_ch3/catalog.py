@@ -81,6 +81,8 @@ def render(root=ROOT):
                             f'{summary["best_epoch"]} / {summary["epochs_completed"]}|{100*ap:.2f}%|'
                             f'{100*(ap-ref):+.2f}|{" · ".join(links)}|')
         sections.append('')
+    if (folder / '学习率诊断总表.md').is_file():
+        sections += ['## IA-SFFM 学习率排查', '', '[五组诊断、逐 IoU AP 与判定](学习率诊断总表.md)', '']
     unknown = sorted(p.parent.name for p in folder.glob('*/summary.json') if p.parent.name not in indexed)
     if unknown:
         sections.extend(['## 其他归档', '', *[f'- [{name}]({name}/)' for name in unknown], ''])

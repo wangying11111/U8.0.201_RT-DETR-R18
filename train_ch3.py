@@ -76,6 +76,9 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         ckpt = torch.load(self.resume_path, map_location='cpu', weights_only=False)
         if not ckpt.get('optimizer') or ckpt.get('ema') is None or ckpt['epoch'] < 0:
             raise ValueError('Resume needs an unstripped checkpoint with optimizer and EMA')
+        provenance = json.loads((self.resume_path.parent.parent / 'weight_remap_report.json').read_text())
+        if 'backbone_lr_mult' in provenance and self.backbone_lr_mult != provenance['backbone_lr_mult']:
+            raise ValueError('Resume would change backbone LR multiplier')
         raw = ckpt['model'].float()
         self.model = self.get_model(cfg=raw.yaml, weights=raw, verbose=False)
         self.model.load_state_dict(raw.state_dict(), strict=True)
@@ -169,6 +172,7 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
                 strict_verify=True,
                 verbose=(RANK in (-1, 0)),
             )
+            self.remap_report['backbone_lr_mult'] = self.backbone_lr_mult
             self.remap_report['ch3_training_config'] = ch3_cfg
             if RANK in (-1, 0):
                 self.save_dir.mkdir(parents=True, exist_ok=True)

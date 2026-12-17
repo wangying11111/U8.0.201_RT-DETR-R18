@@ -39,6 +39,9 @@ from tools.ch3_weight_remap import VARIANT_REGISTRY
 
 RECIPE_MAP = {
     'baseline': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
+    'lr1': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
+    'lr2': ROOT / 'configs/train-r18-v2-lr5e5-e150-p40.yaml',
+    'lr3': ROOT / 'configs/train-r18-v2-cos-e80.yaml',
     'anti_overfit': ROOT / 'configs/train-r18-anti-overfit.yaml',
 }
 
@@ -138,7 +141,19 @@ def main() -> None:
     recipe_hash = sha256_file(cfg_path)
     weight_hash = sha256_file(weights_path)
     manifest_hash = sha256_file(ds_dir / 'manifest.csv')
+    is_lr_probe = args.recipe in ('lr1', 'lr2', 'lr3')
+    if is_lr_probe:
+        expected_mult = 0.1 if args.recipe == 'lr1' else 1.0
+        if (args.variants, args.seed, args.backbone_lr_mult, cfg_path) != (
+                ['iasffm'], 0, expected_mult, RECIPE_MAP[args.recipe]):
+            raise ValueError('Wrong IA-SFFM LR probe settings')
+        reference = json.loads((out_root / 'r18_iasffm_baseline_seed0/summary.json').read_text())
+        assert reference['dataset_manifest_sha256'] == manifest_hash and reference['pretrained_sha256'] == weight_hash
+        assert reference['recipe_sha256'] == sha256_file(RECIPE_MAP['baseline'])
+
     def refresh_table():
+        if is_lr_probe:
+            return  # Keep the original ablation table intact. LR probes have a separate report.
         summaries = []
         for label in dict.fromkeys([*DEFAULT_PRIORITY_QUEUE, *VARIANT_REGISTRY]):
             path = out_root / f'r18_{label}_{args.recipe}_seed{args.seed}' / 'summary.json'
@@ -164,7 +179,10 @@ def main() -> None:
             variants = ['iasffm', 'dysample', 'o2m_t', 'yolov8m'] + [
                 v for v in PHASE1 if (out_root / f'r18_{v}_baseline_seed0/summary.json').exists()]
             report = out_root / '第一阶段五组消融分析.md'
-        if report is not None:
+        if is_lr_probe:
+            from experiments_ch3.lr_diagnostics import write_report
+            report = write_report(out_root, args.recipe)
+        elif report is not None:
             temporary = report.with_suffix('.tmp')
             with temporary.open('w', encoding='utf-8') as output:
                 subprocess.run([sys.executable, '-m', 'experiments_ch3.compare_val_thresholds',
@@ -178,7 +196,7 @@ def main() -> None:
                     'AP 单位为百分点，误判和漏检取 conf≥0.25 的混淆矩阵，FP 取召回至少 85% 的最高阈值。'
                     '窗口分别为截至峰值的 10 轮和末 10 轮。80 个大目标中有 67 个来自钠黄光，解读 AP_L 时需同时考虑光照。\n' + body, encoding='utf-8')
         if args.publish:
-            publish_result(ROOT, exp_dir, report if report and report.parent == out_root else None)
+            publish_result(ROOT, exp_dir, report if is_lr_probe or (report and report.parent == out_root) else None)
 
     refresh_table()
     for variant in args.variants:
