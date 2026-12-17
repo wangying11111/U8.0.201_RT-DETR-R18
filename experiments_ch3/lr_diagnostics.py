@@ -24,10 +24,11 @@ def measure(path, csv_file, digest):
     score = diag['whole_coco']['AP'] * 100
     high = mean(ap[-2:]) * 100
     lrkeys = [k for k in peak if k.startswith('lr/pg')]
-    assert len(lrkeys) == (6 if '_lr1_' in path.name else 3)
+    mult = json.loads((path/'summary.json').read_text()).get('backbone_lr_mult', 1.) if (path/'summary.json').exists() else 1.
+    assert len(lrkeys) == (6 if mult != 1 else 3)
     for r in rows:
         for k in lrkeys:
-            expected = r['lr/pg0'] * (0.1 if int(k[5:]) >= 3 else 1.)
+            expected = r['lr/pg0'] * (mult if int(k[5:]) >= 3 else 1.)
             assert abs(r[k]-expected) < max(1e-12, expected*0.0002)
     metrics = {
         '峰值轮 / 停止轮': f'{ep(peak)} / {len(rows)}',
@@ -74,19 +75,14 @@ def write_report(out_root, recipe):
                   'pg3–5 对应第 0–7 层主干。两侧均按 bias、衰减权重、归一化权重分组。'
                   'LR-1、LR-2 的早停窗口为 40。LR-3 上限和 patience 均为 80。'])
     ref_ap, ref_hi, ref_gap, ref_rebound = table['② IA-SFFM'][1]
-    eligible = []
     for name, (_, (score, high, gap, rebound)) in list(table.items())[2:]:
         aligned = gap < ref_gap and rebound < ref_rebound
         lines.extend(['', f'{name} 相对②的总体 AP 变化 {score-ref_ap:+.3f} 个百分点，'
                       f'AP90/95 均值变化 {high-ref_hi:+.3f} 个百分点。'
                       f'错位间距变化 {gap-ref_gap:+.1f} 轮，分类回升幅度变化 {rebound-ref_rebound:+.2f} 个百分点。'
                       + ('两个错位诊断量均改善。' if aligned else '两个错位诊断量未同时改善。')])
-        if score > ref_ap and high > ref_hi:
-            eligible.append((score,name))
     if recipe == 'lr3':
-        lines += ['', ('建议用 '+max(eligible)[1]+' 原样作为 LR-Best 候选，在基线、独立 O2M 和 A2 做相同配方复核。'
-                       if eligible else '三个探针均未同时改善总体 AP 与 AP90/95 均值，优先转入多种子复核，再单独排查增强。'),
-                  '单种子用于筛选。三个探针不能排除其他学习率设置，也没有验证几个改动叠加后的效果。']
+        lines += ['', '后续按预设的 AP、高 IoU 和误报条件筛选，见[学习率决策与迁移](学习率决策与迁移.md)。']
     if not completed:
         return '\n'.join(lines) + '\n'
     # Per-run snapshot avoids changing a report while a slow remote push is retried.

@@ -64,6 +64,9 @@ def main():
                     print(exc, flush=True)
                     time.sleep(60)
             print('Verified archive',key,flush=True)
+    if action == 'publish':
+        from experiments_ch3.lr_followup import followup
+        followup(ROOT, RUNS, archived)
 
 
 if __name__ == '__main__':

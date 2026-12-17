@@ -41,6 +41,8 @@ RECIPE_MAP = {
     'baseline': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
     'lr1': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
     'lr2': ROOT / 'configs/train-r18-v2-lr5e5-e150-p40.yaml',
+    'lr4': ROOT / 'configs/train-r18-v2-lr75e6.yaml',
+    'lrbest': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
     'lr3': ROOT / 'configs/train-r18-v2-cos-e80.yaml',
     'anti_overfit': ROOT / 'configs/train-r18-anti-overfit.yaml',
 }
