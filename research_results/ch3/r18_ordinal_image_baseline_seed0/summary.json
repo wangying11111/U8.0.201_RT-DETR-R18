@@ -1,0 +1,21 @@
+{
+  "experiment": "r18_ordinal_image_baseline_seed0",
+  "variant": "ordinal_image",
+  "recipe": "baseline",
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "0f722b69a6038b516679b840ad3948dc3d4ecf9c",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 0,
+  "epochs_completed": 73,
+  "best_epoch": 33,
+  "AP50": 0.8412653773844198,
+  "AP": 0.7093399997198095,
+  "AP_S": 0.41565375524403775,
+  "sodium_AP": 0.5775140171211641,
+  "sodium_ripe_AP": 0.5219867903191039,
+  "ripe_AP": 0.6734343401958117,
+  "immature_bg_fp": 874,
+  "evaluated": "val only"
+}
