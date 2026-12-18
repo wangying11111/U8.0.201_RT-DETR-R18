@@ -12,6 +12,13 @@ Includes:
   - CGD: Contrast-Guided Residual Downsampling (ADCFF v2 Bottom-Up branch),
          preserving pretrained Conv(3x3, s=2) while adding a zero-initialized
          (MaxPool - AvgPool) local feature contrast gate & bottleneck compensation.
+  - HiLoAIFI: High/Low-frequency decoupled intra-scale Transformer encoder replacing AIFI (layer 9).
+  - P4MSC: P4 Multi-Scale Strip-Context Module for occluded medium-scale targets (40x40 F4),
+         combining non-dilated 3x3 + strip (1x7/7x1, 1x11/11x1) depthwise convolutions with spatial
+         selective gating and strict zero-initialized residual projection (INT8 DP4A friendly).
+  - P4CGF: F4 Cross-Scale Gated Fusion replacing naive Concat([X3_down, Y4]),
+         performing bounded channel+spatial gating and zero-initialized cross-branch illumination
+         residual injection from calibrated P3/X3_down into Y4 while preserving exact 512ch F4 RepC3 input.
 """
 from __future__ import annotations
 
@@ -22,7 +29,7 @@ import torch.nn.functional as F
 from .conv import Conv
 from .transformer import AIFI
 
-__all__ = ('IASFFM', 'DySample', 'EMA', 'CGD', 'HiLoAIFI')
+__all__ = ('IASFFM', 'DySample', 'EMA', 'CGD', 'HiLoAIFI', 'P4MSC', 'P4CGF')
 
 
 class IASFFM(nn.Module):
@@ -451,3 +458,144 @@ class HiLoAIFI(nn.Module):
         if pad_h or pad_w:
             out = out[:, :, :h, :w]
         return out.contiguous()
+
+
+class P4MSC(nn.Module):
+    """P4 Multi-Scale Strip-Context Module (P4-MSC) for occluded medium-scale tomatoes (40x40 F4).
+
+    Targets the dominant medium-scale subset (87.1% of tomato_clean_v2 boxes) orthogonally to
+    P3 IA-SFFM (80x80). Combines non-dilated multi-scale depthwise branches (3x3 local contour,
+    1x7+7x1 leaf-crossing context, 1x11+11x1 cluster context) with a lightweight spatial selective
+    gate and a strictly zero-initialized 1x1 residual projection (`Y = X + res_lambda * proj(ctx)`).
+
+    All operations are standard Conv2d/DWConv/BN/Softmax (zero GridSample or dilation artifacts),
+    preserving 524/533 pretrained weights and full TensorRT INT8 DP4A friendliness.
+    """
+
+    def __init__(
+        self,
+        c1: int = 256,
+        k_mid: int = 7,
+        k_long: int = 11,
+        init_lambda: float = 0.1,
+    ) -> None:
+        super().__init__()
+        if k_mid % 2 == 0 or k_long % 2 == 0 or k_mid < 3 or k_long < 3:
+            raise ValueError(f'Strip kernels must be odd integers >= 3, got k_mid={k_mid}, k_long={k_long}')
+        self.c1 = int(c1)
+        self.k_mid = int(k_mid)
+        self.k_long = int(k_long)
+
+        # Branch 1: fine local contour (3x3 DWConv)
+        self.dw3 = nn.Conv2d(self.c1, self.c1, kernel_size=3, padding=1, groups=self.c1, bias=False)
+        self.bn3 = nn.BatchNorm2d(self.c1)
+
+        # Branch 2: leaf-crossing strip context (1xk_mid -> k_midx1 DWConv)
+        pm = self.k_mid // 2
+        self.dw_mid = nn.Sequential(
+            nn.Conv2d(self.c1, self.c1, kernel_size=(1, self.k_mid), padding=(0, pm), groups=self.c1, bias=False),
+            nn.Conv2d(self.c1, self.c1, kernel_size=(self.k_mid, 1), padding=(pm, 0), groups=self.c1, bias=False),
+            nn.BatchNorm2d(self.c1),
+        )
+
+        # Branch 3: cluster-level long strip context (1xk_long -> k_longx1 DWConv)
+        pl = self.k_long // 2
+        self.dw_long = nn.Sequential(
+            nn.Conv2d(self.c1, self.c1, kernel_size=(1, self.k_long), padding=(0, pl), groups=self.c1, bias=False),
+            nn.Conv2d(self.c1, self.c1, kernel_size=(self.k_long, 1), padding=(pl, 0), groups=self.c1, bias=False),
+            nn.BatchNorm2d(self.c1),
+        )
+
+        self.act = nn.SiLU(inplace=False)
+
+        # Spatial selective gate over the 3 receptive-field scales
+        self.gate_conv = nn.Conv2d(2, 3, kernel_size=3, padding=1, bias=True)
+
+        # Zero-initialized residual output projection -> exact identity at epoch 0
+        self.proj = nn.Conv2d(self.c1, self.c1, kernel_size=1, bias=True)
+        nn.init.zeros_(self.proj.weight)
+        nn.init.zeros_(self.proj.bias)
+
+        self.res_lambda = nn.Parameter(torch.tensor(float(init_lambda), dtype=torch.float32))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        b1 = self.act(self.bn3(self.dw3(x)))
+        b2 = self.act(self.dw_mid(x))
+        b3 = self.act(self.dw_long(x))
+
+        fused = b1 + b2 + b3
+        desc = torch.cat([fused.mean(dim=1, keepdim=True), fused.amax(dim=1, keepdim=True)], dim=1)
+        weights = self.gate_conv(desc).softmax(dim=1)  # (B, 3, H, W)
+
+        ctx = weights[:, 0:1] * b1 + weights[:, 1:2] * b2 + weights[:, 2:3] * b3
+        return x + self.res_lambda * self.proj(ctx)
+
+
+class P4CGF(nn.Module):
+    """F4 Cross-Scale Gated Fusion (P4-CGF) replacing naive Concat([X3_down, Y4]).
+
+    Receives [x_bu (256ch from P3/IA-SFFM downsample), x_td (256ch from Y4 top-down)] and returns
+    a 512ch feature map matching the exact pretrained input layout of F4 RepC3:
+      1. Bounded channel-wise cross-scale calibration gate (GAP -> 512 -> hidden -> 512, zero-init)
+      2. Bounded spatial foreground/illumination gate (mean+max over both streams -> 2 maps, zero-init)
+      3. Zero-initialized lightweight cross-branch projection injecting calibrated x_bu residuals into x_td
+
+    At initialization, g_bu == 1, g_td == 1, cross_proj == 0 -> bit-for-bit identical to Concat([x_bu, x_td]).
+    """
+
+    def __init__(
+        self,
+        c1: int = 256,
+        reduction: int = 8,
+        alpha: float = 0.5,
+    ) -> None:
+        super().__init__()
+        self.c1 = int(c1)
+        self.alpha = float(alpha)
+        c_mid = max(16, (2 * self.c1) // int(reduction))
+        c_cross = max(16, self.c1 // int(reduction))
+
+        # Channel-wise cross-scale gate (1x1 Conv on ONNX-safe ReduceMean GAP)
+        self.c_mlp = nn.Sequential(
+            nn.Conv2d(2 * self.c1, c_mid, kernel_size=1, bias=True),
+            nn.ReLU(inplace=False),
+            nn.Conv2d(c_mid, 2 * self.c1, kernel_size=1, bias=True),
+        )
+        nn.init.zeros_(self.c_mlp[-1].weight)
+        nn.init.zeros_(self.c_mlp[-1].bias)
+
+        # Spatial-wise cross-scale gate (2 maps: [s_bu, s_td])
+        self.s_conv = nn.Conv2d(4, 2, kernel_size=3, padding=1, bias=True)
+        nn.init.zeros_(self.s_conv.weight)
+        nn.init.zeros_(self.s_conv.bias)
+
+        # Cross-branch residual projection: calibrated x_bu -> uncalibrated x_td (Y4)
+        self.cross_proj = nn.Sequential(
+            nn.Conv2d(self.c1, c_cross, kernel_size=1, bias=True),
+            nn.ReLU(inplace=False),
+            nn.Conv2d(c_cross, self.c1, kernel_size=1, bias=True),
+        )
+        nn.init.zeros_(self.cross_proj[-1].weight)
+        nn.init.zeros_(self.cross_proj[-1].bias)
+
+    def forward(self, x):
+        x_bu, x_td = x[0], x[1]
+        x_cat = torch.cat([x_bu, x_td], dim=1)
+
+        gap = x_cat.mean(dim=(2, 3), keepdim=True)
+        c_bu, c_td = self.c_mlp(gap).chunk(2, dim=1)
+
+        s_desc = torch.cat([
+            x_bu.mean(dim=1, keepdim=True),
+            x_bu.amax(dim=1, keepdim=True),
+            x_td.mean(dim=1, keepdim=True),
+            x_td.amax(dim=1, keepdim=True),
+        ], dim=1)
+        s_bu, s_td = self.s_conv(s_desc).chunk(2, dim=1)
+
+        g_bu = 1.0 + self.alpha * torch.tanh(c_bu + s_bu)
+        g_td = 1.0 + self.alpha * torch.tanh(c_td + s_td)
+
+        x_bu_out = x_bu * g_bu
+        x_td_out = x_td * g_td + self.cross_proj(x_bu)
+        return torch.cat([x_bu_out, x_td_out], dim=1)

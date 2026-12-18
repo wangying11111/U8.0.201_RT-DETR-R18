@@ -1,5 +1,7 @@
 # Ultralytics YOLO 🚀, AGPL-3.0 license
 
+import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -100,6 +102,82 @@ def inner_mpdiou_xywh(
     return iou_inner - (d1_sq + d2_sq) * 0.5
 
 
+def compute_o2m_annealed_weight(
+    epoch: int,
+    total_epochs: int,
+    w_start: float,
+    w_end: float = 0.0,
+    anneal_ratio: float = 0.6,
+) -> float:
+    """Cosine-anneal O2M auxiliary loss weight from w_start -> w_end over the first anneal_ratio of epochs.
+
+    Deterministic from (epoch, total_epochs), so interrupted runs resume with the exact same schedule.
+    """
+    if total_epochs <= 0 or anneal_ratio <= 0.0:
+        return float(w_end)
+    anneal_epochs = max(1, int(round(total_epochs * float(anneal_ratio))))
+    if epoch >= anneal_epochs:
+        return float(w_end)
+    progress = max(0.0, float(epoch)) / float(anneal_epochs)
+    return float(w_end + 0.5 * (w_start - w_end) * (1.0 + math.cos(math.pi * progress)))
+
+
+class WIoUv3Loss(nn.Module):
+    """Wise-IoU v3 dynamic non-monotonic focusing bbox regression loss (Tong et al., 2023).
+
+    For normalized [0, 1] xywh boxes:
+      - L_IoU = 1 - IoU
+      - R_WIoU = exp(((x1-x2)^2 + (y1-y2)^2) / (W_g*^2 + H_g*^2 + eps))  (W_g, H_g detached)
+      - beta = L_IoU* / (iou_mean + eps),  r = beta / (delta * alpha^(beta - delta))
+      - L_WIoUv3 = r * R_WIoU * L_IoU
+
+    Suppresses harmful gradients from occluded/ambiguous outlier boxes (large beta) and easy boxes
+    (small beta), focusing regression updates on ordinary medium-quality anchors (87.1% medium targets).
+    """
+
+    def __init__(self, alpha: float = 1.9, delta: float = 3.0, momentum: float = 0.01, eps: float = 1e-7):
+        super().__init__()
+        self.alpha = float(alpha)
+        self.delta = float(delta)
+        self.momentum = float(momentum)
+        self.eps = float(eps)
+        self.register_buffer("iou_mean", torch.tensor(1.0, dtype=torch.float32), persistent=False)
+
+    def forward(self, pred_bboxes: torch.Tensor, gt_bboxes: torch.Tensor, update_mean: bool = True) -> torch.Tensor:
+        x1, y1, w1, h1 = pred_bboxes.chunk(4, -1)
+        x2, y2, w2, h2 = gt_bboxes.chunk(4, -1)
+
+        b1_x1, b1_x2 = x1 - w1 * 0.5, x1 + w1 * 0.5
+        b1_y1, b1_y2 = y1 - h1 * 0.5, y1 + h1 * 0.5
+        b2_x1, b2_x2 = x2 - w2 * 0.5, x2 + w2 * 0.5
+        b2_y1, b2_y2 = y2 - h2 * 0.5, y2 + h2 * 0.5
+
+        inter = (b1_x2.minimum(b2_x2) - b1_x1.maximum(b2_x1)).clamp(min=0.0) * (
+            b1_y2.minimum(b2_y2) - b1_y1.maximum(b2_y1)
+        ).clamp(min=0.0)
+        union = (w1 * h1 + w2 * h2 - inter).clamp_min(self.eps)
+        iou = (inter / union).clamp(min=0.0, max=1.0)
+        iou_loss = 1.0 - iou
+
+        # Detached minimum enclosing box dimensions prevent expanding W_g/H_g to cheat the distance penalty
+        cw = (b1_x2.maximum(b2_x2) - b1_x1.minimum(b2_x1)).detach()
+        ch = (b1_y2.maximum(b2_y2) - b1_y1.minimum(b2_y1)).detach()
+        dist_sq = (x1 - x2).pow(2) + (y1 - y2).pow(2)
+        c_diag_sq = (cw.pow(2) + ch.pow(2)).clamp_min(self.eps)
+        r_wiou = torch.exp((dist_sq / c_diag_sq).clamp(max=4.0))
+
+        # Dynamic non-monotonic focusing coefficient r(beta)
+        mean_val = self.iou_mean.to(device=iou_loss.device, dtype=iou_loss.dtype).clamp_min(1e-4)
+        beta = (iou_loss.detach() / mean_val).clamp(min=0.0, max=20.0)
+        r_focus = beta / (self.delta * torch.pow(self.alpha, beta - self.delta))
+
+        if update_mean and iou_loss.numel() > 0:
+            batch_mean = iou_loss.detach().mean().to(device=self.iou_mean.device, dtype=self.iou_mean.dtype)
+            self.iou_mean.mul_(1.0 - self.momentum).add_(batch_mean * self.momentum)
+
+        return r_focus * r_wiou * iou_loss
+
+
 class DETRLoss(nn.Module):
     """
     DETR (DEtection TRansformer) Loss class. This class calculates and returns the different loss components for the
@@ -184,8 +262,9 @@ class DETRLoss(nn.Module):
             self.vfl = VarifocalLoss()
         else:
             raise ValueError(f"Unsupported loss_cls: {self.loss_cls}")
-        if self.loss_iou not in ("giou", "inner_mpdiou"):
+        if self.loss_iou not in ("giou", "inner_mpdiou", "wiou_v3"):
             raise ValueError(f"Unsupported loss_iou: {self.loss_iou}")
+        self.wiou_v3 = WIoUv3Loss() if self.loss_iou == "wiou_v3" else None
 
         self.use_uni_match = use_uni_match
         self.uni_match_ind = uni_match_ind
@@ -213,7 +292,7 @@ class DETRLoss(nn.Module):
 
         return {name_class: loss_cls.squeeze() * self.loss_gain["class"]}
 
-    def _get_loss_bbox(self, pred_bboxes, gt_bboxes, postfix=""):
+    def _get_loss_bbox(self, pred_bboxes, gt_bboxes, postfix="", update_mean=False):
         """Calculates and returns the bounding box loss and GIoU loss for the predicted and ground truth bounding
         boxes.
         """
@@ -228,12 +307,16 @@ class DETRLoss(nn.Module):
             return loss
 
         loss[name_bbox] = self.loss_gain["bbox"] * F.l1_loss(pred_bboxes, gt_bboxes, reduction="sum") / len(gt_bboxes)
-        if getattr(self, "loss_iou", "giou") == "inner_mpdiou":
-            iou_val = inner_mpdiou_xywh(pred_bboxes, gt_bboxes, ratio=self.inner_ratio)
+        loss_iou_type = getattr(self, "loss_iou", "giou")
+        if loss_iou_type == "wiou_v3":
+            wiou_vals = self.wiou_v3(pred_bboxes, gt_bboxes, update_mean=(self.training and update_mean))
+            loss[name_giou] = self.loss_gain["giou"] * wiou_vals.sum() / len(gt_bboxes)
         else:
-            iou_val = bbox_iou(pred_bboxes, gt_bboxes, xywh=True, GIoU=True)
-        loss[name_giou] = (1.0 - iou_val).sum() / len(gt_bboxes)
-        loss[name_giou] = self.loss_gain["giou"] * loss[name_giou]
+            if loss_iou_type == "inner_mpdiou":
+                iou_val = inner_mpdiou_xywh(pred_bboxes, gt_bboxes, ratio=self.inner_ratio)
+            else:
+                iou_val = bbox_iou(pred_bboxes, gt_bboxes, xywh=True, GIoU=True)
+            loss[name_giou] = self.loss_gain["giou"] * (1.0 - iou_val).sum() / len(gt_bboxes)
         return {k: v.squeeze() for k, v in loss.items()}
 
     # This function is for future RT-DETR Segment models
@@ -359,6 +442,7 @@ class DETRLoss(nn.Module):
         postfix="",
         match_indices=None,
         ordinal=False,
+        update_mean=False,
     ):
         """Get losses."""
         if match_indices is None:
@@ -379,7 +463,7 @@ class DETRLoss(nn.Module):
 
         loss = {}
         loss.update(self._get_loss_class(pred_scores, targets, gt_scores, len(gt_bboxes), postfix))
-        loss.update(self._get_loss_bbox(pred_bboxes, gt_bboxes, postfix))
+        loss.update(self._get_loss_bbox(pred_bboxes, gt_bboxes, postfix, update_mean))
         if ordinal and not postfix and getattr(self, 'ordinal_mode', 'off') != 'off':
             loss['loss_ordinal'] = self.ordinal_weight * adjacent_ordinal_loss(
                 pred_scores[idx], gt_cls[gt_idx], idx[0], self.ordinal_mode, self.ordinal_margin)
@@ -404,7 +488,7 @@ class DETRLoss(nn.Module):
 
         total_loss = self._get_loss(
             pred_bboxes[-1], pred_scores[-1], gt_bboxes, gt_cls, gt_groups, postfix=postfix,
-            match_indices=match_indices, ordinal=kwargs.get('ordinal', False)
+            match_indices=match_indices, ordinal=kwargs.get('ordinal', False), update_mean=not postfix
         )
 
         if self.aux_loss:
@@ -459,8 +543,8 @@ class RTDETRDetectionLoss(DETRLoss):
             # If no denoising metadata is provided, set denoising loss to zero
             total_loss.update({f"{k}_dn": torch.tensor(0.0, device=self.device) for k in total_loss if k != 'loss_ordinal'})
 
-        # RT-DETRv3 O2M-T training-only dense positive supervision (per-image GT replication)
-        if o2m_aux is not None and self.o2m_k > 1:
+        # RT-DETRv3 O2M-T training-only dense positive supervision (per-image GT replication, optional cosine anneal)
+        if o2m_aux is not None and self.o2m_k > 1 and self.o2m_loss_weight > 0.0:
             o2m_dec_bboxes, o2m_dec_scores, o2m_enc_bboxes, o2m_enc_scores = o2m_aux
             o2m_nq = o2m_dec_bboxes.shape[2]
             gt_groups = batch["gt_groups"]

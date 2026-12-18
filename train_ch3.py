@@ -26,8 +26,10 @@ import torch.optim as optim
 
 from tools.ch3_weight_remap import VARIANT_REGISTRY, load_remapped_r18_weights
 from ultralytics.models.rtdetr.train import RTDETRTrainer
+from ultralytics.models.utils.loss import compute_o2m_annealed_weight
 from ultralytics.nn.tasks import RTDETRDetectionModel
 from ultralytics.utils import LOGGER, RANK, colorstr, yaml_load
+from ultralytics.utils.torch_utils import de_parallel
 
 ROOT = Path(__file__).resolve().parent
 
@@ -54,6 +56,29 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             super().__init__(overrides=overrides, _callbacks=_callbacks)
         else:
             super().__init__(cfg=cfg, overrides=overrides, _callbacks=_callbacks)
+        self.add_callback('on_train_epoch_start', self._update_o2m_anneal_weight)
+
+    @staticmethod
+    def _update_o2m_anneal_weight(trainer) -> None:
+        model = de_parallel(trainer.model)
+        if not getattr(model, 'ch3_o2m_anneal', False):
+            return
+        eff_w = compute_o2m_annealed_weight(
+            trainer.epoch,
+            trainer.epochs,
+            getattr(model, 'ch3_o2m_weight_start', 0.5),
+            getattr(model, 'ch3_o2m_weight_end', 0.0),
+            getattr(model, 'ch3_o2m_anneal_ratio', 0.6),
+        )
+        model.ch3_o2m_weight = eff_w
+        if hasattr(model, 'criterion'):
+            model.criterion.o2m_loss_weight = eff_w
+        model.model[-1].o2m_active = eff_w > 0.0
+        if RANK in (-1, 0) and (trainer.epoch == 0 or eff_w == 0.0 or (trainer.epoch + 1) % 10 == 0):
+            LOGGER.info(
+                f'[O2M-Anneal] epoch={trainer.epoch + 1}/{trainer.epochs} '
+                f'effective_weight={eff_w:.4f} active={model.model[-1].o2m_active}'
+            )
 
     def check_resume(self, overrides):
         path = self.args.resume
@@ -82,6 +107,11 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         raw = ckpt['model'].float()
         self.model = self.get_model(cfg=raw.yaml, weights=raw, verbose=False)
         self.model.load_state_dict(raw.state_dict(), strict=True)
+        if getattr(raw, 'ch3_loss_iou', None) == 'wiou_v3' and hasattr(raw, 'criterion'):
+            self.model.nc = raw.nc
+            self.model.criterion = self.model.init_criterion()
+            self.model.criterion.wiou_v3.iou_mean.fill_(getattr(
+                raw, 'ch3_wiou_mean', float(raw.criterion.wiou_v3.iou_mean)))
         return ckpt
 
     def resume_training(self, ckpt):
@@ -112,16 +142,26 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         o2m_nq = int(self.ch3_training_overrides.get('o2m_num_queries', spec.o2m_num_queries))
         o2m_k = int(self.ch3_training_overrides.get('o2m_k', spec.o2m_k))
         o2m_w = float(self.ch3_training_overrides.get('o2m_loss_weight', spec.o2m_loss_weight))
+        o2m_anneal = bool(self.ch3_training_overrides.get('o2m_anneal', spec.o2m_anneal))
+        o2m_w_end = float(self.ch3_training_overrides.get('o2m_weight_end', spec.o2m_weight_end))
+        o2m_ratio = float(self.ch3_training_overrides.get('o2m_anneal_ratio', spec.o2m_anneal_ratio))
         loss_cls = str(self.ch3_training_overrides.get('loss_cls', spec.loss_cls))
         loss_iou = str(self.ch3_training_overrides.get('loss_iou', spec.loss_iou))
         inner_ratio = float(self.ch3_training_overrides.get('inner_ratio', spec.inner_ratio))
 
         if o2m_nq < 0 or (o2m_nq and (o2m_k < 2 or o2m_w <= 0)) or inner_ratio <= 0:
             raise ValueError('Invalid O2M or Inner-MPDIoU parameters')
+        if o2m_anneal and (o2m_w_end < 0 or o2m_w_end > o2m_w or not (0.0 < o2m_ratio <= 1.0)):
+            raise ValueError('Invalid O2M annealing parameters')
         model.model[-1].configure_o2m(o2m_nq, shared=spec.o2m_shared)
+        model.model[-1].o2m_active = True
         model.ch3_variant = self.ch3_variant
         model.ch3_o2m_k = o2m_k
         model.ch3_o2m_weight = o2m_w
+        model.ch3_o2m_weight_start = o2m_w
+        model.ch3_o2m_weight_end = o2m_w_end
+        model.ch3_o2m_anneal = o2m_anneal
+        model.ch3_o2m_anneal_ratio = o2m_ratio
         model.ch3_loss_cls = loss_cls
         model.ch3_loss_iou = loss_iou
         model.ch3_inner_ratio = inner_ratio
@@ -138,6 +178,9 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             'o2m_shared': spec.o2m_shared,
             'o2m_k': o2m_k,
             'o2m_loss_weight': o2m_w,
+            'o2m_anneal': o2m_anneal,
+            'o2m_weight_end': o2m_w_end,
+            'o2m_anneal_ratio': o2m_ratio,
             'loss_cls': loss_cls,
             'loss_iou': loss_iou,
             'inner_ratio': inner_ratio,
@@ -182,10 +225,27 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
                 )
         return model
 
+    def save_model(self):
+        raw = de_parallel(self.model)
+        if getattr(raw, 'ch3_loss_iou', None) == 'wiou_v3':
+            raw.ch3_wiou_mean = float(raw.criterion.wiou_v3.iou_mean)
+        super().save_model()
+
+    def validate(self):
+        raw = de_parallel(self.model)
+        if getattr(raw, 'ch3_loss_iou', None) == 'wiou_v3':
+            ema = self.ema.ema
+            if not hasattr(ema, 'criterion'):
+                ema.criterion = ema.init_criterion().eval()
+            ema.criterion.wiou_v3.iou_mean.copy_(raw.criterion.wiou_v3.iou_mean)
+        return super().validate()
+
     def get_validator(self):
         validator = super().get_validator()
         if self.model.ch3_loss_iou == 'inner_mpdiou':
             self.loss_names = 'inner_mpdiou_loss', 'cls_loss', 'l1_loss'
+        elif self.model.ch3_loss_iou == 'wiou_v3':
+            self.loss_names = 'wiou_v3_loss', 'cls_loss', 'l1_loss'
         return validator
 
     def build_optimizer(self, model, name='auto', lr=0.001, momentum=0.9, decay=1e-5, iterations=1e5):
@@ -248,8 +308,9 @@ def main() -> None:
     parser.add_argument('--o2m-queries', type=int, default=None)
     parser.add_argument('--o2m-k', type=int, default=None)
     parser.add_argument('--o2m-weight', type=float, default=None)
+    parser.add_argument('--o2m-anneal-ratio', type=float, default=None)
     parser.add_argument('--loss-cls', choices=('vfl', 'mal'), default=None)
-    parser.add_argument('--loss-iou', choices=('giou', 'inner_mpdiou'), default=None)
+    parser.add_argument('--loss-iou', choices=('giou', 'inner_mpdiou', 'wiou_v3'), default=None)
     parser.add_argument('--inner-ratio', type=float, default=None)
     for key in ('epochs', 'patience', 'batch', 'imgsz', 'workers', 'seed'):
         parser.add_argument('--' + key, type=int)
@@ -291,6 +352,8 @@ def main() -> None:
         ch3_overrides['o2m_k'] = args.o2m_k
     if args.o2m_weight is not None:
         ch3_overrides['o2m_loss_weight'] = args.o2m_weight
+    if args.o2m_anneal_ratio is not None:
+        ch3_overrides['o2m_anneal_ratio'] = args.o2m_anneal_ratio
     if args.loss_cls is not None:
         ch3_overrides['loss_cls'] = args.loss_cls
     if args.loss_iou is not None:

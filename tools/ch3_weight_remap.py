@@ -57,6 +57,9 @@ class VariantSpec:
     o2m_shared: bool = False
     o2m_k: int = 4
     o2m_loss_weight: float = 1.0
+    o2m_anneal: bool = False
+    o2m_weight_end: float = 0.0
+    o2m_anneal_ratio: float = 0.6
     loss_cls: str = 'vfl'
     loss_iou: str = 'giou'
     inner_ratio: float = 0.8
@@ -285,6 +288,124 @@ VARIANT_REGISTRY.update({
         description='A2: IA-SFFM plus independent O2M selection, 450 queries and k=4'),
 })
 
+# --- Slot 2 (Medium-Target P4 Structure: P4-MSC vs P4-CGF) & Slot 3 (Loss: O2M-Anneal vs WIoU-v3) ---
+_p4_msc = VariantSpec(
+    name='p4_msc',
+    yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-p4-msc.yaml',
+    num_layers=28,
+    decoder_idx=27,
+    layer_map={
+        **_identity_map(range(23)),
+        24: 23,  # downsample_convs.1
+        25: 24,  # Concat [-1, 10]
+        26: 25,  # F5 RepC3
+        27: 26,  # RTDETRDecoder
+    },
+    new_layers={23},  # P4MSC after F4 RepC3
+    description='Slot 2 Candidate 1: P4-MSC multi-scale strip-context module at layer 23 (40x40 F4)',
+)
+_p4_cgf = VariantSpec(
+    name='p4_cgf',
+    yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-p4-cgf.yaml',
+    num_layers=27,
+    decoder_idx=26,
+    layer_map={i: i for i in range(27) if i != 21},
+    new_layers={21},  # P4CGF replacing F4 Concat
+    description='Slot 2 Candidate 2: P4-CGF cross-scale gated fusion at layer 21 (F4 entry)',
+)
+_iasffm_p4_msc = VariantSpec(
+    name='iasffm_p4_msc',
+    yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-iasffm-p4-msc.yaml',
+    num_layers=29,
+    decoder_idx=28,
+    layer_map={
+        **_identity_map(range(20)),
+        21: 20,  # downsample_convs.0
+        22: 21,  # Concat [-1, 15]
+        23: 22,  # F4 RepC3
+        25: 23,  # downsample_convs.1
+        26: 24,  # Concat [-1, 10]
+        27: 25,  # F5 RepC3
+        28: 26,  # RTDETRDecoder
+    },
+    new_layers={20, 24},  # IASFFM (P3) + P4MSC (P4)
+    description='Slot 1 + Slot 2 (MSC): IA-SFFM (layer 20, P3) + P4-MSC (layer 24, P4)',
+)
+_iasffm_p4_cgf = VariantSpec(
+    name='iasffm_p4_cgf',
+    yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-iasffm-p4-cgf.yaml',
+    num_layers=28,
+    decoder_idx=27,
+    layer_map={
+        **_identity_map(range(20)),
+        21: 20,  # downsample_convs.0
+        23: 22,  # F4 RepC3
+        24: 23,  # downsample_convs.1
+        25: 24,  # Concat [-1, 10]
+        26: 25,  # F5 RepC3
+        27: 26,  # RTDETRDecoder
+    },
+    new_layers={20, 22},  # IASFFM (P3) + P4CGF (F4 entry)
+    description='Slot 1 + Slot 2 (CGF): IA-SFFM (layer 20, P3) + P4-CGF (layer 22, F4 fusion)',
+)
+
+
+def _with_o2m_anneal(spec: VariantSpec, name: str, description: str) -> VariantSpec:
+    prefixes = dict(spec.partial_layer_new_prefixes)
+    prefixes[spec.decoder_idx] = tuple(dict.fromkeys((*prefixes.get(spec.decoder_idx, ()), 'o2m.')))
+    return replace(
+        spec,
+        name=name,
+        partial_layer_new_prefixes=prefixes,
+        o2m_num_queries=300,
+        o2m_shared=False,
+        o2m_k=2,
+        o2m_loss_weight=0.5,
+        o2m_anneal=True,
+        o2m_weight_end=0.0,
+        o2m_anneal_ratio=0.6,
+        description=description,
+    )
+
+
+def _with_wiou_v3(spec: VariantSpec, name: str, description: str) -> VariantSpec:
+    return replace(spec, name=name, loss_iou='wiou_v3', description=description)
+
+
+VARIANT_REGISTRY.update({
+    # Standalone Slot 2 & Slot 3 candidates
+    'p4_msc': _p4_msc,
+    'p4_cgf': _p4_cgf,
+    'o2m_anneal': _with_o2m_anneal(
+        _base, 'o2m_anneal',
+        'Slot 3 Candidate 1: O2M-Anneal independent O2M (nq=300, k=2, weight 0.5->0.0 cosine over 60% epochs, 0 inference cost)'),
+    'wiou_v3': _with_wiou_v3(
+        _base, 'wiou_v3',
+        'Slot 3 Candidate 2: WIoU-v3 dynamic non-monotonic focusing regression loss (preserves VFL, 0 inference cost)'),
+    # Pairings with IA-SFFM (Slot 1 + Slot 2 / Slot 1 + Slot 3)
+    'iasffm_p4_msc': _iasffm_p4_msc,
+    'iasffm_p4_cgf': _iasffm_p4_cgf,
+    'iasffm_o2m_anneal': _with_o2m_anneal(
+        _ia, 'iasffm_o2m_anneal',
+        'Slot 1 + Slot 3 (O2M-Anneal): IA-SFFM (P3) + progressive annealed independent O2M'),
+    'iasffm_wiou_v3': _with_wiou_v3(
+        _ia, 'iasffm_wiou_v3',
+        'Slot 1 + Slot 3 (WIoU-v3): IA-SFFM (P3) + WIoU-v3 regression loss'),
+    # Full 3-Slot combinations (Slot 1 + Slot 2 + Slot 3)
+    'iasffm_p4_msc_o2m_anneal': _with_o2m_anneal(
+        _iasffm_p4_msc, 'iasffm_p4_msc_o2m_anneal',
+        'Full 3-Slot: IA-SFFM (P3) + P4-MSC (P4) + O2M-Anneal'),
+    'iasffm_p4_msc_wiou_v3': _with_wiou_v3(
+        _iasffm_p4_msc, 'iasffm_p4_msc_wiou_v3',
+        'Full 3-Slot: IA-SFFM (P3) + P4-MSC (P4) + WIoU-v3'),
+    'iasffm_p4_cgf_o2m_anneal': _with_o2m_anneal(
+        _iasffm_p4_cgf, 'iasffm_p4_cgf_o2m_anneal',
+        'Full 3-Slot: IA-SFFM (P3) + P4-CGF (F4) + O2M-Anneal'),
+    'iasffm_p4_cgf_wiou_v3': _with_wiou_v3(
+        _iasffm_p4_cgf, 'iasffm_p4_cgf_wiou_v3',
+        'Full 3-Slot: IA-SFFM (P3) + P4-CGF (F4) + WIoU-v3'),
+})
+
 
 def _extract_source_state_dict(source: Union[str, Path, dict, nn.Module]) -> Dict[str, torch.Tensor]:
     if isinstance(source, (str, Path)):
@@ -473,7 +594,11 @@ def load_remapped_r18_weights(
     if strict_verify:
         if unexpected_after:
             raise RuntimeError(f'Unexpected keys returned by load_state_dict: {unexpected_after}')
-        expected_missing_set = set(new_module_keys) | {k for k, _, _ in skipped_nc_head}
+        # PyTorch BatchNorm._load_from_state_dict intentionally omits 'num_batches_tracked' from missing_keys
+        expected_missing_set = {
+            k for k in (set(new_module_keys) | {k for k, _, _ in skipped_nc_head})
+            if not k.endswith('.num_batches_tracked')
+        }
         if set(missing_after) != expected_missing_set:
             raise RuntimeError(
                 f'load_state_dict missing keys mismatch! diff={set(missing_after).symmetric_difference(expected_missing_set)}'

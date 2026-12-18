@@ -7,11 +7,11 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
-from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, CGD, EMA, HiLoAIFI, IASFFM, SPP, SPPF, BasicBlock, Blocks,
-                                    Bottleneck, BottleneckCSP, C2f, C3Ghost, C3x, Classify, Concat, Conv, Conv2,
-                                    ConvNormLayer, ConvTranspose, Detect, DWConv, DWConvTranspose2d, DySample, Focus,
-                                    GhostBottleneck, GhostConv, HGBlock, HGStem, Pose, RepC3, RepConv, RTDETRDecoder,
-                                    Segment)
+from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, CGD, EMA, HiLoAIFI, IASFFM, P4CGF, P4MSC, SPP, SPPF,
+                                    BasicBlock, Blocks, Bottleneck, BottleneckCSP, C2f, C3Ghost, C3x, Classify, Concat,
+                                    Conv, Conv2, ConvNormLayer, ConvTranspose, Detect, DWConv, DWConvTranspose2d,
+                                    DySample, Focus, GhostBottleneck, GhostConv, HGBlock, HGStem, Pose, RepC3, RepConv,
+                                    RTDETRDecoder, Segment)
 from ultralytics.utils import DEFAULT_CFG_DICT, DEFAULT_CFG_KEYS, LOGGER, colorstr, emojis, yaml_load
 from ultralytics.utils.checks import check_requirements, check_suffix, check_yaml
 from ultralytics.utils.loss import v8ClassificationLoss, v8DetectionLoss, v8PoseLoss, v8SegmentationLoss
@@ -437,7 +437,7 @@ class RTDETRDetectionModel(DetectionModel):
             (tuple): A tuple containing the total loss and main three losses in a tensor.
         """
         if not hasattr(self, 'criterion'):
-            self.criterion = self.init_criterion()
+            self.criterion = self.init_criterion().train(self.training)
 
         img = batch['img']
         # NOTE: preprocess gt_bbox and gt_labels to list.
@@ -720,9 +720,15 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             args = [c1, args[0], block_type, *args[2:]]
         elif m in (AIFI, HiLoAIFI):
             args = [ch[f], *args]
-        elif m in (IASFFM, DySample, EMA):
+        elif m in (IASFFM, DySample, EMA, P4MSC):
             c1 = ch[f]
             c2 = c1
+            args = [c1, *args]
+        elif m is P4CGF:
+            c1 = ch[f[0]]
+            if ch[f[1]] != c1:
+                raise ValueError(f'P4CGF requires equal branch channels, got {ch[f[0]]} and {ch[f[1]]}')
+            c2 = c1 * 2
             args = [c1, *args]
         elif m is CGD:
             c1, c2 = ch[f], args[0]

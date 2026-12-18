@@ -30,8 +30,13 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from tools.ch3_weight_remap import VARIANT_REGISTRY, load_remapped_r18_weights
-from ultralytics.models.utils.loss import MatchabilityAwareLoss, inner_mpdiou_xywh
-from ultralytics.nn.modules.ch3_modules import CGD, DySample, EMA, HiLoAIFI, IASFFM
+from ultralytics.models.utils.loss import (
+    MatchabilityAwareLoss,
+    WIoUv3Loss,
+    compute_o2m_annealed_weight,
+    inner_mpdiou_xywh,
+)
+from ultralytics.nn.modules.ch3_modules import CGD, DySample, EMA, HiLoAIFI, IASFFM, P4CGF, P4MSC
 from ultralytics.utils.metrics import bbox_iou
 from ultralytics.nn.tasks import RTDETRDetectionModel
 from ultralytics.utils.torch_utils import ModelEMA, get_flops, get_num_params
@@ -198,21 +203,80 @@ def check_1_haar_and_modules() -> None:
     (1.0 - bbox_iou(b_hi2, b_gt, xywh=True, GIoU=True)).sum().backward()
     assert b_hi1.grad.norm().item() > b_hi2.grad.norm().item(), 'Inner-MPDIoU(0.8) should have steeper high-IoU grad than GIoU!'
 
+    # 1i. P4-MSC strict zero-init identity & odd-size safety
+    p4_msc = P4MSC(256, k_mid=7, k_long=11, init_lambda=0.1).eval()
+    x_f4 = torch.randn(2, 256, 40, 40)
+    with torch.no_grad():
+        err_msc = (p4_msc(x_f4) - x_f4).abs().max().item()
+        y_msc_odd = p4_msc(torch.randn(1, 256, 41, 43))
+    assert err_msc == 0.0, f'P4MSC zero-init identity failed: {err_msc}'
+    assert y_msc_odd.shape == (1, 256, 41, 43) and torch.isfinite(y_msc_odd).all()
+
+    # 1j. P4-CGF strict zero-init identity vs Concat([x_bu, x_td]) & odd-size safety
+    p4_cgf = P4CGF(256, reduction=8, alpha=0.5).eval()
+    x_bu = torch.randn(2, 256, 40, 40)
+    x_td = torch.randn(2, 256, 40, 40)
+    with torch.no_grad():
+        y_cgf = p4_cgf([x_bu, x_td])
+        err_cgf = (y_cgf - torch.cat([x_bu, x_td], dim=1)).abs().max().item()
+        y_cgf_odd = p4_cgf([torch.randn(1, 256, 41, 43), torch.randn(1, 256, 41, 43)])
+    assert err_cgf == 0.0, f'P4CGF zero-init identity vs Concat failed: {err_cgf}'
+    assert y_cgf.shape == (2, 512, 40, 40) and y_cgf_odd.shape == (1, 512, 41, 43)
+
+    # 1k. WIoU-v3 zero-on-identical, disjoint non-zero grad, non-monotonic focusing curve, and eval mean freeze
+    wiou = WIoUv3Loss(alpha=1.9, delta=3.0, momentum=0.01)
+    assert wiou(b_gt, b_gt, update_mean=False).item() == 0.0, 'WIoU-v3(gt, gt) must be 0.0!'
+    b_dis_w = torch.tensor([[0.10, 0.10, 0.08, 0.08]], requires_grad=True)
+    wiou(b_dis_w, b_gt, update_mean=False).sum().backward()
+    assert b_dis_w.grad is not None and b_dis_w.grad.abs().sum().item() > 0.0, 'WIoU-v3 disjoint zero grad!'
+    # Verify non-monotonic focusing peak: r(1.5) > r(0.2) and r(1.5) > r(6.0)
+    r_curve = lambda beta: beta / (3.0 * (1.9 ** (beta - 3.0)))
+    assert r_curve(1.5) > r_curve(0.2) and r_curve(1.5) > r_curve(6.0), 'WIoU-v3 focusing curve not non-monotonic!'
+    mean_before = wiou.iou_mean.item()
+    _ = wiou(b_dis_w.detach(), b_gt, update_mean=False)
+    assert wiou.iou_mean.item() == mean_before, 'WIoU-v3 iou_mean mutated when update_mean=False!'
+    _ = wiou(b_gt, b_gt, update_mean=True)
+    assert wiou.iou_mean.item() < mean_before, 'WIoU-v3 iou_mean did not update when update_mean=True!'
+    criterion = RTDETRDetectionLoss(nc=3, use_vfl=True, loss_iou='wiou_v3')
+    boxes = b_gt.reshape(1, 1, 1, 4).repeat(3, 1, 1, 1)
+    scores = torch.zeros(3, 1, 1, 3)
+    targets = dict(cls=torch.tensor([0]), bboxes=b_gt, gt_groups=[1])
+    criterion((boxes, scores), targets)
+    expected_mean = 1 - criterion.wiou_v3.momentum
+    assert abs(float(criterion.wiou_v3.iou_mean) - expected_mean) < 1e-6
+    saved_mean = criterion.wiou_v3.iou_mean.clone()
+    criterion.eval()((boxes, scores), targets)
+    assert torch.equal(saved_mean, criterion.wiou_v3.iou_mean)
+
+
+    # 1l. O2M-Anneal deterministic cosine schedule checks
+    assert abs(compute_o2m_annealed_weight(0, 150, 0.5, 0.0, 0.6) - 0.5) < 1e-7
+    assert abs(compute_o2m_annealed_weight(45, 150, 0.5, 0.0, 0.6) - 0.25) < 1e-7
+    assert compute_o2m_annealed_weight(90, 150, 0.5, 0.0, 0.6) == 0.0
+    assert compute_o2m_annealed_weight(149, 150, 0.5, 0.0, 0.6) == 0.0
+
     print(
         f'  [PASS] Haar recon err={err_recon:.2e}, LL=2*AvgPool err={err_ll:.2e}, '
         f'IASFFM zero-init err={err_id:.2e}, DySample bilinear err={err_dy:.2e}, '
         f'EMA ref err={err_ema:.2e}, CGD zero-init err={err_cgd:.2e}, '
-        f'HiLo even and odd shapes valid, '
-        f'MAL err={err_mal:.2e}, Inner-MPDIoU hi-IoU grad={b_hi1.grad.norm().item():.3f}>{b_hi2.grad.norm().item():.3f}'
+        f'P4MSC zero-init err={err_msc:.2e}, P4CGF zero-init err={err_cgf:.2e}, '
+        f'MAL err={err_mal:.2e}, Inner-MPDIoU hi-IoU grad={b_hi1.grad.norm().item():.3f}>{b_hi2.grad.norm().item():.3f}, '
+        f'WIoU-v3 & O2M-Anneal math verified'
     )
 
 
-def check_3_and_4_models_and_remapping(weights_path: Path | None) -> dict[str, RTDETRDetectionModel]:
+def check_3_and_4_models_and_remapping(weights_path: Path | None, allow_synthetic: bool = False) -> dict[str, RTDETRDetectionModel]:
     print('\n[Check 3 & 4] Building all registered variants, forward pass (640x640), and strict 524/524 weight remapping...')
-    if weights_path is None or not weights_path.is_file():
+    if weights_path is not None and weights_path.is_file():
+        source_weights = weights_path
+        print(f'  Using real pretrained checkpoint: {weights_path}')
+    elif allow_synthetic:
+        print('  Real weights/rtdetr-r18.pt not present locally; synthesizing exact nc=80 baseline state_dict (533 items)...')
+        ref_base = RTDETRDetectionModel(str(VARIANT_REGISTRY['baseline'].yaml_path), nc=80, verbose=False)
+        source_weights = ref_base.state_dict()
+        assert len(source_weights) == 533, f'Baseline nc=80 state_dict count={len(source_weights)}, expected 533'
+    else:
         raise FileNotFoundError(f'Real pretrained weights required: {weights_path}')
-    source_weights = weights_path
-    print(f'  Using real pretrained checkpoint: {weights_path}')
 
     from train_ch3 import Ch3RTDETRTrainer
     torch.manual_seed(0)
@@ -274,18 +338,38 @@ def check_3_and_4_models_and_remapping(weights_path: Path | None) -> dict[str, R
         assert cgd_mod.spatial_gate.weight.abs().max().item() == 0.0, f'CGD.{cgd_idx} spatial_gate zero init overwritten!'
         assert cgd_mod.comp_expand.weight.abs().max().item() == 0.0, f'CGD.{cgd_idx} comp_expand zero init overwritten!'
 
-    # Verify O2M-T eval output is bit-for-bit identical to baseline under identical weights (zero inference overhead)
-    for o2m_name in ('o2m_t', 'o2m_t_shared', 'iasffm_o2m_t'):
+    # Verify P4-MSC and P4-CGF zero-init survived DetectionModel.__init__ -> initialize_weights()
+    msc_mod = models['iasffm_p4_msc'].model[24]
+    assert isinstance(msc_mod, P4MSC)
+    assert msc_mod.proj.weight.abs().max().item() == 0.0, 'P4MSC proj zero init overwritten!'
+    assert abs(msc_mod.res_lambda.item() - 0.1) < 1e-6, f'Unexpected P4MSC res_lambda={msc_mod.res_lambda.item()}'
+    cgf_mod = models['iasffm_p4_cgf'].model[22]
+    assert isinstance(cgf_mod, P4CGF)
+    assert cgf_mod.c_mlp[-1].weight.abs().max().item() == 0.0, 'P4CGF c_mlp zero init overwritten!'
+    assert cgf_mod.s_conv.weight.abs().max().item() == 0.0, 'P4CGF s_conv zero init overwritten!'
+    assert cgf_mod.cross_proj[-1].weight.abs().max().item() == 0.0, 'P4CGF cross_proj zero init overwritten!'
+
+    # Verify O2M-T / O2M-Anneal eval output is bit-for-bit identical to base model under identical weights
+    o2m_eval_pairs = (
+        ('o2m_t', 'baseline', 450),
+        ('o2m_t_shared', 'baseline', 450),
+        ('iasffm_o2m_t', 'iasffm', 450),
+        ('o2m_anneal', 'baseline', 300),
+        ('iasffm_o2m_anneal', 'iasffm', 300),
+        ('iasffm_p4_msc_o2m_anneal', 'iasffm_p4_msc', 300),
+        ('iasffm_p4_cgf_o2m_anneal', 'iasffm_p4_cgf', 300),
+    )
+    for o2m_name, ref_name, exp_nq in o2m_eval_pairs:
         m_o2m_same = deepcopy(models[o2m_name]).eval()
-        reference = models['iasffm' if o2m_name == 'iasffm_o2m_t' else 'baseline']
+        reference = models[ref_name]
         prefix = f'model.{len(reference.model)-1}.o2m.'
         missing, extra = m_o2m_same.load_state_dict(reference.state_dict(), strict=False)
         assert bool(missing) == (o2m_name != 'o2m_t_shared') and all(k.startswith(prefix) for k in missing) and not extra
-        assert m_o2m_same.model[-1].o2m_num_queries == 450
+        assert m_o2m_same.model[-1].o2m_num_queries == exp_nq
         with torch.no_grad():
             y_base, _ = reference(dummy)
             y_o2m_eval, _ = m_o2m_same(dummy)
-        assert torch.equal(y_base, y_o2m_eval), 'o2m_t eval output must be bit-for-bit identical to baseline!'
+        assert torch.equal(y_base, y_o2m_eval), f'{o2m_name} eval output must be bit-for-bit identical to {ref_name}!'
 
     # Validate the real remapper, then compare on a full-window, unpooled control only.
     original = models['baseline'].model[9]
@@ -357,8 +441,8 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         losses['loss_ordinal'].backward()
         assert logits.grad[0].abs().sum() == 0 and logits.grad[1].abs().sum() > 0
     print('  [PASS] B1/B2 matched pair counts, ordering, gradients, missing pairs, final O2O only, validation unchanged.')
-    # Verify O2M-T attention mask strictly isolates O2O queries from O2M queries in train mode
-    for o2m_name in ('o2m_t', 'o2m_t_shared', 'iasffm_o2m_t'):
+    # Verify O2M-T / O2M-Anneal attention mask strictly isolates O2O queries from O2M queries in train mode
+    for o2m_name in ('o2m_t', 'o2m_t_shared', 'iasffm_o2m_t', 'o2m_anneal', 'iasffm_p4_msc_o2m_anneal'):
         m_iso_on = deepcopy(models[o2m_name]).train()
         m_iso_off = deepcopy(models[o2m_name]).train()
         m_iso_off.model[-1].o2m_num_queries = 0
@@ -379,7 +463,8 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         assert o2o_bbox_diff < 1e-5 and o2o_cls_diff < 1e-5, (
             f'O2M-T leaked into O2O queries! bbox_diff={o2o_bbox_diff}, cls_diff={o2o_cls_diff}'
         )
-        assert 'o2m_aux' in out_on[4] and out_on[4]['o2m_aux'][0].shape[2] == 450
+        expected_nq = VARIANT_REGISTRY[o2m_name].o2m_num_queries
+        assert 'o2m_aux' in out_on[4] and out_on[4]['o2m_aux'][0].shape[2] == expected_nq
         print(f'  [PASS] {o2m_name} attention-mask isolation verified (O2O diff bbox={o2o_bbox_diff:.2e}, cls={o2o_cls_diff:.2e}).')
 
         # Perturb DN while holding image features fixed and check the reverse direction.
@@ -392,7 +477,12 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         del m_iso_on, m_iso_off, out_on, out_off, changed
     for vname, spec in VARIANT_REGISTRY.items():
         new_indices = spec.new_layers | spec.wrapped_conv_layers.keys()
-        if vname in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image'):
+        if (
+            spec.o2m_num_queries > 0
+            or spec.loss_cls != 'vfl'
+            or spec.loss_iou != 'giou'
+            or spec.ordinal_mode != 'off'
+        ):
             new_indices.add(spec.decoder_idx)
         if vname == 'hilo_aifi':
             new_indices.add(9)
@@ -436,7 +526,10 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         'bboxes': torch.zeros((0, 4)),
         'batch_idx': torch.zeros((0,)),
     }
-    for ev in ('o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image'):
+    for ev in (
+        'o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image',
+        'o2m_anneal', 'wiou_v3', 'iasffm_p4_msc_o2m_anneal', 'iasffm_p4_cgf_wiou_v3',
+    ):
         m_empty = deepcopy(models[ev]).train()
         m_empty.nc = 3
         if hasattr(m_empty, 'criterion'):
@@ -463,6 +556,12 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         ('iasffm_o2m_t', 'VarifocalLoss', 'giou', 450),
         ('ordinal_batch', 'VarifocalLoss', 'giou', 0),
         ('ordinal_image', 'VarifocalLoss', 'giou', 0),
+        ('p4_msc', 'VarifocalLoss', 'giou', 0),
+        ('p4_cgf', 'VarifocalLoss', 'giou', 0),
+        ('o2m_anneal', 'VarifocalLoss', 'giou', 300),
+        ('wiou_v3', 'VarifocalLoss', 'wiou_v3', 0),
+        ('iasffm_p4_msc_o2m_anneal', 'VarifocalLoss', 'giou', 300),
+        ('iasffm_p4_cgf_wiou_v3', 'VarifocalLoss', 'wiou_v3', 0),
     ):
         t_chk = object.__new__(Ch3RTDETRTrainer)
         t_chk.ch3_variant = cfg_variant
@@ -476,6 +575,17 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         assert type(crit.vfl).__name__ == expect_cls_type, f'{cfg_variant} vfl={type(crit.vfl).__name__}'
         assert crit.loss_iou == expect_iou, f'{cfg_variant} loss_iou={crit.loss_iou}'
         assert m_chk.model[-1].o2m_num_queries == expect_o2m, f'{cfg_variant} o2m={m_chk.model[-1].o2m_num_queries}'
+        if VARIANT_REGISTRY[cfg_variant].o2m_anneal:
+            # Verify annealing callback updates criterion weight & deactivates O2M after anneal window
+            t_chk.model = m_chk
+            m_chk.criterion = crit
+            t_chk.epochs = 150
+            t_chk.epoch = 0
+            Ch3RTDETRTrainer._update_o2m_anneal_weight(t_chk)
+            assert abs(crit.o2m_loss_weight - 0.5) < 1e-7 and m_chk.model[-1].o2m_active
+            t_chk.epoch = 90
+            Ch3RTDETRTrainer._update_o2m_anneal_weight(t_chk)
+            assert crit.o2m_loss_weight == 0.0 and not m_chk.model[-1].o2m_active
 
     dummy_trainer = object.__new__(Ch3RTDETRTrainer)
     dummy_trainer.backbone_lr_mult = 0.1
@@ -559,16 +669,15 @@ def check_6_fuse_and_onnx(models: dict[str, RTDETRDetectionModel], check_onnx: b
             assert not any('.o2m.' in t.name for t in graph.graph.initializer)
             dims = graph.graph.input[0].type.tensor_type.shape.dim
             assert [d.dim_value for d in dims] == [1, 3, 640, 640]
-            if vname in ('o2m_t', 'o2m_t_shared', 'hilo_aifi', 'iasffm_dysample', 'iasffm_magnitude', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image'):
-                import onnxruntime as ort
-                options = ort.SessionOptions()
-                options.intra_op_num_threads = 2
-                options.inter_op_num_threads = 1
-                session = ort.InferenceSession(onnx_bytes, options, providers=['CPUExecutionProvider'])
-                actual = torch.from_numpy(session.run(None, {'images': x.numpy()})[0])
-                with torch.no_grad():
-                    expected = m(x)
-                compare_onnx_output(vname, expected, actual)
+            import onnxruntime as ort
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = 2
+            options.inter_op_num_threads = 1
+            session = ort.InferenceSession(onnx_bytes, options, providers=['CPUExecutionProvider'])
+            actual = torch.from_numpy(session.run(None, {'images': x.numpy()})[0])
+            with torch.no_grad():
+                expected = m(x)
+            compare_onnx_output(vname, expected, actual)
             print(f'  [PASS] {vname} static 640x640 ONNX opset 16 passed ({len(onnx_bytes) / 1e6:.2f} MB).')
 
 
@@ -576,15 +685,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description='6-point pre-flight verification for Chapter 3 models.')
     parser.add_argument('--weights', default=str(ROOT / 'weights/rtdetr-r18.pt'))
     parser.add_argument('--check-onnx', action='store_true')
+    parser.add_argument('--allow-synthetic', action='store_true',
+                        help='Allow synthetic nc=80 baseline weights ONLY for local CPU dev when weights/rtdetr-r18.pt is absent')
     args = parser.parse_args()
 
     weights_path = Path(args.weights)
-    if not weights_path.is_file():
+    if not weights_path.is_file() and not args.allow_synthetic:
         parser.error(f'Real pretrained checkpoint missing: {weights_path}')
     if args.check_onnx:
         import onnx  # Fail before running any model checks when the requested exporter is unavailable.
     check_1_haar_and_modules()
-    models = check_3_and_4_models_and_remapping(weights_path)
+    models = check_3_and_4_models_and_remapping(weights_path, allow_synthetic=args.allow_synthetic)
     check_5_trainer_unfreeze_and_backward(models)
     check_6_fuse_and_onnx(models, check_onnx=args.check_onnx)
     if args.check_onnx:

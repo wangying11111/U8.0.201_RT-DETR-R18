@@ -298,7 +298,7 @@ class RTDETRDecoder(nn.Module):
                           self.box_noise_scale,
                           self.training)
 
-        o2m_nq = int(getattr(self, 'o2m_num_queries', 0)) if self.training else 0
+        o2m_nq = int(getattr(self, 'o2m_num_queries', 0)) if (self.training and getattr(self, 'o2m_active', True)) else 0
         if o2m_nq > 0:
             (embed, refer_bbox, enc_bboxes, enc_scores,
              o2m_embed, o2m_refer_bbox, o2m_enc_bboxes, o2m_enc_scores) = \
