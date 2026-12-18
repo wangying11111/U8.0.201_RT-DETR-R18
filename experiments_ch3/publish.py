@@ -59,8 +59,10 @@ def publish_result(root, exp_dir, combined_report=None):
                 shutil.copy2(exp_dir.parent / 'summary_table.md', target.parent / 'summary_table.md')
             git(work, 'add', '-f', '--', relative, *([] if isolated else [relative.parent / 'summary_table.md']))
             if combined_report is not None:
-                shutil.copy2(combined_report, target.parent / combined_report.name)
-                git(work, 'add', '-f', '--', relative.parent / combined_report.name)
+                report_dir = target.parent if isolated else target.parent / '历史报告'
+                report_dir.mkdir(exist_ok=True)
+                shutil.copy2(combined_report, report_dir / combined_report.name)
+                git(work, 'add', '-f', '--', (report_dir / combined_report.name).relative_to(work))
             publish_stage('validation and analysis')
             shutil.copy2(run / 'weights/best.pt', target / 'best.pt')
             git(work, 'add', '-f', '--', relative / 'best.pt')

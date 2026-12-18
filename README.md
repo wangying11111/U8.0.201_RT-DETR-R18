@@ -2,7 +2,7 @@
 
 [论文实验总览与三类结果入口](research_results/README.md)
 
-**[第三章消融索引](research_results/ch3/README.md)** · [论文实验导航](research_results/README.md) · [本轮五组分析](research_results/ch3/第一阶段五组消融分析.md) · [工控机交付](工控机交付/README.md)
+**[第三章消融索引](research_results/ch3/README.md)** · [论文实验导航](research_results/README.md) · [本轮五组分析](research_results/ch3/历史报告/第一阶段五组消融分析.md) · [工控机交付](工控机交付/README.md)
 
 本分支为 `ch3-code`。查看训练机当前实验，在本仓库执行 `python3 -m experiments_ch3.status`。已完成的实验按编号归档。
 
