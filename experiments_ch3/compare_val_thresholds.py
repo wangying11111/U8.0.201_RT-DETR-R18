@@ -89,6 +89,15 @@ def score_arrays(gt, preds):
     return [np.sort(a) for a in (tp, fp, bg, immature)], n_gt, ap_iou
 
 
+def predictions(folder):
+    rows = load(folder/'inference/r18_val/predictions.json')
+    if folder.name == 'yolov10m':
+        assert load(folder/'diagnosis.json')['protocol']['prediction_category_id_offset'] == 1
+        for row in rows:
+            row['category_id'] -= 1
+    return rows
+
+
 def evaluate(folder, digest):
     if sha256_file(folder / 'val_gt.json') != digest:
         raise ValueError(f'Validation ground truth mismatch: {folder}')
@@ -96,12 +105,12 @@ def evaluate(folder, digest):
     diag = load(folder / 'diagnosis.json')
     if diag['protocol']['split'] != 'val only':
         raise ValueError(f'Unexpected split: {folder}')
-    if (folder.name != 'yolov8m' or (val / 'metrics.json').exists()) and load(val / 'metrics.json')['split'] != 'val':
+    if (folder.name not in ('yolov8m','yolov10m') or (val / 'metrics.json').exists()) and load(val / 'metrics.json')['split'] != 'val':
         raise ValueError(f'Unexpected split: {val}')
     truth = load(folder / 'val_gt.json')
     if len(truth['images']) != 385 or len(truth['annotations']) != 3582:
         raise ValueError(f'Unexpected validation set: {folder}')
-    arrays, gt, ap_iou = score_arrays(truth, load(val / 'predictions.json'))
+    arrays, gt, ap_iou = score_arrays(truth, predictions(folder))
     if not np.allclose([ap_iou.mean(), ap_iou[0]], [diag['whole_coco'][k] for k in ('AP', 'AP50')],
                        rtol=0, atol=1e-8):
         raise ValueError(f'IoU grid and archived validation AP disagree: {folder}')

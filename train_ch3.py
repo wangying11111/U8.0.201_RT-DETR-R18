@@ -255,7 +255,10 @@ def main() -> None:
         parser.add_argument('--' + key, type=int)
     parser.add_argument('--project', default=str(ROOT / 'runs_ch3'))
     parser.add_argument('--name', required=True)
+    parser.add_argument('--letterbox', action='store_true')
     args = parser.parse_args()
+    import ultralytics.models.rtdetr.val as geometry
+    geometry.LETTERBOX = args.letterbox
 
     overrides = yaml_load(str(Path(args.cfg).resolve()))
     overrides['data'] = str(Path(args.data).resolve())

@@ -5,11 +5,20 @@ from pathlib import Path
 import torch
 
 from ultralytics.data import YOLODataset
-from ultralytics.data.augment import Compose, Format, v8_transforms
+from ultralytics.data.augment import Compose, Format, LetterBox, v8_transforms
 from ultralytics.models.yolo.detect import DetectionValidator
 from ultralytics.utils import colorstr, ops
 
 __all__ = 'RTDETRValidator',  # tuple or list
+
+
+# CLI processes opt in before building either trainer or standalone validator.
+LETTERBOX = False
+
+
+def restore_boxes(boxes, batch, si):
+    return ops.scale_boxes(batch['img'].shape[-2:], boxes, batch['ori_shape'][si],
+                           ratio_pad=batch['ratio_pad'][si])
 
 
 class RTDETRDataset(YOLODataset):
@@ -20,23 +29,30 @@ class RTDETRDataset(YOLODataset):
     real-time detection and tracking tasks.
     """
 
-    def __init__(self, *args, data=None, **kwargs):
+    def __init__(self, *args, data=None, letterbox=None, **kwargs):
         """Initialize the RTDETRDataset class by inheriting from the YOLODataset class."""
+        self.letterbox = LETTERBOX if letterbox is None else letterbox
         super().__init__(*args, data=data, use_segments=False, use_keypoints=False, **kwargs)
 
     # NOTE: add stretch version load_image for RTDETR mosaic
     def load_image(self, i, rect_mode=False):
         """Loads 1 image from dataset index 'i', returns (im, resized hw)."""
-        return super().load_image(i=i, rect_mode=rect_mode)
+        return super().load_image(i=i, rect_mode=self.letterbox or rect_mode)
+
+    def update_labels_info(self, label):
+        if self.letterbox and not self.augment:
+            label['bboxes'] = label['bboxes'].astype('float64')
+        return super().update_labels_info(label)
 
     def build_transforms(self, hyp=None):
         """Temporary, only for evaluation."""
         if self.augment:
             hyp.mosaic = hyp.mosaic if self.augment and not self.rect else 0.0
             hyp.mixup = hyp.mixup if self.augment and not self.rect else 0.0
-            transforms = v8_transforms(self, self.imgsz, hyp, stretch=True)
+            transforms = v8_transforms(self, self.imgsz, hyp, stretch=not self.letterbox)
+        elif self.letterbox:
+            transforms = Compose([LetterBox((self.imgsz, self.imgsz), auto=False, scaleFill=False)])
         else:
-            # transforms = Compose([LetterBox(new_shape=(self.imgsz, self.imgsz), auto=False, scaleFill=True)])
             transforms = Compose([])
         transforms.append(
             Format(bbox_format='xywh',
@@ -69,6 +85,13 @@ class RTDETRValidator(DetectionValidator):
     Note:
         For further details on the attributes and methods, refer to the parent DetectionValidator class.
     """
+
+    def preprocess(self, batch):
+        batch = super().preprocess(batch)
+        if LETTERBOX:
+            batch['metric_boxes'] = batch['bboxes']
+            batch['bboxes'] = batch['bboxes'].float()
+        return batch
 
     def build_dataset(self, img_path, mode='val', batch=None):
         """
@@ -117,7 +140,7 @@ class RTDETRValidator(DetectionValidator):
         for si, pred in enumerate(preds):
             idx = batch['batch_idx'] == si
             cls = batch['cls'][idx]
-            bbox = batch['bboxes'][idx]
+            bbox = batch.get('metric_boxes', batch['bboxes'])[idx]
             nl, npr = cls.shape[0], pred.shape[0]  # number of labels, predictions
             shape = batch['ori_shape'][si]
             correct_bboxes = torch.zeros(npr, self.niou, dtype=torch.bool, device=self.device)  # init
@@ -134,14 +157,20 @@ class RTDETRValidator(DetectionValidator):
             if self.args.single_cls:
                 pred[:, 5] = 0
             predn = pred.clone()
-            predn[..., [0, 2]] *= shape[1] / self.args.imgsz  # native-space pred
-            predn[..., [1, 3]] *= shape[0] / self.args.imgsz  # native-space pred
+            if LETTERBOX:
+                restore_boxes(predn[:, :4], batch, si)
+            else:
+                predn[..., [0, 2]] *= shape[1] / self.args.imgsz  # native-space pred
+                predn[..., [1, 3]] *= shape[0] / self.args.imgsz  # native-space pred
 
             # Evaluate
             if nl:
                 tbox = ops.xywh2xyxy(bbox)  # target boxes
-                tbox[..., [0, 2]] *= shape[1]  # native-space pred
-                tbox[..., [1, 3]] *= shape[0]  # native-space pred
+                if LETTERBOX:
+                    tbox = restore_boxes(tbox * self.args.imgsz, batch, si).float()
+                else:
+                    tbox[..., [0, 2]] *= shape[1]  # native-space pred
+                    tbox[..., [1, 3]] *= shape[0]  # native-space pred
                 labelsn = torch.cat((cls, tbox), 1)  # native-space labels
                 # NOTE: To get correct metrics, the inputs of `_process_batch` should always be float32 type.
                 correct_bboxes = self._process_batch(predn.float(), labelsn)

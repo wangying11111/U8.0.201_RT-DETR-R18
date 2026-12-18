@@ -47,6 +47,10 @@ RECIPE_MAP = {
     'anti_overfit': ROOT / 'configs/train-r18-anti-overfit.yaml',
 }
 
+STUDY = {'seed2': 'baseline', 'hsv_mild': 'mild', 'hsv_zero': 'zero', 'letterbox': 'baseline'}
+for tag, cfg in STUDY.items():
+    RECIPE_MAP[tag] = RECIPE_MAP['baseline'] if cfg == 'baseline' else ROOT/f'configs/train-r18-v2-hsv-{cfg}.yaml'
+
 DEFAULT_PRIORITY_QUEUE = ['iasffm', 'adcff_iasffm', 'adcff', 'dysample', 'ema']
 
 BASELINE_REF = {
@@ -143,6 +147,11 @@ def main() -> None:
     recipe_hash = sha256_file(cfg_path)
     weight_hash = sha256_file(weights_path)
     manifest_hash = sha256_file(ds_dir / 'manifest.csv')
+    if args.recipe in STUDY:
+        assert args.variants == ['baseline'] and args.seed == (2 if args.recipe == 'seed2' else 0)
+        assert out_root == ROOT/'runs_ch3/baseline_study' and cfg_path == RECIPE_MAP[args.recipe]
+        assert args.backbone_lr_mult == 1.0
+    geometry = ['--letterbox'] if args.recipe == 'letterbox' else []
     is_lr_probe = args.recipe in ('lr1', 'lr2', 'lr3')
     if is_lr_probe:
         expected_mult = 0.1 if args.recipe == 'lr1' else 1.0
@@ -155,7 +164,7 @@ def main() -> None:
         assert reference['recipe_sha256'] == sha256_file(RECIPE_MAP['baseline'])
 
     def refresh_table():
-        if is_lr_probe:
+        if is_lr_probe or args.recipe in STUDY:
             return  # Keep the original ablation table intact. LR probes have a separate report.
         summaries = []
         for label in dict.fromkeys([*DEFAULT_PRIORITY_QUEUE, *VARIANT_REGISTRY]):
@@ -268,7 +277,7 @@ def main() -> None:
                     '--backbone-lr-mult', str(args.backbone_lr_mult),
                     '--project', str(train_dir.parent),
                     '--name', exp_name,
-                    *resume_args,
+                    *geometry, *resume_args,
                 ], env=env)
 
             if not best_pt.is_file():
@@ -289,7 +298,7 @@ def main() -> None:
                 '--device', str(args.device),
                 '--batch', '8',
                 '--project', str(val_dir),
-                '--name', 'r18_val',
+                '--name', 'r18_val', *geometry,
             ], env=env)
 
         diag_json = exp_dir / 'diagnosis.json'
@@ -302,6 +311,7 @@ def main() -> None:
             'experiment': exp_name,
             'variant': variant,
             'recipe': args.recipe,
+            'letterbox': bool(geometry),
             'recipe_sha256': recipe_hash,
             'dataset_manifest_sha256': manifest_hash,
             'backbone_lr_mult': args.backbone_lr_mult,

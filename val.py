@@ -21,7 +21,10 @@ def main():
     parser.add_argument('--conf', type=float)
     parser.add_argument('--project', default=str(ROOT / 'runs/val'))
     parser.add_argument('--name', default=__baseline__)
+    parser.add_argument('--letterbox', action='store_true')
     args = vars(parser.parse_args())
+    import ultralytics.models.rtdetr.val as geometry
+    geometry.LETTERBOX = args.pop('letterbox')
     model = RTDETR(args.pop('weights'))
     settings = yaml_load(args.pop('cfg'))
     settings.update({k: v for k, v in args.items() if v is not None})
