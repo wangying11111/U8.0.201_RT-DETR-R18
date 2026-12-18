@@ -1,0 +1,22 @@
+{
+  "experiment": "r18_baseline_hsv_mild_seed0",
+  "variant": "baseline",
+  "recipe": "hsv_mild",
+  "letterbox": false,
+  "recipe_sha256": "05ca139885fd332abd810def15ebcc92d3383cca7488dbf094e0c650b83d565d",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "273ea468402e428fa926d39e38125638880605a2",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 0,
+  "epochs_completed": 79,
+  "best_epoch": 39,
+  "AP50": 0.8362170429552784,
+  "AP": 0.7066255495670095,
+  "AP_S": 0.4167475483646827,
+  "sodium_AP": 0.5445115927989471,
+  "sodium_ripe_AP": 0.4324438127131247,
+  "ripe_AP": 0.6546078964502927,
+  "immature_bg_fp": 854,
+  "evaluated": "val only"
+}
