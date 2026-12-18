@@ -1,0 +1,22 @@
+{
+  "experiment": "r18_p4_msc_baseline_seed0",
+  "variant": "p4_msc",
+  "recipe": "baseline",
+  "letterbox": false,
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "bccade0eeeaaeb1daa4e6c5435a324c86e7725bc",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 0,
+  "epochs_completed": 69,
+  "best_epoch": 29,
+  "AP50": 0.8433067860364243,
+  "AP": 0.712616006171549,
+  "AP_S": 0.42391888162318636,
+  "sodium_AP": 0.6186310033962318,
+  "sodium_ripe_AP": 0.5734198658157194,
+  "ripe_AP": 0.6735780306655592,
+  "immature_bg_fp": 894,
+  "evaluated": "val only"
+}
