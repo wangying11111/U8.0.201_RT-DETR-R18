@@ -27,8 +27,8 @@ def archived(folder):
         if remote != git('rev-parse', 'thesis/ch3-code'):
             git('fetch', 'thesis', 'ch3-code')
         for name,path in files.items():
-            subdir = '' if folder == A2 else 'lr_study/'
-            obj = f'{remote}:research_results/ch3/{subdir}{folder.name}/{name}'
+            subdir = 'ch3/' if folder == A2 else '02_training_parameters/lr_study/'
+            obj = f'{remote}:research_results/{subdir}{folder.name}/{name}'
             if git('rev-parse', '--verify', obj) != git('hash-object', str(path)):
                 return False
         return True

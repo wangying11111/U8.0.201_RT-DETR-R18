@@ -41,7 +41,7 @@ def read(path):
 
 def render(root=ROOT):
     folder = root / 'research_results/ch3'
-    ref = read(folder.parent / BASE / 'diagnosis.json')['whole_coco']['AP']
+    ref = read(folder.parent / '02_training_parameters' / BASE / 'diagnosis.json')['whole_coco']['AP']
     sections = []
     indexed = set()
     done = weights = total = 0
@@ -90,7 +90,7 @@ def render(root=ROOT):
         '# 第三章 · RT-DETR-R18 消融实验索引', '',
         f'已列入计划的 {total} 组消融中，**{done} 组验证结果、{weights} 份最佳权重**已归档。'
         '训练中的指标不参与排名。', '',
-        f'[① R18 唯一基线 · {ref*100:.2f}%](../{BASE}/) · [YOLO 对照与历史实验](../README.md) · '
+        f'[① R18 唯一基线 · {ref*100:.2f}%](../02_training_parameters/{BASE}/) · [YOLO 对照与历史实验](../README.md) · '
         '[完整指标表](summary_table.md) · [同召回误报](同召回误报复核.md)', '',
         '评估使用 tomato_clean_v2 验证集的 385 张图、3,582 个标注框。AP50–95 由 best.pt 按 COCOeval 复评。'
         '变化以百分点计，使用未舍入的 AP 计算。所有组均为 seed=0，测试集封存。', '',

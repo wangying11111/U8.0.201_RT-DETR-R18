@@ -13,7 +13,7 @@ def publish_result(root, exp_dir, combined_report=None):
     name = exp_dir.name
     run = exp_dir / 'train' / name
     isolated = exp_dir.parent.name in ('lr_study', 'baseline_study')
-    relative = Path('research_results/ch3') / (exp_dir.parent.name if isolated else '') / name
+    relative = Path('research_results') / ('02_training_parameters' if isolated else 'ch3') / (exp_dir.parent.name if isolated else '') / name
     files = [exp_dir / f for f in ('summary.json', '验证集诊断.md', 'diagnosis.json')]
     files += [run / f for f in ('args.yaml', 'results.csv', 'results.png', 'weight_remap_report.json')]
     for comparison in (exp_dir / 'CGD验证对照.md', exp_dir / '消融分析.md', exp_dir / '学习率诊断总表.md'):

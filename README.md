@@ -1,5 +1,7 @@
 # U8.0.201_RT-DETR-R18
 
+[论文实验总览与三类结果入口](research_results/README.md)
+
 **[第三章消融索引](research_results/ch3/README.md)** · [论文实验导航](research_results/README.md) · [本轮五组分析](research_results/ch3/第一阶段五组消融分析.md) · [工控机交付](工控机交付/README.md)
 
 本分支为 `ch3-code`。查看训练机当前实验，在本仓库执行 `python3 -m experiments_ch3.status`。已完成的实验按编号归档。
@@ -62,20 +64,20 @@ python tools/prepare_pretrained.py --source ../uRTdetr/weights/rtdetr-r18.pt --o
 当前论文采用 `tomato_clean_v2`，训练 3105 张、验证 385 张、测试 347 张，另隔离 163 张。`BASELINE_MANIFEST.json` 记录代码冻结提交 `e4cfdd0` 时的文件指纹。
 
 ```bash
-python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --device 0
+python train.py --cfg research_results/02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --device 0
 ```
 
-论文基线使用 [150 轮训练配置](research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml)。batch=8，imgsz=640，AdamW，lr0=0.0001，weight_decay=0.0001，FP32，seed=0，mosaic=0，patience=40。仓库默认的 300 轮配置用于复现历史实验。Python API 同样通过 `cfg` 指定上述 150 轮配置。
+论文基线使用 [150 轮训练配置](research_results/02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml)。batch=8，imgsz=640，AdamW，lr0=0.0001，weight_decay=0.0001，FP32，seed=0，mosaic=0，patience=40。仓库默认的 300 轮配置用于复现历史实验。Python API 同样通过 `cfg` 指定上述 150 轮配置。
 
 ```bash
 # 修改运行名与有限的命令行覆盖
-python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --device 0 --batch 8 --name r18_seed1 --seed 1
+python train.py --cfg research_results/02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --device 0 --batch 8 --name r18_seed1 --seed 1
 
 # 从零训练：明确指定 YAML，不会加载预训练权重
-python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --model ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml --device 0 --name r18_scratch
+python train.py --cfg research_results/02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --model ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml --device 0 --name r18_scratch
 
 # 从尚未完成的 last.pt 恢复；继续原run和原训练参数
-python train.py --cfg research_results/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --resume runs/train/U8.0.201_RT-DETR-R18/weights/last.pt
+python train.py --cfg research_results/02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/train-r18.yaml --data ../dataset/tomato_clean_v2/tomato_clean_v2.yaml --resume runs/train/U8.0.201_RT-DETR-R18/weights/last.pt
 ```
 
 默认每10轮另存一个checkpoint，`args.yaml` 保存最终解析后的训练参数，checkpoint内保存基线标识。训练结束会按官方流程去除优化器并保存FP16模型副本，加载后按默认FP32运行；文件大小不用于推断参数量。已结束并精简的权重不用于断点续训。

@@ -2,7 +2,7 @@
 
 已列入计划的 17 组消融中，**17 组验证结果、17 份最佳权重**已归档。训练中的指标不参与排名。
 
-[① R18 唯一基线 · 71.02%](../r18_tomato_clean_v2_e150_p40_seed0/) · [YOLO 对照与历史实验](../README.md) · [完整指标表](summary_table.md) · [同召回误报](同召回误报复核.md)
+[① R18 唯一基线 · 71.02%](../02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/) · [YOLO 对照与历史实验](../README.md) · [完整指标表](summary_table.md) · [同召回误报](同召回误报复核.md)
 
 评估使用 tomato_clean_v2 验证集的 385 张图、3,582 个标注框。AP50–95 由 best.pt 按 COCOeval 复评。变化以百分点计，使用未舍入的 AP 计算。所有组均为 seed=0，测试集封存。
 
