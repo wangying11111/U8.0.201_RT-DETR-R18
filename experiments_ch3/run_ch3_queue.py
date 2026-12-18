@@ -39,6 +39,7 @@ from tools.ch3_weight_remap import VARIANT_REGISTRY
 
 RECIPE_MAP = {
     'baseline': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
+    'p4_letterbox': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
     'lr1': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
     'lr2': ROOT / 'configs/train-r18-v2-lr5e5-e150-p40.yaml',
     'lr4': ROOT / 'configs/train-r18-v2-lr75e6.yaml',
@@ -151,7 +152,7 @@ def main() -> None:
         assert args.variants == ['baseline'] and args.seed == (2 if args.recipe == 'seed2' else 0)
         assert out_root == ROOT/'runs_ch3/baseline_study' and cfg_path == RECIPE_MAP[args.recipe]
         assert args.backbone_lr_mult == 1.0
-    geometry = ['--letterbox'] if args.recipe == 'letterbox' else []
+    geometry = ['--letterbox'] if args.recipe in ('letterbox','p4_letterbox') else []
     is_lr_probe = args.recipe in ('lr1', 'lr2', 'lr3')
     if is_lr_probe:
         expected_mult = 0.1 if args.recipe == 'lr1' else 1.0
@@ -174,6 +175,9 @@ def main() -> None:
                 if (record['recipe_sha256'], record['pretrained_sha256'], record['dataset_manifest_sha256'], record['backbone_lr_mult']) != (recipe_hash, weight_hash, manifest_hash, args.backbone_lr_mult):
                     raise ValueError(f'Run inputs differ from stored result: {path}')
                 summaries.append(record)
+        if args.recipe == 'p4_letterbox':
+            historical = sorted(out_root.glob('r18_*_baseline_seed0/summary.json'))
+            summaries = [json.loads(path.read_text()) for path in historical] + summaries
         write_master_table(out_root, summaries)
     def finish_result(exp_dir, variant):
         refresh_table()

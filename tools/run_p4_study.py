@@ -1,5 +1,6 @@
 """Run from the training checkout after successful real-weight preflight."""
 from pathlib import Path
+from datetime import datetime, timedelta
 import fcntl
 import json
 import subprocess
@@ -39,7 +40,7 @@ def qualify_recipe():
         while not (path/'summary.json').is_file():
             time.sleep(60)
         result = scores(path)
-        if group!='seed2' and result['AP'] >= ref['AP']+.4 and all(result[k]>ref[k] for k in ('AP_M','钠黄光')):
+        if group=='letterbox' and result['AP'] >= ref['AP']+.4 and all(result[k]>ref[k] for k in ('AP_M','钠黄光')):
             return False
     return True
 
@@ -49,7 +50,7 @@ def compare(rows, current):
     mechanism = current in FIRST[2:]
     topic = ('03_模块组合.md' if combo else '02_辅助监督与损失机制.md' if mechanism else '01_模型改进.md')
     group = [k for k in rows if (k.startswith('iasffm_') if combo else k in (FIRST[2:] if mechanism else FIRST[:2]))]
-    controls = ['baseline','iasffm'] + (['A2'] if mechanism else [])
+    controls = [k for k in ('baseline','iasffm') if k in rows] + (['A2'] if mechanism else [])
     if combo:
         controls += [k for k in FIRST if k in rows]
     data = {k:rows[k] for k in controls+group}
@@ -106,21 +107,30 @@ def publish_analysis(topic,body):
 def main():
     lock=(RUNS/'.p4-study.lock').open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    if not qualify_recipe():
-        print('Baseline input candidate qualified. Await recipe confirmation.',flush=True)
-        return
-    rows={name:scores(folder(v)) for name,v in [('baseline','baseline'),('iasffm','iasffm'),('A2','iasffm_o2m_t')]}
-    queue=list(FIRST+PAIRS)
-    for name in queue:
-        print('START',name,flush=True)
+    print('等待 LetterBox 最终验证结果，随后自动锁定输入。', flush=True)
+    use_letterbox = not qualify_recipe()
+    recipe = 'p4_letterbox' if use_letterbox else 'baseline'
+    ref = STUDY/'r18_baseline_letterbox_seed0' if use_letterbox else folder('baseline')
+    rows={'baseline':scores(ref), 'A2':scores(folder('iasffm_o2m_t'))}
+    if not use_letterbox:
+        rows['iasffm']=scores(folder('iasffm'))
+    queue=list(FIRST) + (['iasffm'] if use_letterbox else []) + list(PAIRS)
+    for index,name in enumerate(queue):
+        low, high = (2, 4) if 'o2m' in name else (1.5, 3.5)
+        now=datetime.now()
+        eta=lambda hours:(now+timedelta(hours=hours)).strftime('%m-%d %H:%M')
+        print(f'START {name} ({recipe})，预计结束 {eta(low)} 至 {eta(high)}，含验证归档。',flush=True)
         with (RUNS/f'{name}_study.log').open('a') as log:
-            subprocess.run([sys.executable,'-u','experiments_ch3/run_ch3_queue.py','--recipe','baseline',
+            subprocess.run([sys.executable,'-u','experiments_ch3/run_ch3_queue.py','--recipe',recipe,
                             '--variants',name,'--seed','0','--device','0','--resume-incomplete','--skip-verify','--publish'],
                            check=True,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
-        summary=json.loads((folder(name)/'summary.json').read_text())
+        path=RUNS/f'r18_{name}_{recipe}_seed0'
+        summary=json.loads((path/'summary.json').read_text())
         assert summary['recipe_sha256']==sha256_file(RECIPE_MAP['baseline']) and summary['evaluated']=='val only'
-        rows[name]=scores(folder(name))
+        assert summary['letterbox']==use_letterbox
+        rows[name]=scores(path)
         topic,body=compare(rows,name)
+        body=body.replace('锁定配方',f'锁定配方 {recipe}（历史 A2 使用 Stretch）')
         while True:
             try:
                 publish_analysis(topic,body)
