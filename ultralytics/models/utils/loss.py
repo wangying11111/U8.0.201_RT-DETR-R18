@@ -42,6 +42,61 @@ def adjacent_ordinal_loss(logits, labels, images, mode, margin):
     return torch.stack(terms).mean() if terms else logits.sum() * 0.0
 
 
+def cumulative_ordinal_probs(coms_logits: torch.Tensor) -> dict:
+    """Convert raw COMS logits [..., 2] into strictly monotonic cumulative & 3-class maturity probabilities.
+
+    Parameterization:
+      p1 = P(Y >= 1) = sigmoid(z1)
+      p2 = P(Y >= 2) = p1 * sigmoid(z2)   (strictly enforces 0 < p2 < p1 < 1)
+      P(immature) = 1 - p1,  P(half) = p1 - p2,  P(ripe) = p2
+      Expected visual maturity m_hat in [0, 1] = 0*P0 + 0.5*P1 + 1.0*P2 = 0.5 * (p1 + p2)
+    """
+    z = coms_logits.float()
+    z1, z2 = z[..., 0], z[..., 1]
+    p1 = torch.sigmoid(z1)
+    p2 = p1 * torch.sigmoid(z2)
+    p_imm = (1.0 - p1).clamp_min(1e-7)
+    p_half = (p1 - p2).clamp_min(1e-7)
+    p_ripe = p2.clamp_min(1e-7)
+    class_probs = torch.stack([p_imm, p_half, p_ripe], dim=-1)
+    class_probs = class_probs / class_probs.sum(dim=-1, keepdim=True)
+    expected_maturity = 0.5 * (p1 + p2)
+    entropy = -(class_probs * class_probs.clamp_min(1e-7).log()).sum(dim=-1)
+    return {
+        "p1": p1,
+        "p2": p2,
+        "class_probs": class_probs,
+        "expected_maturity": expected_maturity,
+        "entropy": entropy,
+    }
+
+
+def cumulative_ordinal_loss(coms_logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+    """Numerically exact log-space BCE for monotonic cumulative maturity supervision on matched positives.
+
+    Ordered labels: 0=immature (t1=0, t2=0), 1=half (t1=1, t2=0), 2=ripe (t1=1, t2=1).
+    With p1 = sigmoid(z1) and p2 = sigmoid(z1) * sigmoid(z2):
+      L1 = BCE_with_logits(z1, t1)
+      L2(t2=1) = -log(p2) = softplus(-z1) + softplus(-z2)
+      L2(t2=0) = -log(1 - p2) = softplus(-z1) + softplus(-z2) - logsumexp([-z1, -z2, -z1 - z2])
+    Computed in FP32 outside AMP autocast to eliminate log(0) underflow at any logit scale.
+    """
+    if coms_logits.numel() == 0 or labels.numel() == 0:
+        return coms_logits.sum() * 0.0
+    with torch.cuda.amp.autocast(enabled=False):
+        z = coms_logits.float()
+        z1, z2 = z[:, 0], z[:, 1]
+        y = labels.flatten().to(device=z.device, dtype=torch.long)
+        t1 = (y >= 1).float()
+        loss_1 = F.binary_cross_entropy_with_logits(z1, t1, reduction="none")
+        a, b = -z1, -z2
+        neg_log_p2 = F.softplus(a) + F.softplus(b)
+        lse_denom = torch.logsumexp(torch.stack([a, b, a + b], dim=-1), dim=-1)
+        neg_log_1_minus_p2 = (neg_log_p2 - lse_denom).clamp_min(0.0)
+        loss_2 = torch.where(y >= 2, neg_log_p2, neg_log_1_minus_p2)
+        return 0.5 * (loss_1 + loss_2).mean()
+
+
 class MatchabilityAwareLoss(nn.Module):
     """DEIM Matchability-Aware Loss (Huang et al., CVPR 2025, Intellindust-AI-Lab/DEIM).
 
@@ -215,6 +270,7 @@ class DETRLoss(nn.Module):
         ordinal_mode='off',
         ordinal_weight=0.0,
         ordinal_margin=0.5,
+        coms_weight=0.0,
     ):
         """
         DETR loss function.
@@ -249,9 +305,12 @@ class DETRLoss(nn.Module):
         self.ordinal_mode = ordinal_mode
         self.ordinal_weight = float(ordinal_weight)
         self.ordinal_margin = float(ordinal_margin)
+        self.coms_weight = float(coms_weight)
         if ordinal_mode not in ('off', 'batch', 'image') or (ordinal_mode != 'off' and
                 (nc != 3 or self.ordinal_weight <= 0 or self.ordinal_margin < 0)):
             raise ValueError('Invalid adjacent maturity ranking configuration')
+        if self.coms_weight < 0 or (self.coms_weight > 0 and nc != 3):
+            raise ValueError('Invalid cumulative ordinal maturity supervision (COMS) configuration')
         if self.inner_ratio <= 0 or self.o2m_k < 1 or self.o2m_loss_weight < 0:
             raise ValueError("Invalid Inner-MPDIoU or O2M loss configuration")
         if not use_vfl:
@@ -442,6 +501,7 @@ class DETRLoss(nn.Module):
         postfix="",
         match_indices=None,
         ordinal=False,
+        coms_logits=None,
         update_mean=False,
     ):
         """Get losses."""
@@ -467,6 +527,8 @@ class DETRLoss(nn.Module):
         if ordinal and not postfix and getattr(self, 'ordinal_mode', 'off') != 'off':
             loss['loss_ordinal'] = self.ordinal_weight * adjacent_ordinal_loss(
                 pred_scores[idx], gt_cls[gt_idx], idx[0], self.ordinal_mode, self.ordinal_margin)
+        if not postfix and coms_logits is not None and getattr(self, 'coms_weight', 0.0) > 0.0:
+            loss['loss_coms'] = self.coms_weight * cumulative_ordinal_loss(coms_logits[idx], gt_cls[gt_idx])
         # if masks is not None and gt_mask is not None:
         #     loss.update(self._get_loss_mask(masks, gt_mask, match_indices, postfix))
         return loss
@@ -488,7 +550,8 @@ class DETRLoss(nn.Module):
 
         total_loss = self._get_loss(
             pred_bboxes[-1], pred_scores[-1], gt_bboxes, gt_cls, gt_groups, postfix=postfix,
-            match_indices=match_indices, ordinal=kwargs.get('ordinal', False), update_mean=not postfix
+            match_indices=match_indices, ordinal=kwargs.get('ordinal', False),
+            coms_logits=kwargs.get('coms_logits', None), update_mean=not postfix
         )
 
         if self.aux_loss:
@@ -509,7 +572,7 @@ class RTDETRDetectionLoss(DETRLoss):
     an additional denoising training loss when provided with denoising metadata.
     """
 
-    def forward(self, preds, batch, dn_bboxes=None, dn_scores=None, dn_meta=None, o2m_aux=None, ordinal=False):
+    def forward(self, preds, batch, dn_bboxes=None, dn_scores=None, dn_meta=None, o2m_aux=None, ordinal=False, coms_logits=None):
         """
         Forward pass to compute the detection loss.
 
@@ -521,12 +584,14 @@ class RTDETRDetectionLoss(DETRLoss):
             dn_meta (dict, optional): Metadata for denoising. Default is None.
             o2m_aux (tuple, optional): RT-DETRv3 O2M-T auxiliary outputs
                 (o2m_dec_bboxes, o2m_dec_scores, o2m_enc_bboxes, o2m_enc_scores).
+            ordinal (bool): Whether to enable pairwise adjacent ordinal loss on final O2O positives.
+            coms_logits (torch.Tensor, optional): Final-layer O2O COMS cumulative logits [B, 300, 2].
 
         Returns:
-            (dict): Dictionary containing the total loss and, if applicable, denoising & O2M-T losses.
+            (dict): Dictionary containing the total loss and, if applicable, denoising, O2M-T, and COMS losses.
         """
         pred_bboxes, pred_scores = preds
-        total_loss = super().forward(pred_bboxes, pred_scores, batch, ordinal=ordinal)
+        total_loss = super().forward(pred_bboxes, pred_scores, batch, ordinal=ordinal, coms_logits=coms_logits)
 
         # Check for denoising metadata to compute denoising training loss
         if dn_meta is not None:
@@ -541,7 +606,11 @@ class RTDETRDetectionLoss(DETRLoss):
             total_loss.update(dn_loss)
         else:
             # If no denoising metadata is provided, set denoising loss to zero
-            total_loss.update({f"{k}_dn": torch.tensor(0.0, device=self.device) for k in total_loss if k != 'loss_ordinal'})
+            total_loss.update({
+                f"{k}_dn": torch.tensor(0.0, device=self.device)
+                for k in total_loss
+                if k not in ('loss_ordinal', 'loss_coms')
+            })
 
         # RT-DETRv3 O2M-T training-only dense positive supervision (per-image GT replication, optional cosine anneal)
         if o2m_aux is not None and self.o2m_k > 1 and self.o2m_loss_weight > 0.0:

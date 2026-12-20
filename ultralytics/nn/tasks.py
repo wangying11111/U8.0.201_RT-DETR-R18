@@ -423,6 +423,7 @@ class RTDETRDetectionModel(DetectionModel):
             ordinal_mode=getattr(self, 'ch3_ordinal_mode', 'off'),
             ordinal_weight=getattr(self, 'ch3_ordinal_weight', 0.0),
             ordinal_margin=getattr(self, 'ch3_ordinal_margin', 0.5),
+            coms_weight=getattr(self, 'ch3_coms_weight', 0.0),
         )
 
     def loss(self, batch, preds=None):
@@ -453,8 +454,12 @@ class RTDETRDetectionModel(DetectionModel):
         preds = self.predict(img, batch=targets) if preds is None else preds
         dec_bboxes, dec_scores, enc_bboxes, enc_scores, dn_meta = preds if self.training else preds[1]
         o2m_aux = None
-        if isinstance(dn_meta, dict) and 'o2m_aux' in dn_meta:
-            o2m_aux = dn_meta['o2m_aux']
+        coms_logits = None
+        if isinstance(dn_meta, dict):
+            if 'o2m_aux' in dn_meta:
+                o2m_aux = dn_meta['o2m_aux']
+            if 'coms_logits' in dn_meta:
+                coms_logits = dn_meta['coms_logits']
         if dn_meta is None or 'dn_num_split' not in dn_meta:
             dn_bboxes, dn_scores = None, None
             dn_meta_clean = None
@@ -471,7 +476,9 @@ class RTDETRDetectionModel(DetectionModel):
                               dn_bboxes=dn_bboxes,
                               dn_scores=dn_scores,
                               dn_meta=dn_meta_clean,
-                              o2m_aux=o2m_aux, ordinal=self.training)
+                              o2m_aux=o2m_aux,
+                              ordinal=self.training,
+                              coms_logits=coms_logits if self.training else None)
         # NOTE: There are like 12 losses in RTDETR, backward with all losses but only show the main three losses.
         return sum(loss.values()), torch.as_tensor([loss[k].detach() for k in ['loss_giou', 'loss_class', 'loss_bbox']],
                                                    device=img.device)

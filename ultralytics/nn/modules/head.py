@@ -280,6 +280,29 @@ class RTDETRDecoder(nn.Module):
         constant_(self.o2m.enc_bbox_head.layers[-1].bias, 0.)
         self.o2m.to(self.enc_score_head.weight)
 
+    def configure_coms(self, enabled=True):
+        """Build lightweight cumulative ordinal maturity head (514 params for hd=256).
+
+        Parameterizes strictly monotonic cumulative probabilities:
+            p1 = P(Y >= 1) = sigmoid(z1)
+            p2 = P(Y >= 2) = p1 * sigmoid(z2)
+        Training-only by default (zero inference/ONNX cost); set `return_coms_eval=True` only for
+        offline maturity/uncertainty diagnostics outside export mode.
+        """
+        self.coms_enabled = bool(enabled)
+        if not self.coms_enabled or hasattr(self, 'coms'):
+            return
+        if self.nc != 3:
+            raise ValueError(f'COMS requires 3 ordered maturity classes, got nc={self.nc}')
+        dim = self.dec_score_head[-1].in_features
+        self.coms = nn.Linear(dim, 2)
+        xavier_uniform_(self.coms.weight)
+        # Uniform [1/3, 1/3, 1/3] maturity prior at init: p1 = 2/3 (z1 = ln 2), p2 = p1 * 1/2 = 1/3 (z2 = 0)
+        with torch.no_grad():
+            self.coms.bias[0] = math.log(2.0)
+            self.coms.bias[1] = 0.0
+        self.coms.to(self.dec_score_head[-1].weight)
+
     def forward(self, x, batch=None):
         """Runs the forward pass of the module, returning bounding box and classification scores for the input."""
         from ultralytics.models.utils.ops import get_cdn_group
@@ -322,20 +345,48 @@ class RTDETRDecoder(nn.Module):
                 self._get_decoder_input(feats, shapes, dn_embed, dn_bbox)
 
         # Decoder
-        dec_bboxes, dec_scores = self.decoder(embed,
-                                              refer_bbox,
-                                              feats,
-                                              shapes,
-                                              self.dec_bbox_head,
-                                              self.dec_score_head,
-                                              self.query_pos_head,
-                                              attn_mask=attn_mask)
+        need_coms = hasattr(self, 'coms') and not self.export and (
+            self.training or getattr(self, 'return_coms_eval', False)
+        )
+        if need_coms:
+            dec_bboxes, dec_scores, last_hidden = self.decoder(embed,
+                                                               refer_bbox,
+                                                               feats,
+                                                               shapes,
+                                                               self.dec_bbox_head,
+                                                               self.dec_score_head,
+                                                               self.query_pos_head,
+                                                               attn_mask=attn_mask,
+                                                               return_last_hidden=True)
+        else:
+            dec_bboxes, dec_scores = self.decoder(embed,
+                                                  refer_bbox,
+                                                  feats,
+                                                  shapes,
+                                                  self.dec_bbox_head,
+                                                  self.dec_score_head,
+                                                  self.query_pos_head,
+                                                  attn_mask=attn_mask)
+            last_hidden = None
         if o2m_nq > 0:
             dec_bboxes, o2m_dec_bboxes = torch.split(dec_bboxes, [n_main, actual_o2m_nq], dim=2)
             dec_scores, o2m_dec_scores = torch.split(dec_scores, [n_main, actual_o2m_nq], dim=2)
+            if last_hidden is not None:
+                last_hidden, _ = torch.split(last_hidden, [n_main, actual_o2m_nq], dim=1)
             if dn_meta is None:
                 dn_meta = {}
             dn_meta['o2m_aux'] = (o2m_dec_bboxes, o2m_dec_scores, o2m_enc_bboxes, o2m_enc_scores)
+        if last_hidden is not None:
+            if self.training:
+                if dn_meta is not None and 'dn_num_split' in dn_meta:
+                    _, o2o_hidden = torch.split(last_hidden, dn_meta['dn_num_split'], dim=1)
+                else:
+                    o2o_hidden = last_hidden
+                if dn_meta is None:
+                    dn_meta = {}
+                dn_meta['coms_logits'] = self.coms(o2o_hidden)
+            else:
+                self._last_eval_coms_logits = self.coms(last_hidden).detach()
         if self.training and (dn_meta is None or 'dn_num_split' not in dn_meta):
             dec_bboxes = dec_bboxes + 0 * self.denoising_class_embed.weight.sum()
         x = dec_bboxes, dec_scores, enc_bboxes, enc_scores, dn_meta

@@ -34,6 +34,8 @@ from ultralytics.models.utils.loss import (
     MatchabilityAwareLoss,
     WIoUv3Loss,
     compute_o2m_annealed_weight,
+    cumulative_ordinal_loss,
+    cumulative_ordinal_probs,
     inner_mpdiou_xywh,
 )
 from ultralytics.nn.modules.ch3_modules import CGD, DySample, EMA, HiLoAIFI, IASFFM, P4CGF, P4MSC
@@ -255,13 +257,52 @@ def check_1_haar_and_modules() -> None:
     assert compute_o2m_annealed_weight(90, 150, 0.5, 0.0, 0.6) == 0.0
     assert compute_o2m_annealed_weight(149, 150, 0.5, 0.0, 0.6) == 0.0
 
+    # 1m. COMS cumulative ordinal maturity math, uniform init prior, float64 exact equivalence & extreme-logit stability
+    import math as _math
+    z_init = torch.tensor([[_math.log(2.0), 0.0]])
+    p_init = cumulative_ordinal_probs(z_init)
+    torch.testing.assert_close(p_init['p1'], torch.tensor([2.0 / 3.0]), atol=1e-6, rtol=0)
+    torch.testing.assert_close(p_init['p2'], torch.tensor([1.0 / 3.0]), atol=1e-6, rtol=0)
+    torch.testing.assert_close(p_init['class_probs'], torch.tensor([[1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]]), atol=1e-6, rtol=0)
+    torch.testing.assert_close(p_init['expected_maturity'], torch.tensor([0.5]), atol=1e-6, rtol=0)
+    z_rand = torch.randn(12, 2, requires_grad=True)
+    y_rand = torch.tensor([0, 1, 2] * 4, dtype=torch.long)
+    probs = cumulative_ordinal_probs(z_rand.detach())
+    assert (probs['p1'] > probs['p2']).all() and (probs['p2'] > 0).all() and (probs['p1'] < 1).all()
+    torch.testing.assert_close(probs['class_probs'].sum(dim=-1), torch.ones(12), atol=1e-6, rtol=0)
+    coms_val = cumulative_ordinal_loss(z_rand, y_rand)
+    # Cross-check against explicit float64 BCE formula
+    z64 = z_rand.detach().double()
+    p1_64 = torch.sigmoid(z64[:, 0])
+    p2_64 = p1_64 * torch.sigmoid(z64[:, 1])
+    t1_64 = (y_rand >= 1).double()
+    t2_64 = (y_rand >= 2).double()
+    l1_64 = -(t1_64 * torch.log(p1_64) + (1.0 - t1_64) * torch.log(1.0 - p1_64))
+    l2_64 = -(t2_64 * torch.log(p2_64) + (1.0 - t2_64) * torch.log(1.0 - p2_64))
+    ref_coms = (0.5 * (l1_64 + l2_64)).mean().float()
+    torch.testing.assert_close(coms_val, ref_coms, atol=1e-6, rtol=1e-6)
+    coms_val.backward()
+    assert z_rand.grad is not None and torch.isfinite(z_rand.grad).all() and z_rand.grad.abs().sum().item() > 0.0
+    # Extreme logits (+/-50) stress test: zero NaN/Inf in loss or grad
+    z_ext = torch.tensor([[-50.0, -50.0], [50.0, 50.0], [50.0, -50.0], [-50.0, 50.0]], requires_grad=True)
+    y_ext = torch.tensor([2, 0, 1, 2], dtype=torch.long)
+    ext_loss = cumulative_ordinal_loss(z_ext, y_ext)
+    assert torch.isfinite(ext_loss)
+    ext_loss.backward()
+    assert z_ext.grad is not None and torch.isfinite(z_ext.grad).all()
+    # Empty positive set safety
+    z_empty = torch.zeros((0, 2), requires_grad=True)
+    y_empty = torch.zeros((0,), dtype=torch.long)
+    empty_loss = cumulative_ordinal_loss(z_empty, y_empty)
+    assert empty_loss.item() == 0.0 and empty_loss.requires_grad
+
     print(
         f'  [PASS] Haar recon err={err_recon:.2e}, LL=2*AvgPool err={err_ll:.2e}, '
         f'IASFFM zero-init err={err_id:.2e}, DySample bilinear err={err_dy:.2e}, '
         f'EMA ref err={err_ema:.2e}, CGD zero-init err={err_cgd:.2e}, '
         f'P4MSC zero-init err={err_msc:.2e}, P4CGF zero-init err={err_cgf:.2e}, '
         f'MAL err={err_mal:.2e}, Inner-MPDIoU hi-IoU grad={b_hi1.grad.norm().item():.3f}>{b_hi2.grad.norm().item():.3f}, '
-        f'WIoU-v3 & O2M-Anneal math verified'
+        f'WIoU-v3, O2M-Anneal & COMS exact log-space math verified'
     )
 
 
@@ -370,6 +411,25 @@ def check_3_and_4_models_and_remapping(weights_path: Path | None, allow_syntheti
             y_base, _ = reference(dummy)
             y_o2m_eval, _ = m_o2m_same(dummy)
         assert torch.equal(y_base, y_o2m_eval), f'{o2m_name} eval output must be bit-for-bit identical to {ref_name}!'
+
+    # Verify COMS eval output is bit-for-bit identical to base model under identical weights, and opt-in eval hook works
+    for coms_name, ref_name in (('coms', 'baseline'), ('iasffm_coms', 'iasffm')):
+        m_coms_same = deepcopy(models[coms_name]).eval()
+        reference = models[ref_name]
+        prefix = f'model.{len(reference.model)-1}.coms.'
+        missing, extra = m_coms_same.load_state_dict(reference.state_dict(), strict=False)
+        assert missing and all(k.startswith(prefix) for k in missing) and not extra
+        assert sum(p.numel() for p in m_coms_same.model[-1].coms.parameters()) == 514
+        with torch.no_grad():
+            y_base, _ = reference(dummy)
+            y_coms_eval, _ = m_coms_same(dummy)
+        assert torch.equal(y_base, y_coms_eval), f'{coms_name} eval output must be bit-for-bit identical to {ref_name}!'
+        m_coms_same.model[-1].return_coms_eval = True
+        with torch.no_grad():
+            y_coms_diag, _ = m_coms_same(dummy)
+        assert torch.equal(y_base, y_coms_diag), f'{coms_name} diagnostic eval must not alter detection output!'
+        assert m_coms_same.model[-1]._last_eval_coms_logits.shape == (1, 300, 2)
+        m_coms_same.model[-1].return_coms_eval = False
 
     # Validate the real remapper, then compare on a full-window, unpooled control only.
     original = models['baseline'].model[9]
@@ -482,6 +542,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
             or spec.loss_cls != 'vfl'
             or spec.loss_iou != 'giou'
             or spec.ordinal_mode != 'off'
+            or spec.coms_weight > 0.0
         ):
             new_indices.add(spec.decoder_idx)
         if vname == 'hilo_aifi':
@@ -528,7 +589,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
     }
     for ev in (
         'o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image',
-        'o2m_anneal', 'wiou_v3', 'iasffm_p4_msc_o2m_anneal', 'iasffm_p4_cgf_wiou_v3',
+        'o2m_anneal', 'wiou_v3', 'iasffm_p4_msc_o2m_anneal', 'iasffm_p4_cgf_wiou_v3', 'coms', 'iasffm_coms',
     ):
         m_empty = deepcopy(models[ev]).train()
         m_empty.nc = 3
@@ -562,6 +623,8 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         ('wiou_v3', 'VarifocalLoss', 'wiou_v3', 0),
         ('iasffm_p4_msc_o2m_anneal', 'VarifocalLoss', 'giou', 300),
         ('iasffm_p4_cgf_wiou_v3', 'VarifocalLoss', 'wiou_v3', 0),
+        ('coms', 'VarifocalLoss', 'giou', 0),
+        ('iasffm_coms', 'VarifocalLoss', 'giou', 0),
     ):
         t_chk = object.__new__(Ch3RTDETRTrainer)
         t_chk.ch3_variant = cfg_variant
@@ -572,6 +635,8 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         crit = m_chk.init_criterion()
         assert crit.ordinal_mode == VARIANT_REGISTRY[cfg_variant].ordinal_mode
         assert crit.ordinal_weight == VARIANT_REGISTRY[cfg_variant].ordinal_weight
+        assert crit.coms_weight == VARIANT_REGISTRY[cfg_variant].coms_weight
+        assert hasattr(m_chk.model[-1], 'coms') == (VARIANT_REGISTRY[cfg_variant].coms_weight > 0.0)
         assert type(crit.vfl).__name__ == expect_cls_type, f'{cfg_variant} vfl={type(crit.vfl).__name__}'
         assert crit.loss_iou == expect_iou, f'{cfg_variant} loss_iou={crit.loss_iou}'
         assert m_chk.model[-1].o2m_num_queries == expect_o2m, f'{cfg_variant} o2m={m_chk.model[-1].o2m_num_queries}'
@@ -667,6 +732,7 @@ def check_6_fuse_and_onnx(models: dict[str, RTDETRDetectionModel], check_onnx: b
             graph = onnx.load_from_string(onnx_bytes)
             onnx.checker.check_model(graph, full_check=True)
             assert not any('.o2m.' in t.name for t in graph.graph.initializer)
+            assert not any('.coms.' in t.name for t in graph.graph.initializer)
             dims = graph.graph.input[0].type.tensor_type.shape.dim
             assert [d.dim_value for d in dims] == [1, 3, 640, 640]
             import onnxruntime as ort
