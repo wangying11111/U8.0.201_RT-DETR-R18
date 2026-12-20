@@ -1,6 +1,6 @@
 # FR-CRR 验证与复现
 
-本分支从独立 COMS 工作树派生，保留 WIoU-v3 续训和验证均值同步。实验结果归入 `ch3-code` 的原有专题。使用与 COMS 相同的工程父目录、可信预训练权重和 RTdetr 环境。
+开发统一在 ch3-code，保留 WIoU-v3 续训和验证均值同步。实验结果归入 `ch3-code` 的原有专题。使用与 COMS 相同的工程父目录、可信预训练权重和 RTdetr 环境。
 
 ## 方法与局限
 
@@ -14,12 +14,12 @@
 
 ```bash
 set -e
-mkdir -p runs_ch3
-python -u tools/verify_chapter3.py --weights weights/rtdetr-r18.pt --check-onnx > runs_ch3/verify.log 2>&1
-touch runs_ch3/.verified
-python -u -m experiments_ch3.run_fr_study >> runs_ch3/queue.log 2>&1
+mkdir -p runs_ch3/seed_fr
+python -u tools/verify_chapter3.py --weights weights/rtdetr-r18.pt --check-onnx > runs_ch3/seed_fr/verify.log 2>&1
+touch runs_ch3/seed_fr/.verified
+python -u -m experiments_ch3.run_fr_study >> runs_ch3/seed_fr/queue.log 2>&1
 ```
 
-第一阶段依次运行 `fr_crr` 和 `iasffm_fr_crr`。锁定 baseline、seed 0、150 轮上限、patience 40。以验证 AP50–95 超过直接对照且验证分类损失最低轮晚于第 10 轮作为探索性晋级条件，单种子筛选不能证明显著性。
+本轮仅依次运行 IA-SFFM seed 1、IA-SFFM seed 2、FR-CRR seed 0、IA-SFFM + FR-CRR seed 0。锁定 baseline、150 轮上限和 patience 40。禁止启动其他组合与平均池化对照。历史 COMS、YOLOv8m 和原生 R18 只复用已有验证集预测。
 
-若 IA-SFFM 组合达标，继续三模块与 IA-SFFM 平均池化对照，COMS 权重保留 0.1 以控制变量。仅单独 FR-CRR 达标时只补原生 R18 平均池化对照。均未达标时停止。新增诊断保存在各实验目录内的 maturity.json，统一主表与结论由 topic_rows.py 增量更新。发布后检查远端权重、指标、目录与表行。
+三种子采用配对差和样本标准差，专题 01 记录完整对照。FR-CRR 同时报告中目标分成熟度、分类落差和高 IoU 定位。只有 IA-SFFM 平均增益为正且至少两个种子提升，组合 AP 超过两个单模块，相对 IA 的 AP_M 提高、分类落差缩小、FP@R85 不增加且分类损失最低轮晚于 10，才建议后续复核。这是探索性筛选规则，不能替代显著性检验或自动触发下一轮训练。

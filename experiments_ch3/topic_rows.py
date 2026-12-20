@@ -122,7 +122,7 @@ def edit(work, folder, v):
         b = replace_line(b,'2. **创新三','2. **有序监督候选 COMS**。单独使用有利于中目标 half，叠加 IA-SFFM 后总体 AP 下降 0.89 个百分点，且未增加 Neck 模块也出现第 7 轮分类损失最低。暂不采用该组合，不能把早期最低点单独归因于 Neck 容量。')
         b = replace_line(b,'3. **创新二','3. **待验证的 FR-CRR**。先比较原生 R18 与 IA-SFFM 各自加入中心环带采样后的表现。分类残差不直接进入回归头，共享特征仍可能改变定位。')
         o = o.replace('正在验证 `IA-SFFM + COMS`','`IA-SFFM + COMS` 验证 AP 为 70.56%，暂不选用该组合').replace('Step 2 待接棒','Step 2 验证阶段')
-    if v=='iasffm_coms' or ap>ia or v in ('iasffm_fr_crr','iasffm_fr_crr_coms'):
+    if v in ('iasffm_coms','fr_crr','iasffm_fr_crr','iasffm_fr_crr_coms') or ap>ia:
         b = insert(b,'| 模型 | 所属专题',row(f'`{v}`','03 模块组合' if combo else '01 模型改进',f"{c['AP50']:.2%}",f'{ap:.2%}',*vals,decision))
         if v!='iasffm_coms':
             b = replace_line(b,'3. **', '3. **FR-CRR 验证**。'+conclusion)
