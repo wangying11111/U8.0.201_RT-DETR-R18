@@ -12,7 +12,6 @@ sys.path.insert(0, str(ROOT))
 from experiments_ch3.baseline_study import BASE, OLD, metrics, table
 from experiments_ch3.run_ch3_queue import RECIPE_MAP
 from experiments_ch3.common_eval import sha256_file
-from tempfile import TemporaryDirectory
 
 RUNS = ROOT/'runs_ch3'
 STUDY = RUNS/'baseline_study'
@@ -87,23 +86,6 @@ def decision(rows):
     return f'进入完整模型验证：{best}。',best
 
 
-def publish_analysis(topic,body):
-    with TemporaryDirectory() as tmp:
-        work=Path(tmp)/'repo'
-        subprocess.run(['git','fetch','-q','thesis','ch3-code'],check=True,cwd=ROOT)
-        subprocess.run(['git','worktree','add','-q','--detach',str(work),'thesis/ch3-code'],check=True,cwd=ROOT)
-        try:
-            path=work/TOPICS.relative_to(ROOT)/topic
-            marker='\n<!-- P4 study -->\n'
-            path.write_text(path.read_text().split(marker)[0].rstrip()+'\n'+marker+body)
-            subprocess.run(['git','add',str(path)],cwd=work,check=True)
-            if subprocess.run(['git','diff','--cached','--quiet'],cwd=work).returncode:
-                subprocess.run(['git','commit','-qm','Update Chapter 3 val comparison in its topic'],cwd=work,check=True)
-                subprocess.run(['git','push','thesis','HEAD:ch3-code'],cwd=work,check=True)
-        finally:
-            subprocess.run(['git','worktree','remove','--force',str(work)],cwd=ROOT,check=True)
-
-
 def main():
     lock=(RUNS/'.p4-study.lock').open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -131,13 +113,8 @@ def main():
         rows[name]=scores(path)
         topic,body=compare(rows,name)
         body=body.replace('锁定配方',f'锁定配方 {recipe}（历史 A2 使用 Stretch）')
-        while True:
-            try:
-                publish_analysis(topic,body)
-                break
-            except subprocess.CalledProcessError as exc:
-                print('Report publication retry',exc,flush=True)
-                time.sleep(60)
+        # Editorial review only. Never replace a remote topic with the local P4 report.
+        print(f'待合入 {topic} 的主表及结论\n{body}', flush=True)
         if name==PAIRS[-1]:
             _,winner=decision(rows)
             if winner:queue.append(winner)

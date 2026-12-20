@@ -1,72 +1,104 @@
-"""Archive one completed val run on the thesis ch3-code branch."""
+"""Publish immutable result files and one summary row. Editorial files are handled separately."""
 import os
-from pathlib import Path
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
 import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from experiments_ch3.catalog import write_index
+
+def merge_summary(source, target, name):
+    lines = source.read_text().splitlines()
+    header = next(i for i, s in enumerate(lines) if s.startswith('|实验名|'))
+    row, = [s for s in lines if s.startswith(f'|{name}|')]
+    old = target.read_text().splitlines() if target.exists() else lines[:header + 3]
+    start = old.index(lines[header])
+    end = start + 2
+    while end < len(old) and old[end].startswith('|'):
+        end += 1
+    existing = [s for s in old if s.startswith(f'|{name}|')]
+    if existing:
+        if existing != [row]:
+            raise ValueError(f'Conflicting summary for {name}')
+        return
+    old.insert(end, row)
+    target.write_text('\n'.join(old) + '\n')
+
+
+def git(cwd, *args):
+    return subprocess.check_output(['git', *map(str, args)], cwd=cwd, text=True,
+                                   env=dict(os.environ, GIT_TERMINAL_PROMPT='0')).strip()
+
+
+def publish_changes(root, paths, edit, message):
+    # Replay against a fresh remote tree on races. Never resolve a document conflict by overwriting it.
+    for delay in (0, 10, 30, 90):
+        time.sleep(delay)
+        try:
+            git(root, 'fetch', '-q', 'thesis', 'ch3-code')
+            with TemporaryDirectory(prefix='publish_ch3_') as temp:
+                work = Path(temp) / 'repo'
+                git(root, 'worktree', 'add', '-q', '--no-checkout', '--detach', work, 'thesis/ch3-code')
+                try:
+                    git(work, 'sparse-checkout', 'set', '--cone', *paths)
+                    git(work, 'checkout', '-q')
+                    files = edit(work)
+                    git(work, 'add', '-f', '--sparse', '--', *files)
+                    if not git(work, 'diff', '--cached', '--name-only'):
+                        return
+                    parent = git(work, 'rev-parse', 'HEAD')
+                    git(work, 'commit', '-qm', message)
+                    git(work, 'pull', '--rebase', 'thesis', 'ch3-code')
+                    # A clean rebase can still change numbering or the table schema.
+                    if parent != git(work, 'rev-parse', 'FETCH_HEAD'):
+                        if delay == 90:
+                            raise RuntimeError('Remote changed during publication')
+                        continue
+                    git(work, '-c', 'http.postBuffer=134217728', 'push', 'thesis', 'HEAD:ch3-code')
+                    return
+                finally:
+                    git(root, 'worktree', 'remove', '--force', work)
+        except subprocess.CalledProcessError:
+            if delay == 90:
+                raise
 
 
 def publish_result(root, exp_dir, combined_report=None):
+    # combined_report is retained for compatibility with historical queue callers only.
     name = exp_dir.name
     run = exp_dir / 'train' / name
-    isolated = exp_dir.parent.name in ('lr_study', 'baseline_study')
-    relative = Path('research_results') / ('02_training_parameters' if isolated else 'ch3') / (exp_dir.parent.name if isolated else '') / name
+    study = exp_dir.parent.name
+    base = Path('research_results')
+    relative = (base / '02_training_parameters' / study if study in ('lr_study', 'baseline_study')
+                else base / 'ch3') / name
     files = [exp_dir / f for f in ('summary.json', '验证集诊断.md', 'diagnosis.json')]
-    files += [run / f for f in ('args.yaml', 'results.csv', 'results.png', 'weight_remap_report.json')]
-    for comparison in (exp_dir / 'CGD验证对照.md', exp_dir / '消融分析.md', exp_dir / '学习率诊断总表.md'):
-        if comparison.is_file():
-            files.append(comparison)
-    env = dict(os.environ, GIT_TERMINAL_PROMPT='0')
+    files += [run / f for f in ('args.yaml', 'results.csv', 'results.png', 'weight_remap_report.json', 'weights/best.pt')]
+    if (exp_dir / 'maturity.json').is_file():
+        files.append(exp_dir / 'maturity.json')
 
-    def git(cwd, *args):
-        subprocess.run(['git', *args], cwd=cwd, env=env, check=True)
+    def stage(work):
+        target = work / relative
+        target.mkdir(parents=True, exist_ok=True)
+        for src in files:
+            dst = target / src.name
+            if dst.exists():
+                if git(work, 'hash-object', dst) != git(work, 'hash-object', src):
+                    raise ValueError(f'Archive conflict at {dst}')
+            else:
+                shutil.copy2(src, dst)
+        table = target.parent / 'summary_table.md'
+        if study in ('lr_study', 'baseline_study'):
+            # These queues intentionally skip the main ablation table.
+            import json
+            from experiments_ch3.run_ch3_queue import write_master_table
+            with TemporaryDirectory() as temp:
+                src = Path(temp)
+                (src / name).symlink_to(exp_dir.resolve(), target_is_directory=True)
+                write_master_table(src, [json.loads((exp_dir / 'summary.json').read_text())])
+                merge_summary(src / table.name, table, name)
+        else:
+            merge_summary(exp_dir.parent / table.name, table, name)
+        return [target / src.name for src in files] + [table]
 
-    with TemporaryDirectory(prefix='publish_ch3_') as temp:
-        work = Path(temp) / 'repo'
-        git(root, 'worktree', 'add', '--quiet', '--detach', work, 'thesis/ch3-code')
-
-        def publish_stage(stage):
-            if not isolated:
-                write_index(work)
-            git(work, 'add', '-f', '--', relative.parent / 'README.md')
-            changes = subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=work)
-            if changes.returncode == 0:
-                return
-            if changes.returncode != 1:
-                changes.check_returncode()
-            git(work, 'commit', '-qm', f'Archive chapter 3 {stage} for {name}')
-            for delay in (0, 10, 30, 90, 300, 900, 1800):
-                time.sleep(delay)
-                try:
-                    git(work, 'pull', '--rebase', 'thesis', 'ch3-code')
-                    git(work, '-c', 'http.postBuffer=134217728', 'push', 'thesis', 'HEAD:ch3-code')
-                    print(f'[PUBLISHED {stage}] {name}', flush=True)
-                    return
-                except subprocess.CalledProcessError:
-                    print(f'[PUBLICATION PENDING {stage}] {name}', flush=True)
-            raise RuntimeError(f'Publication incomplete for {name}. Local results retained.')
-
-        try:
-            target = work / relative
-            target.mkdir(parents=True, exist_ok=True)
-            # Make the results readable even if the larger checkpoint transfer needs retries.
-            for file in files:
-                shutil.copy2(file, target / file.name)
-            if not isolated:
-                shutil.copy2(exp_dir.parent / 'summary_table.md', target.parent / 'summary_table.md')
-            git(work, 'add', '-f', '--', relative, *([] if isolated else [relative.parent / 'summary_table.md']))
-            if combined_report is not None:
-                report_dir = target.parent if isolated else target.parent / '历史报告'
-                report_dir.mkdir(exist_ok=True)
-                shutil.copy2(combined_report, report_dir / combined_report.name)
-                git(work, 'add', '-f', '--', (report_dir / combined_report.name).relative_to(work))
-            publish_stage('validation and analysis')
-            shutil.copy2(run / 'weights/best.pt', target / 'best.pt')
-            git(work, 'add', '-f', '--', relative / 'best.pt')
-            publish_stage('best checkpoint')
-            print(f'[PUBLISHED] {name}', flush=True)
-        finally:
-            git(root, 'worktree', 'remove', '--force', work)
+    publish_changes(root, [relative], stage, f'Archive validation, best checkpoint and summary for {name}')
+    print(f'[PUBLISHED] {name}', flush=True)
