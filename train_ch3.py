@@ -148,13 +148,15 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         loss_cls = str(self.ch3_training_overrides.get('loss_cls', spec.loss_cls))
         loss_iou = str(self.ch3_training_overrides.get('loss_iou', spec.loss_iou))
         inner_ratio = float(self.ch3_training_overrides.get('inner_ratio', spec.inner_ratio))
+        coms_w = float(self.ch3_training_overrides.get('coms_weight', spec.coms_weight))
 
-        if o2m_nq < 0 or (o2m_nq and (o2m_k < 2 or o2m_w <= 0)) or inner_ratio <= 0:
-            raise ValueError('Invalid O2M or Inner-MPDIoU parameters')
+        if o2m_nq < 0 or (o2m_nq and (o2m_k < 2 or o2m_w <= 0)) or inner_ratio <= 0 or coms_w < 0:
+            raise ValueError('Invalid O2M, Inner-MPDIoU, or COMS parameters')
         if o2m_anneal and (o2m_w_end < 0 or o2m_w_end > o2m_w or not (0.0 < o2m_ratio <= 1.0)):
             raise ValueError('Invalid O2M annealing parameters')
         model.model[-1].configure_o2m(o2m_nq, shared=spec.o2m_shared)
         model.model[-1].o2m_active = True
+        model.model[-1].configure_coms(coms_w > 0.0)
         model.ch3_variant = self.ch3_variant
         model.ch3_o2m_k = o2m_k
         model.ch3_o2m_weight = o2m_w
@@ -165,6 +167,7 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         model.ch3_loss_cls = loss_cls
         model.ch3_loss_iou = loss_iou
         model.ch3_inner_ratio = inner_ratio
+        model.ch3_coms_weight = coms_w
         for field in ('ordinal_mode', 'ordinal_margin', 'ordinal_weight'):
             value = getattr(spec, field)
             if self.ch3_training_overrides.get(field, value) != value:
@@ -187,6 +190,7 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             'ordinal_mode': spec.ordinal_mode,
             'ordinal_weight': spec.ordinal_weight,
             'ordinal_margin': spec.ordinal_margin,
+            'coms_weight': coms_w,
         }
         model.ch3_training_config = cfg_summary
         if RANK in (-1, 0):
@@ -312,6 +316,7 @@ def main() -> None:
     parser.add_argument('--loss-cls', choices=('vfl', 'mal'), default=None)
     parser.add_argument('--loss-iou', choices=('giou', 'inner_mpdiou', 'wiou_v3'), default=None)
     parser.add_argument('--inner-ratio', type=float, default=None)
+    parser.add_argument('--coms-weight', type=float, default=None)
     for key in ('epochs', 'patience', 'batch', 'imgsz', 'workers', 'seed'):
         parser.add_argument('--' + key, type=int)
     parser.add_argument('--project', default=str(ROOT / 'runs_ch3'))
@@ -360,6 +365,8 @@ def main() -> None:
         ch3_overrides['loss_iou'] = args.loss_iou
     if args.inner_ratio is not None:
         ch3_overrides['inner_ratio'] = args.inner_ratio
+    if args.coms_weight is not None:
+        ch3_overrides['coms_weight'] = args.coms_weight
 
     trainer = Ch3RTDETRTrainer(
         overrides=overrides,

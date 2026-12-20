@@ -378,7 +378,8 @@ class DeformableTransformerDecoder(nn.Module):
             score_head,
             pos_mlp,
             attn_mask=None,
-            padding_mask=None):
+            padding_mask=None,
+            return_last_hidden=False):
         """Perform the forward pass through the entire decoder."""
         output = embed
         dec_bboxes = []
@@ -405,4 +406,6 @@ class DeformableTransformerDecoder(nn.Module):
             last_refined_bbox = refined_bbox
             refer_bbox = refined_bbox.detach() if self.training else refined_bbox
 
+        if return_last_hidden:
+            return torch.stack(dec_bboxes), torch.stack(dec_cls), output
         return torch.stack(dec_bboxes), torch.stack(dec_cls)

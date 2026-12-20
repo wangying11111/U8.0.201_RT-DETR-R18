@@ -66,6 +66,7 @@ class VariantSpec:
     ordinal_mode: str = 'off'
     ordinal_weight: float = 0.0
     ordinal_margin: float = 0.5
+    coms_weight: float = 0.0
 
     @property
     def yaml_path(self) -> Path:
@@ -372,6 +373,18 @@ def _with_wiou_v3(spec: VariantSpec, name: str, description: str) -> VariantSpec
     return replace(spec, name=name, loss_iou='wiou_v3', description=description)
 
 
+def _with_coms(spec: VariantSpec, name: str, description: str, coms_weight: float = 0.1) -> VariantSpec:
+    prefixes = dict(spec.partial_layer_new_prefixes)
+    prefixes[spec.decoder_idx] = tuple(dict.fromkeys((*prefixes.get(spec.decoder_idx, ()), 'coms.')))
+    return replace(
+        spec,
+        name=name,
+        partial_layer_new_prefixes=prefixes,
+        coms_weight=float(coms_weight),
+        description=description,
+    )
+
+
 VARIANT_REGISTRY.update({
     # Standalone Slot 2 & Slot 3 candidates
     'p4_msc': _p4_msc,
@@ -404,6 +417,13 @@ VARIANT_REGISTRY.update({
     'iasffm_p4_cgf_wiou_v3': _with_wiou_v3(
         _iasffm_p4_cgf, 'iasffm_p4_cgf_wiou_v3',
         'Full 3-Slot: IA-SFFM (P3) + P4-CGF (F4) + WIoU-v3'),
+    # --- Innovation 3: Cumulative Ordinal Maturity Supervision (COMS, +514 train-only params, 0 inference cost) ---
+    'coms': _with_coms(
+        _base, 'coms',
+        'Innovation 3: Cumulative Ordinal Maturity Supervision (COMS, w=0.1, final O2O positives only, 0 inference cost)'),
+    'iasffm_coms': _with_coms(
+        _ia, 'iasffm_coms',
+        'Innovation 1 + 3: IA-SFFM (P3) + Cumulative Ordinal Maturity Supervision (COMS, w=0.1, 0 inference cost)'),
 })
 
 
