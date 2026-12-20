@@ -149,14 +149,20 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         loss_iou = str(self.ch3_training_overrides.get('loss_iou', spec.loss_iou))
         inner_ratio = float(self.ch3_training_overrides.get('inner_ratio', spec.inner_ratio))
         coms_w = float(self.ch3_training_overrides.get('coms_weight', spec.coms_weight))
+        fr_crr_mode = str(self.ch3_training_overrides.get('fr_crr_mode', spec.fr_crr_mode))
+        fr_crr_dim = int(self.ch3_training_overrides.get('fr_crr_dim', spec.fr_crr_dim))
+        fr_crr_drop = float(self.ch3_training_overrides.get('fr_crr_dropout', spec.fr_crr_dropout))
 
         if o2m_nq < 0 or (o2m_nq and (o2m_k < 2 or o2m_w <= 0)) or inner_ratio <= 0 or coms_w < 0:
             raise ValueError('Invalid O2M, Inner-MPDIoU, or COMS parameters')
+        if fr_crr_mode not in ('off', 'center_ring', 'avg') or fr_crr_dim <= 0 or not (0.0 <= fr_crr_drop < 1.0):
+            raise ValueError('Invalid FR-CRR parameters')
         if o2m_anneal and (o2m_w_end < 0 or o2m_w_end > o2m_w or not (0.0 < o2m_ratio <= 1.0)):
             raise ValueError('Invalid O2M annealing parameters')
         model.model[-1].configure_o2m(o2m_nq, shared=spec.o2m_shared)
         model.model[-1].o2m_active = True
         model.model[-1].configure_coms(coms_w > 0.0)
+        model.model[-1].configure_fr_crr(mode=fr_crr_mode, bottleneck_dim=fr_crr_dim, dropout=fr_crr_drop)
         model.ch3_variant = self.ch3_variant
         model.ch3_o2m_k = o2m_k
         model.ch3_o2m_weight = o2m_w
@@ -168,6 +174,9 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         model.ch3_loss_iou = loss_iou
         model.ch3_inner_ratio = inner_ratio
         model.ch3_coms_weight = coms_w
+        model.ch3_fr_crr_mode = fr_crr_mode
+        model.ch3_fr_crr_dim = fr_crr_dim
+        model.ch3_fr_crr_dropout = fr_crr_drop
         for field in ('ordinal_mode', 'ordinal_margin', 'ordinal_weight'):
             value = getattr(spec, field)
             if self.ch3_training_overrides.get(field, value) != value:
@@ -191,6 +200,9 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             'ordinal_weight': spec.ordinal_weight,
             'ordinal_margin': spec.ordinal_margin,
             'coms_weight': coms_w,
+            'fr_crr_mode': fr_crr_mode,
+            'fr_crr_dim': fr_crr_dim,
+            'fr_crr_dropout': fr_crr_drop,
         }
         model.ch3_training_config = cfg_summary
         if RANK in (-1, 0):
@@ -317,6 +329,9 @@ def main() -> None:
     parser.add_argument('--loss-iou', choices=('giou', 'inner_mpdiou', 'wiou_v3'), default=None)
     parser.add_argument('--inner-ratio', type=float, default=None)
     parser.add_argument('--coms-weight', type=float, default=None)
+    parser.add_argument('--fr-crr-mode', choices=('off', 'center_ring', 'avg'), default=None)
+    parser.add_argument('--fr-crr-dim', type=int, default=None)
+    parser.add_argument('--fr-crr-dropout', type=float, default=None)
     for key in ('epochs', 'patience', 'batch', 'imgsz', 'workers', 'seed'):
         parser.add_argument('--' + key, type=int)
     parser.add_argument('--project', default=str(ROOT / 'runs_ch3'))
@@ -367,6 +382,12 @@ def main() -> None:
         ch3_overrides['inner_ratio'] = args.inner_ratio
     if args.coms_weight is not None:
         ch3_overrides['coms_weight'] = args.coms_weight
+    if args.fr_crr_mode is not None:
+        ch3_overrides['fr_crr_mode'] = args.fr_crr_mode
+    if args.fr_crr_dim is not None:
+        ch3_overrides['fr_crr_dim'] = args.fr_crr_dim
+    if args.fr_crr_dropout is not None:
+        ch3_overrides['fr_crr_dropout'] = args.fr_crr_dropout
 
     trainer = Ch3RTDETRTrainer(
         overrides=overrides,

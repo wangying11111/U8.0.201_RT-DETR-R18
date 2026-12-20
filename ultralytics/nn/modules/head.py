@@ -10,6 +10,7 @@ from torch.nn.init import constant_, xavier_uniform_
 from ultralytics.utils.tal import TORCH_1_10, dist2bbox, make_anchors
 
 from .block import DFL, Proto
+from .ch3_modules import FruitRegionCenterRingRefiner
 from .conv import Conv
 from .transformer import MLP, DeformableTransformerDecoder, DeformableTransformerDecoderLayer
 from .utils import bias_init_with_prob, linear_init_
@@ -303,11 +304,33 @@ class RTDETRDecoder(nn.Module):
             self.coms.bias[1] = 0.0
         self.coms.to(self.dec_score_head[-1].weight)
 
+    def configure_fr_crr(self, mode='off', bottleneck_dim=48, dropout=0.1, init_lambda=0.1):
+        """Build lightweight Decoder-side Fruit-Region Center-Ring Refinement module (FR-CRR).
+
+        Refines ONLY the final classification query (and downstream COMS auxiliary head when enabled)
+        by sampling interior center + ring features from calibrated P3 using detached predicted boxes.
+        """
+        self.fr_crr_mode = str(mode)
+        if self.fr_crr_mode == 'off' or hasattr(self, 'fr_crr'):
+            return
+        in_ch = self.input_proj[0][0].in_channels
+        dim = self.dec_score_head[-1].in_features
+        self.fr_crr = FruitRegionCenterRingRefiner(
+            in_channels=in_ch,
+            hidden_dim=dim,
+            bottleneck_dim=int(bottleneck_dim),
+            mode=self.fr_crr_mode,
+            dropout=float(dropout),
+            init_lambda=float(init_lambda),
+        )
+        self.fr_crr.to(self.dec_score_head[-1].weight)
+
     def forward(self, x, batch=None):
         """Runs the forward pass of the module, returning bounding box and classification scores for the input."""
         from ultralytics.models.utils.ops import get_cdn_group
 
         # Input projection and embedding
+        p3_feat = x[0]
         feats, shapes = self._get_encoder_input(x)
 
         # Prepare denoising training
@@ -345,6 +368,7 @@ class RTDETRDecoder(nn.Module):
                 self._get_decoder_input(feats, shapes, dn_embed, dn_bbox)
 
         # Decoder
+        cls_refiner = getattr(self, 'fr_crr', None)
         need_coms = hasattr(self, 'coms') and not self.export and (
             self.training or getattr(self, 'return_coms_eval', False)
         )
@@ -357,7 +381,9 @@ class RTDETRDecoder(nn.Module):
                                                                self.dec_score_head,
                                                                self.query_pos_head,
                                                                attn_mask=attn_mask,
-                                                               return_last_hidden=True)
+                                                               return_last_hidden=True,
+                                                               cls_refiner=cls_refiner,
+                                                               p3_feat=p3_feat)
         else:
             dec_bboxes, dec_scores = self.decoder(embed,
                                                   refer_bbox,
@@ -366,7 +392,9 @@ class RTDETRDecoder(nn.Module):
                                                   self.dec_bbox_head,
                                                   self.dec_score_head,
                                                   self.query_pos_head,
-                                                  attn_mask=attn_mask)
+                                                  attn_mask=attn_mask,
+                                                  cls_refiner=cls_refiner,
+                                                  p3_feat=p3_feat)
             last_hidden = None
         if o2m_nq > 0:
             dec_bboxes, o2m_dec_bboxes = torch.split(dec_bboxes, [n_main, actual_o2m_nq], dim=2)

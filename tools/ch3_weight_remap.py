@@ -67,6 +67,9 @@ class VariantSpec:
     ordinal_weight: float = 0.0
     ordinal_margin: float = 0.5
     coms_weight: float = 0.0
+    fr_crr_mode: str = 'off'
+    fr_crr_dim: int = 48
+    fr_crr_dropout: float = 0.1
 
     @property
     def yaml_path(self) -> Path:
@@ -385,6 +388,27 @@ def _with_coms(spec: VariantSpec, name: str, description: str, coms_weight: floa
     )
 
 
+def _with_fr_crr(
+    spec: VariantSpec,
+    name: str,
+    description: str,
+    mode: str = 'center_ring',
+    dim: int = 48,
+    dropout: float = 0.1,
+) -> VariantSpec:
+    prefixes = dict(spec.partial_layer_new_prefixes)
+    prefixes[spec.decoder_idx] = tuple(dict.fromkeys((*prefixes.get(spec.decoder_idx, ()), 'fr_crr.')))
+    return replace(
+        spec,
+        name=name,
+        partial_layer_new_prefixes=prefixes,
+        fr_crr_mode=mode,
+        fr_crr_dim=int(dim),
+        fr_crr_dropout=float(dropout),
+        description=description,
+    )
+
+
 VARIANT_REGISTRY.update({
     # Standalone Slot 2 & Slot 3 candidates
     'p4_msc': _p4_msc,
@@ -424,6 +448,39 @@ VARIANT_REGISTRY.update({
     'iasffm_coms': _with_coms(
         _ia, 'iasffm_coms',
         'Innovation 1 + 3: IA-SFFM (P3) + Cumulative Ordinal Maturity Supervision (COMS, w=0.1, 0 inference cost)'),
+})
+
+# --- Innovation 2: Fruit-Region Center-Ring Refinement (FR-CRR, <50K params, Decoder cls-only, ONNX-safe) ---
+_fr_crr = _with_fr_crr(
+    _base, 'fr_crr',
+    'Innovation 2: Lightweight Decoder-side Fruit-Region Center-Ring Refinement (FR-CRR, d=48, cls-only)',
+)
+_iasffm_fr_crr = _with_fr_crr(
+    _ia, 'iasffm_fr_crr',
+    'Innovation 1 + 2: IA-SFFM (P3) + FR-CRR (Decoder cls-only center-ring refinement)',
+)
+VARIANT_REGISTRY.update({
+    'fr_crr': _fr_crr,
+    'iasffm_fr_crr': _iasffm_fr_crr,
+    'fr_crr_coms': _with_coms(
+        _fr_crr, 'fr_crr_coms',
+        'Innovation 2 + 3: FR-CRR (Decoder cls-only) + COMS (w=0.1 on refined cls query)',
+    ),
+    'iasffm_fr_crr_coms': _with_coms(
+        _iasffm_fr_crr, 'iasffm_fr_crr_coms',
+        'Full 3-Innovation Model: IA-SFFM (P3) + FR-CRR (Decoder cls-only) + COMS (w=0.1)',
+    ),
+    # Scientific ablation control: uniform 13-point RoI average (no center/ring split or contrast)
+    'fr_avg': _with_fr_crr(
+        _base, 'fr_avg',
+        'Ablation Control for Innovation 2: Uniform 13-point P3 fruit-region average (no center-ring contrast)',
+        mode='avg',
+    ),
+    'iasffm_fr_avg': _with_fr_crr(
+        _ia, 'iasffm_fr_avg',
+        'Ablation Control for Innovation 1+2: IA-SFFM (P3) + Uniform 13-point fruit-region average',
+        mode='avg',
+    ),
 })
 
 

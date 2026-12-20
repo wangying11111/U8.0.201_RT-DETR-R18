@@ -38,7 +38,16 @@ from ultralytics.models.utils.loss import (
     cumulative_ordinal_probs,
     inner_mpdiou_xywh,
 )
-from ultralytics.nn.modules.ch3_modules import CGD, DySample, EMA, HiLoAIFI, IASFFM, P4CGF, P4MSC
+from ultralytics.nn.modules.ch3_modules import (
+    CGD,
+    DySample,
+    EMA,
+    FruitRegionCenterRingRefiner,
+    HiLoAIFI,
+    IASFFM,
+    P4CGF,
+    P4MSC,
+)
 from ultralytics.utils.metrics import bbox_iou
 from ultralytics.nn.tasks import RTDETRDetectionModel
 from ultralytics.utils.torch_utils import ModelEMA, get_flops, get_num_params
@@ -296,13 +305,64 @@ def check_1_haar_and_modules() -> None:
     empty_loss = cumulative_ordinal_loss(z_empty, y_empty)
     assert empty_loss.item() == 0.0 and empty_loss.requires_grad
 
+    # 1n. FR-CRR strict zero-init identity, <60K param budget, corner-leaf immunity, center-ring contrast & box detach
+    for fr_mode, exp_params in (('center_ring', 49793), ('avg', 25025)):
+        fr = FruitRegionCenterRingRefiner(256, 256, bottleneck_dim=48, mode=fr_mode, dropout=0.1, init_lambda=0.1).eval()
+        n_fr = sum(p.numel() for p in fr.parameters())
+        assert n_fr == exp_params and n_fr < 60000, f'FR-CRR ({fr_mode}) param count={n_fr}, expected {exp_params}'
+        assert 'sample_offsets' not in dict(fr.named_parameters()), 'sample_offsets must NOT be an nn.Parameter!'
+        assert 'sample_offsets' not in fr.state_dict(), 'sample_offsets must be a non-persistent buffer!'
+        q_in = torch.randn(2, 300, 256)
+        p3_in = torch.randn(2, 256, 80, 80)
+        bx_in = torch.rand(2, 300, 4).clamp(0.05, 0.95)
+        with torch.no_grad():
+            err_fr = (fr(q_in, p3_in, bx_in) - q_in).abs().max().item()
+        assert err_fr == 0.0, f'FR-CRR ({fr_mode}) zero-init identity failed: {err_fr}'
+        # Verify strict box coordinate detachment (zero gradient to pred_boxes even with non-zero out_proj)
+        with torch.no_grad():
+            fr.out_proj.weight.fill_(0.01)
+        q_g = q_in.clone().requires_grad_(True)
+        p3_g = p3_in.clone().requires_grad_(True)
+        bx_g = bx_in.clone().requires_grad_(True)
+        fr(q_g, p3_g, bx_g).sum().backward()
+        assert bx_g.grad is None, f'FR-CRR ({fr_mode}) leaked gradient into pred_boxes!'
+        assert q_g.grad is not None and p3_g.grad is not None and p3_g.grad.abs().sum().item() > 0.0
+
+    # Physical tomato center-ring contrast & corner-leaf immunity check on synthetic 80x80 P3 map
+    fr_phys = FruitRegionCenterRingRefiner(4, 4, bottleneck_dim=4, mode='center_ring', dropout=0.0).eval()
+    with torch.no_grad():
+        fr_phys.in_proj[0].weight.copy_(torch.eye(4).view(4, 4, 1, 1))
+        fr_phys.in_proj[1].weight.fill_(1.0)
+        fr_phys.in_proj[1].bias.zero_()
+        fr_phys.in_proj[1].running_mean.zero_()
+        fr_phys.in_proj[1].running_var.fill_(1.0)
+        # Box centered at (0.5, 0.5) with w=0.5, h=0.5 -> pixels [20..60, 20..60]
+        box_one = torch.tensor([[[0.5, 0.5, 0.5, 0.5]]])
+        yy, xx = torch.meshgrid(torch.linspace(0.0, 1.0, 80), torch.linspace(0.0, 1.0, 80), indexing='ij')
+        dx, dy = (xx - 0.5) / 0.5, (yy - 0.5) / 0.5
+        rad = torch.sqrt(dx * dx + dy * dy)
+        corner_mask = (dx.abs() > 0.36) & (dy.abs() > 0.36)
+        # Case A: uniform interior (1.0) + huge green-leaf corner noise (+100.0)
+        p3_uni = torch.ones(1, 4, 80, 80)
+        p3_uni[:, :, corner_mask] = 100.0
+        rf_uni = fr_phys.extract_region_features(p3_uni, box_one)[0, 0]  # [12]
+        assert rf_uni[:4].sub(1.0).abs().max().item() < 1e-4, 'Corner noise leaked into center!'
+        assert rf_uni[4:8].sub(1.0).abs().max().item() < 1e-4, 'Corner noise leaked into ring!'
+        assert rf_uni[8:12].abs().max().item() < 1e-4, 'Uniform tomato should have zero center-ring diff!'
+        # Case B: half-ripe tomato (core r<=0.22 is 2.0, outer ring r>0.22 is 0.5, corners +100.0)
+        p3_half = torch.full((1, 4, 80, 80), 0.5)
+        p3_half[:, :, rad <= 0.22] = 2.0
+        p3_half[:, :, corner_mask] = 100.0
+        rf_half = fr_phys.extract_region_features(p3_half, box_one)[0, 0]
+        assert rf_half[8:12].mean().item() > 1.4, f'Half-ripe center-ring contrast too small: {rf_half[8:12]}'
+
     print(
         f'  [PASS] Haar recon err={err_recon:.2e}, LL=2*AvgPool err={err_ll:.2e}, '
         f'IASFFM zero-init err={err_id:.2e}, DySample bilinear err={err_dy:.2e}, '
         f'EMA ref err={err_ema:.2e}, CGD zero-init err={err_cgd:.2e}, '
         f'P4MSC zero-init err={err_msc:.2e}, P4CGF zero-init err={err_cgf:.2e}, '
         f'MAL err={err_mal:.2e}, Inner-MPDIoU hi-IoU grad={b_hi1.grad.norm().item():.3f}>{b_hi2.grad.norm().item():.3f}, '
-        f'WIoU-v3, O2M-Anneal & COMS exact log-space math verified'
+        f'WIoU-v3, O2M-Anneal, COMS & FR-CRR (49.8K params, box-detached, corner-immune) verified'
     )
 
 
@@ -431,6 +491,28 @@ def check_3_and_4_models_and_remapping(weights_path: Path | None, allow_syntheti
         assert m_coms_same.model[-1]._last_eval_coms_logits.shape == (1, 300, 2)
         m_coms_same.model[-1].return_coms_eval = False
 
+    # Verify FR-CRR / FR-AVG zero-init eval output is bit-for-bit identical to base/IA-SFFM under identical base weights
+    for fr_name, ref_name in (
+        ('fr_crr', 'baseline'),
+        ('iasffm_fr_crr', 'iasffm'),
+        ('fr_crr_coms', 'baseline'),
+        ('iasffm_fr_crr_coms', 'iasffm'),
+        ('fr_avg', 'baseline'),
+        ('iasffm_fr_avg', 'iasffm'),
+    ):
+        m_fr_same = deepcopy(models[fr_name]).eval()
+        reference = models[ref_name]
+        dec_prefix = f'model.{len(reference.model)-1}.'
+        missing, extra = m_fr_same.load_state_dict(reference.state_dict(), strict=False)
+        assert missing and all(
+            k.startswith((dec_prefix + 'fr_crr.', dec_prefix + 'coms.')) for k in missing
+        ) and not extra
+        assert m_fr_same.model[-1].fr_crr.out_proj.weight.abs().max().item() == 0.0
+        with torch.no_grad():
+            y_base, _ = reference(dummy)
+            y_fr_eval, _ = m_fr_same(dummy)
+        assert torch.equal(y_base, y_fr_eval), f'{fr_name} zero-init eval output must match {ref_name} bit-for-bit!'
+
     # Validate the real remapper, then compare on a full-window, unpooled control only.
     original = models['baseline'].model[9]
     hilo = models['hilo_aifi'].model[9]
@@ -543,6 +625,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
             or spec.loss_iou != 'giou'
             or spec.ordinal_mode != 'off'
             or spec.coms_weight > 0.0
+            or spec.fr_crr_mode != 'off'
         ):
             new_indices.add(spec.decoder_idx)
         if vname == 'hilo_aifi':
@@ -554,7 +637,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
             if not v.requires_grad:
                 v.requires_grad = True
         constants = {k: v.clone() for k, v in m.named_buffers()
-                     if k.endswith(('init_pos', 'haar_weight'))}
+                     if k.endswith(('init_pos', 'haar_weight', 'sample_offsets'))}
 
         opt = torch.optim.AdamW(m.parameters(), lr=1e-3)
         ema_wrapper = ModelEMA(m)
@@ -590,6 +673,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
     for ev in (
         'o2m_t', 'o2m_t_shared', 'mal', 'mal_inner_mpdiou', 'iasffm_o2m_t', 'ordinal_batch', 'ordinal_image',
         'o2m_anneal', 'wiou_v3', 'iasffm_p4_msc_o2m_anneal', 'iasffm_p4_cgf_wiou_v3', 'coms', 'iasffm_coms',
+        'fr_crr', 'iasffm_fr_crr', 'fr_crr_coms', 'iasffm_fr_crr_coms', 'fr_avg', 'iasffm_fr_avg',
     ):
         m_empty = deepcopy(models[ev]).train()
         m_empty.nc = 3
@@ -625,6 +709,12 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         ('iasffm_p4_cgf_wiou_v3', 'VarifocalLoss', 'wiou_v3', 0),
         ('coms', 'VarifocalLoss', 'giou', 0),
         ('iasffm_coms', 'VarifocalLoss', 'giou', 0),
+        ('fr_crr', 'VarifocalLoss', 'giou', 0),
+        ('iasffm_fr_crr', 'VarifocalLoss', 'giou', 0),
+        ('fr_crr_coms', 'VarifocalLoss', 'giou', 0),
+        ('iasffm_fr_crr_coms', 'VarifocalLoss', 'giou', 0),
+        ('fr_avg', 'VarifocalLoss', 'giou', 0),
+        ('iasffm_fr_avg', 'VarifocalLoss', 'giou', 0),
     ):
         t_chk = object.__new__(Ch3RTDETRTrainer)
         t_chk.ch3_variant = cfg_variant
@@ -637,6 +727,7 @@ def check_5_trainer_unfreeze_and_backward(models: dict[str, RTDETRDetectionModel
         assert crit.ordinal_weight == VARIANT_REGISTRY[cfg_variant].ordinal_weight
         assert crit.coms_weight == VARIANT_REGISTRY[cfg_variant].coms_weight
         assert hasattr(m_chk.model[-1], 'coms') == (VARIANT_REGISTRY[cfg_variant].coms_weight > 0.0)
+        assert hasattr(m_chk.model[-1], 'fr_crr') == (VARIANT_REGISTRY[cfg_variant].fr_crr_mode != 'off')
         assert type(crit.vfl).__name__ == expect_cls_type, f'{cfg_variant} vfl={type(crit.vfl).__name__}'
         assert crit.loss_iou == expect_iou, f'{cfg_variant} loss_iou={crit.loss_iou}'
         assert m_chk.model[-1].o2m_num_queries == expect_o2m, f'{cfg_variant} o2m={m_chk.model[-1].o2m_num_queries}'

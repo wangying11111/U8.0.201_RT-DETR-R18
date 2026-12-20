@@ -379,13 +379,17 @@ class DeformableTransformerDecoder(nn.Module):
             pos_mlp,
             attn_mask=None,
             padding_mask=None,
-            return_last_hidden=False):
+            return_last_hidden=False,
+            cls_refiner=None,
+            p3_feat=None):
         """Perform the forward pass through the entire decoder."""
         output = embed
+        last_cls_hidden = None
         dec_bboxes = []
         dec_cls = []
         last_refined_bbox = None
         refer_bbox = refer_bbox.sigmoid()
+        last_idx = self.num_layers - 1
         for i, layer in enumerate(self.layers):
             output = layer(output, refer_bbox, feats, shapes, padding_mask, attn_mask, pos_mlp(refer_bbox))
 
@@ -393,19 +397,29 @@ class DeformableTransformerDecoder(nn.Module):
             refined_bbox = torch.sigmoid(bbox + inverse_sigmoid(refer_bbox))
 
             if self.training:
-                dec_cls.append(score_head[i](output))
                 if i == 0:
-                    dec_bboxes.append(refined_bbox)
+                    cur_bbox = refined_bbox
                 else:
-                    dec_bboxes.append(torch.sigmoid(bbox + inverse_sigmoid(last_refined_bbox)))
+                    cur_bbox = torch.sigmoid(bbox + inverse_sigmoid(last_refined_bbox))
+                dec_bboxes.append(cur_bbox)
+                cls_in = output
+                if cls_refiner is not None and i == last_idx:
+                    cls_in = cls_refiner(output, p3_feat, cur_bbox.detach())
+                dec_cls.append(score_head[i](cls_in))
+                if i == last_idx:
+                    last_cls_hidden = cls_in
             elif i == self.eval_idx:
-                dec_cls.append(score_head[i](output))
                 dec_bboxes.append(refined_bbox)
+                cls_in = output
+                if cls_refiner is not None:
+                    cls_in = cls_refiner(output, p3_feat, refined_bbox.detach())
+                dec_cls.append(score_head[i](cls_in))
+                last_cls_hidden = cls_in
                 break
 
             last_refined_bbox = refined_bbox
             refer_bbox = refined_bbox.detach() if self.training else refined_bbox
 
         if return_last_hidden:
-            return torch.stack(dec_bboxes), torch.stack(dec_cls), output
+            return torch.stack(dec_bboxes), torch.stack(dec_cls), last_cls_hidden
         return torch.stack(dec_bboxes), torch.stack(dec_cls)

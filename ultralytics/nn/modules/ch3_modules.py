@@ -19,8 +19,12 @@ Includes:
   - P4CGF: F4 Cross-Scale Gated Fusion replacing naive Concat([X3_down, Y4]),
          performing bounded channel+spatial gating and zero-initialized cross-branch illumination
          residual injection from calibrated P3/X3_down into Y4 while preserving exact 512ch F4 RepC3 input.
+  - FruitRegionCenterRingRefiner (FR-CRR): Lightweight Decoder-side fruit-interior center-ring
+         refinement injected ONLY into the final classification query (decoupled from bbox regression).
 """
 from __future__ import annotations
+
+import math
 
 import torch
 import torch.nn as nn
@@ -29,7 +33,16 @@ import torch.nn.functional as F
 from .conv import Conv
 from .transformer import AIFI
 
-__all__ = ('IASFFM', 'DySample', 'EMA', 'CGD', 'HiLoAIFI', 'P4MSC', 'P4CGF')
+__all__ = (
+    'IASFFM',
+    'DySample',
+    'EMA',
+    'CGD',
+    'HiLoAIFI',
+    'P4MSC',
+    'P4CGF',
+    'FruitRegionCenterRingRefiner',
+)
 
 
 class IASFFM(nn.Module):
@@ -599,3 +612,106 @@ class P4CGF(nn.Module):
         x_bu_out = x_bu * g_bu
         x_td_out = x_td * g_td + self.cross_proj(x_bu)
         return torch.cat([x_bu_out, x_td_out], dim=1)
+
+
+class FruitRegionCenterRingRefiner(nn.Module):
+    """Lightweight Decoder-side Fruit-Region Center-Ring Refinement (FR-CRR) for tomato maturity classification.
+
+    Addresses the medium-target maturity classification gap (useCats=0 R18 beats YOLOv8m while half/ripe
+    classification lags) without stacking a second trainable module in the Neck (avoiding ep-7 overfitting).
+
+    Key properties:
+      1. Task-aware spatial decoupling (TSD CVPR 2020; Decoupled DETR ICCV 2023): refines ONLY the final
+         classification query using detached predicted boxes; bbox regression stays 100% untouched.
+      2. Non-uniform tomato ripening prior: samples 13 static interior points on calibrated P3 (80x80):
+         5 core points (r=0.14) + 8 elliptical ring points (r=0.34, strictly inside the fruit pericarp
+         and clear of all 4 rectangular corners where green leaves reside), fusing [F_center, F_ring, F_center-F_ring].
+         Also supports `mode='avg'` (plain uniform 13-point average) as an exact scientific ablation control.
+      3. Anti-overfitting & TensorRT/ONNX safety: low-rank 1x1 projection BEFORE grid_sample (256->48,
+         total <50K params = +0.25% of R18, 4x lower sampling bandwidth), LayerNorm + Dropout(0.1),
+         zero-initialized residual output projection with learnable gate lambda=0.1, non-persistent offset
+         buffer, and standard static 4D F.grid_sample (ONNX opset 16 compatible).
+    """
+
+    def __init__(
+        self,
+        in_channels: int = 256,
+        hidden_dim: int = 256,
+        bottleneck_dim: int = 48,
+        mode: str = 'center_ring',
+        dropout: float = 0.1,
+        init_lambda: float = 0.1,
+        center_radius: float = 0.14,
+        ring_radius: float = 0.34,
+    ) -> None:
+        super().__init__()
+        if mode not in ('center_ring', 'avg'):
+            raise ValueError(f'Unsupported FR-CRR mode: {mode}')
+        if bottleneck_dim <= 0 or not (0.0 <= dropout < 1.0):
+            raise ValueError(f'Invalid FR-CRR bottleneck_dim={bottleneck_dim} or dropout={dropout}')
+        self.mode = mode
+        self.in_channels = int(in_channels)
+        self.hidden_dim = int(hidden_dim)
+        self.bottleneck_dim = int(bottleneck_dim)
+        self.n_center = 5
+        self.n_ring = 8
+
+        # 5 core points (center + 4 inner cross) + 8 elliptical ring points (r=0.34 avoids box corners)
+        pts = [
+            (0.0, 0.0),
+            (float(center_radius), 0.0),
+            (-float(center_radius), 0.0),
+            (0.0, float(center_radius)),
+            (0.0, -float(center_radius)),
+        ]
+        for k in range(self.n_ring):
+            theta = 2.0 * math.pi * k / self.n_ring
+            pts.append((float(ring_radius) * math.cos(theta), float(ring_radius) * math.sin(theta)))
+        offsets = torch.tensor(pts, dtype=torch.float32).view(1, 1, len(pts), 2).contiguous()
+        # Non-persistent buffer: immune to trainer.py parameter unfreezing and excluded from state_dict
+        self.register_buffer('sample_offsets', offsets, persistent=False)
+
+        # Low-rank projection on P3 once per image before grid_sample (ReLU for INT8 quantization friendliness)
+        self.in_proj = nn.Sequential(
+            nn.Conv2d(self.in_channels, self.bottleneck_dim, kernel_size=1, bias=False),
+            nn.BatchNorm2d(self.bottleneck_dim),
+            nn.ReLU(inplace=False),
+        )
+        fused_dim = self.bottleneck_dim * 3 if mode == 'center_ring' else self.bottleneck_dim
+        self.norm = nn.LayerNorm(fused_dim)
+        self.drop = nn.Dropout(float(dropout))
+        self.out_proj = nn.Linear(fused_dim, self.hidden_dim)
+        self.res_lambda = nn.Parameter(torch.tensor(float(init_lambda)))
+
+        # Strict zero-init identity at epoch 0 so pretrained classification head starts undisturbed
+        nn.init.zeros_(self.out_proj.weight)
+        nn.init.zeros_(self.out_proj.bias)
+
+    def extract_region_features(self, p3_feat: torch.Tensor, pred_boxes: torch.Tensor) -> torch.Tensor:
+        """Sample P3 interior features using detached normalized xywh boxes [B, Nq, 4]."""
+        feat_low = self.in_proj(p3_feat)  # [B, d, H, W]
+        boxes = pred_boxes.detach()
+        offsets = self.sample_offsets.to(device=boxes.device, dtype=boxes.dtype)
+        # Map normalized [0, 1] box coordinates -> [-1, 1] grid for align_corners=False bilinear sampling
+        pts_01 = boxes[..., None, :2] + boxes[..., None, 2:] * offsets  # [B, Nq, 13, 2]
+        grid = (pts_01 * 2.0 - 1.0).clamp(-1.0, 1.0).to(dtype=feat_low.dtype)
+
+        sampled = F.grid_sample(
+            feat_low,
+            grid,
+            mode='bilinear',
+            padding_mode='border',
+            align_corners=False,
+        ).permute(0, 2, 3, 1)  # [B, Nq, 13, d]
+
+        if self.mode == 'center_ring':
+            f_center = sampled[:, :, :self.n_center, :].mean(dim=2)
+            f_ring = sampled[:, :, self.n_center:, :].mean(dim=2)
+            return torch.cat([f_center, f_ring, f_center - f_ring], dim=-1)  # [B, Nq, 3d]
+        return sampled.mean(dim=2)  # [B, Nq, d]
+
+    def forward(self, query: torch.Tensor, p3_feat: torch.Tensor, pred_boxes: torch.Tensor) -> torch.Tensor:
+        """Refine classification query only: Q_cls' = Q + lambda * out_proj(drop(norm(region_feat)))."""
+        region_feat = self.extract_region_features(p3_feat, pred_boxes)
+        delta = self.out_proj(self.drop(self.norm(region_feat)))
+        return query + self.res_lambda * delta
