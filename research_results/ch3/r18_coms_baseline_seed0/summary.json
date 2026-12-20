@@ -1,0 +1,22 @@
+{
+  "experiment": "r18_coms_baseline_seed0",
+  "variant": "coms",
+  "recipe": "baseline",
+  "letterbox": false,
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "042c4aad396c5e8d99ffe7a6e0abd86a077b9532",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 0,
+  "epochs_completed": 98,
+  "best_epoch": 58,
+  "AP50": 0.8383786283968553,
+  "AP": 0.7117539599186986,
+  "AP_S": 0.39672902100244,
+  "sodium_AP": 0.5797422457823593,
+  "sodium_ripe_AP": 0.5188795719189471,
+  "ripe_AP": 0.6636284516047368,
+  "immature_bg_fp": 821,
+  "evaluated": "val only"
+}
