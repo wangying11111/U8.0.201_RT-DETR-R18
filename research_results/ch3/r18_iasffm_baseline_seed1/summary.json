@@ -1,0 +1,22 @@
+{
+  "experiment": "r18_iasffm_baseline_seed1",
+  "variant": "iasffm",
+  "recipe": "baseline",
+  "letterbox": false,
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "0c0ce7f2bb33beff04db1627b0a15120a93b1e70",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 1,
+  "epochs_completed": 95,
+  "best_epoch": 55,
+  "AP50": 0.8382329476365062,
+  "AP": 0.7115631082120379,
+  "AP_S": 0.4210615208781105,
+  "sodium_AP": 0.566303163482646,
+  "sodium_ripe_AP": 0.42677271463153577,
+  "ripe_AP": 0.657150146393573,
+  "immature_bg_fp": 829,
+  "evaluated": "val only"
+}
