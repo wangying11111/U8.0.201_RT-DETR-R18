@@ -1,0 +1,412 @@
+{
+  "models": {
+    "R18": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/experiments/r18_tomato_clean_v2_e150_p40_seed0",
+      "coco": {
+        "AP": 0.7102224772808633,
+        "AP50": 0.8342707040535501,
+        "AP75": 0.7876322815699307,
+        "AP_S": 0.3998801302113731,
+        "AP_M": 0.7358165045357116,
+        "AP_L": 0.7645901304846372,
+        "sodium_AP": 0.5870373141718453,
+        "sodium_ripe_AP": 0.533195753801025,
+        "med_per_class": {
+          "immature": 0.7653054391935171,
+          "half": 0.7357485595154495,
+          "ripe": 0.7063955148981681
+        },
+        "med_iou": {
+          "AP_M50": 0.8524336911337258,
+          "AP_M75": 0.8141548321740456,
+          "AP_M90": 0.5960925325472624,
+          "AP_M95": 0.20843371161110089
+        },
+        "AP_all_agnostic": 0.7808936818024872,
+        "AP_M_agnostic": 0.8080550898902488,
+        "AP_M_cls_gap": 0.0722385853545372
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1450,
+            23,
+            0
+          ],
+          [
+            42,
+            741,
+            47
+          ],
+          [
+            0,
+            69,
+            569
+          ]
+        ],
+        "med_correct": 2760,
+        "med_imm_half": 65,
+        "med_half_ripe": 116,
+        "med_ripe_to_half": 69,
+        "med_half_to_ripe": 47,
+        "med_adjacent_total": 181,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 178,
+        "matched_discrete_mae_all": 0.0304583835946924,
+        "matched_discrete_mae_med": 0.030771846310778648
+      },
+      "equal_recall": {
+        "best_f1": 0.8116688116688117,
+        "best_f1_thr": 0.5096,
+        "FP_R80": 624,
+        "FP_R80_thr": 0.48035,
+        "FP_R85": 1030,
+        "FP_R85_thr": 0.3225,
+        "FP_R87": 1405,
+        "FP_R87_thr": 0.24363
+      },
+      "train": {
+        "best_epoch": 65,
+        "total_epochs": 105,
+        "cls_min_epoch": 47,
+        "cls_min_val": 0.52936,
+        "cls_rebound_pct": 15.808334592715722
+      }
+    },
+    "IA-SFFM": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/U8-ch3-code/runs_ch3/r18_iasffm_baseline_seed0",
+      "coco": {
+        "AP": 0.7144998476934775,
+        "AP50": 0.8435743917525678,
+        "AP75": 0.7944954091209013,
+        "AP_S": 0.44271706047398174,
+        "AP_M": 0.7370466282042316,
+        "AP_L": 0.6669548425405518,
+        "sodium_AP": 0.6028619169111821,
+        "sodium_ripe_AP": 0.563943398246858,
+        "med_per_class": {
+          "immature": 0.7609241291545784,
+          "half": 0.7450450827289273,
+          "ripe": 0.7051706727291893
+        },
+        "med_iou": {
+          "AP_M50": 0.8594541854620498,
+          "AP_M75": 0.8182492816582634,
+          "AP_M90": 0.5801732432358017,
+          "AP_M95": 0.1927882816948698
+        },
+        "AP_all_agnostic": 0.7809663522398265,
+        "AP_M_agnostic": 0.8055729464173615,
+        "AP_M_cls_gap": 0.06852631821312993
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1465,
+            29,
+            0
+          ],
+          [
+            37,
+            764,
+            39
+          ],
+          [
+            0,
+            73,
+            574
+          ]
+        ],
+        "med_correct": 2803,
+        "med_imm_half": 66,
+        "med_half_ripe": 112,
+        "med_ripe_to_half": 73,
+        "med_half_to_ripe": 39,
+        "med_adjacent_total": 178,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 138,
+        "matched_discrete_mae_all": 0.02875258035977588,
+        "matched_discrete_mae_med": 0.029855753102985574
+      },
+      "equal_recall": {
+        "best_f1": 0.8214530031468054,
+        "best_f1_thr": 0.46546,
+        "FP_R80": 567,
+        "FP_R80_thr": 0.55317,
+        "FP_R85": 821,
+        "FP_R85_thr": 0.42749,
+        "FP_R87": 1145,
+        "FP_R87_thr": 0.34159
+      },
+      "train": {
+        "best_epoch": 31,
+        "total_epochs": 71,
+        "cls_min_epoch": 18,
+        "cls_min_val": 0.51822,
+        "cls_rebound_pct": 11.480838254023386
+      }
+    },
+    "YOLOv8m": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/experiments/yolo_comparison_v2/yolov8m",
+      "coco": {
+        "AP": 0.7276104797054861,
+        "AP50": 0.8653807478796637,
+        "AP75": 0.8132892021784967,
+        "AP_S": 0.39369393290909543,
+        "AP_M": 0.759992816501687,
+        "AP_L": 0.8629599911041902,
+        "sodium_AP": 0.6606449208634784,
+        "sodium_ripe_AP": 0.6552395155901257,
+        "med_per_class": {
+          "immature": 0.7712390578927287,
+          "half": 0.7729436896366525,
+          "ripe": 0.7357957019756798
+        },
+        "med_iou": {
+          "AP_M50": 0.8922670383648272,
+          "AP_M75": 0.847884112278624,
+          "AP_M90": 0.5834816530235621,
+          "AP_M95": 0.19527744811772832
+        },
+        "AP_all_agnostic": 0.7714016826406659,
+        "AP_M_agnostic": 0.7979876844166587,
+        "AP_M_cls_gap": 0.03799486791497164
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1427,
+            14,
+            0
+          ],
+          [
+            61,
+            691,
+            74
+          ],
+          [
+            0,
+            70,
+            551
+          ]
+        ],
+        "med_correct": 2669,
+        "med_imm_half": 75,
+        "med_half_ripe": 144,
+        "med_ripe_to_half": 70,
+        "med_half_to_ripe": 74,
+        "med_adjacent_total": 219,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 231,
+        "matched_discrete_mae_all": 0.03732718894009217,
+        "matched_discrete_mae_med": 0.03791551246537396
+      },
+      "equal_recall": {
+        "best_f1": 0.7961941533370104,
+        "best_f1_thr": 0.44089,
+        "FP_R80": 761,
+        "FP_R80_thr": 0.45855,
+        "FP_R85": 1119,
+        "FP_R85_thr": 0.28819,
+        "FP_R87": 1301,
+        "FP_R87_thr": 0.2217
+      },
+      "train": {
+        "best_epoch": 21,
+        "total_epochs": 61,
+        "cls_min_epoch": 41,
+        "cls_min_val": 0.55275,
+        "cls_rebound_pct": 17.594753505201265
+      }
+    },
+    "coms": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/U8-ch3-coms/runs_ch3/r18_coms_baseline_seed0",
+      "coco": {
+        "AP": 0.7117539599186986,
+        "AP50": 0.8383786283968553,
+        "AP75": 0.7922686275059548,
+        "AP_S": 0.39672902100244,
+        "AP_M": 0.7387235098992444,
+        "AP_L": 0.7061117750847336,
+        "sodium_AP": 0.5797422457823593,
+        "sodium_ripe_AP": 0.5188795719189471,
+        "med_per_class": {
+          "immature": 0.7665551324001614,
+          "half": 0.7534324020968654,
+          "ripe": 0.6961829952007065
+        },
+        "med_iou": {
+          "AP_M50": 0.8577078468779555,
+          "AP_M75": 0.8219065513750081,
+          "AP_M90": 0.5927840269627753,
+          "AP_M95": 0.1936453805470775
+        },
+        "AP_all_agnostic": 0.7779153099062237,
+        "AP_M_agnostic": 0.8077407201116217,
+        "AP_M_cls_gap": 0.06901721021237728
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1449,
+            33,
+            0
+          ],
+          [
+            37,
+            765,
+            39
+          ],
+          [
+            0,
+            72,
+            568
+          ]
+        ],
+        "med_correct": 2782,
+        "med_imm_half": 70,
+        "med_half_ripe": 111,
+        "med_ripe_to_half": 72,
+        "med_half_to_ripe": 39,
+        "med_adjacent_total": 181,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 156,
+        "matched_discrete_mae_all": 0.03041654180401558,
+        "matched_discrete_mae_med": 0.030543368207897402
+      },
+      "equal_recall": {
+        "best_f1": 0.8115440115440115,
+        "best_f1_thr": 0.55409,
+        "FP_R80": 632,
+        "FP_R80_thr": 0.49236,
+        "FP_R85": 1040,
+        "FP_R85_thr": 0.33462,
+        "FP_R87": 1335,
+        "FP_R87_thr": 0.26565
+      },
+      "train": {
+        "best_epoch": 58,
+        "total_epochs": 98,
+        "cls_min_epoch": 21,
+        "cls_min_val": 0.53039,
+        "cls_rebound_pct": 17.76786892663888
+      }
+    },
+    "iasffm_coms": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/U8-ch3-coms/runs_ch3/r18_iasffm_coms_baseline_seed0",
+      "coco": {
+        "AP": 0.7055558737191221,
+        "AP50": 0.8360071682698127,
+        "AP75": 0.7875980804428035,
+        "AP_S": 0.4256765468534413,
+        "AP_M": 0.7296468249232285,
+        "AP_L": 0.6010792635995197,
+        "sodium_AP": 0.5463008495294093,
+        "sodium_ripe_AP": 0.4356323113624871,
+        "med_per_class": {
+          "immature": 0.7585995639470348,
+          "half": 0.7350841544739155,
+          "ripe": 0.6952567563487351
+        },
+        "med_iou": {
+          "AP_M50": 0.8538974411395273,
+          "AP_M75": 0.8133395923558323,
+          "AP_M90": 0.5737077954698666,
+          "AP_M95": 0.18027243872440085
+        },
+        "AP_all_agnostic": 0.7762356311337665,
+        "AP_M_agnostic": 0.8009955859626435,
+        "AP_M_cls_gap": 0.07134876103941501
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1467,
+            32,
+            0
+          ],
+          [
+            40,
+            760,
+            38
+          ],
+          [
+            0,
+            82,
+            558
+          ]
+        ],
+        "med_correct": 2785,
+        "med_imm_half": 72,
+        "med_half_ripe": 120,
+        "med_ripe_to_half": 82,
+        "med_half_to_ripe": 38,
+        "med_adjacent_total": 192,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 142,
+        "matched_discrete_mae_all": 0.0320816085156712,
+        "matched_discrete_mae_med": 0.03224722875377897
+      },
+      "equal_recall": {
+        "best_f1": 0.8084745762711864,
+        "best_f1_thr": 0.51175,
+        "FP_R80": 647,
+        "FP_R80_thr": 0.50831,
+        "FP_R85": 1042,
+        "FP_R85_thr": 0.35904,
+        "FP_R87": 1387,
+        "FP_R87_thr": 0.28885
+      },
+      "train": {
+        "best_epoch": 38,
+        "total_epochs": 78,
+        "cls_min_epoch": 7,
+        "cls_min_val": 0.5075,
+        "cls_rebound_pct": 18.753891625615772
+      }
+    }
+  },
+  "coms_offline": {
+    "matched": 3382,
+    "main_cls_acc_all": 0.9352454169130692,
+    "coms_cls_acc_all": 0.9346540508574808,
+    "coms_continuous_mae_all": 0.03440977723939209,
+    "coms_continuous_mae_med": 0.034130056565386376,
+    "mean_entropy_correct": 0.03780452379532255,
+    "mean_entropy_wrong": 0.23583518583901636,
+    "selective_harvesting": {
+      "keep_100pct": {
+        "count": 3382,
+        "max_entropy": 0.7068988680839539,
+        "main_cls_acc": 0.9352454169130692,
+        "coms_cls_acc": 0.9346540508574808,
+        "coms_continuous_mae": 0.03440977723939209,
+        "ripe_harvest_precision": 0.9407216494845361
+      },
+      "keep_90pct": {
+        "count": 3044,
+        "max_entropy": 0.10705148428678513,
+        "main_cls_acc": 0.9632063074901446,
+        "coms_cls_acc": 0.9632063074901446,
+        "coms_continuous_mae": 0.019334985223335294,
+        "ripe_harvest_precision": 0.9508196721311475
+      },
+      "keep_80pct": {
+        "count": 2706,
+        "max_entropy": 0.034884802997112274,
+        "main_cls_acc": 0.9763488543976349,
+        "coms_cls_acc": 0.9763488543976349,
+        "coms_continuous_mae": 0.012417036779418576,
+        "ripe_harvest_precision": 0.9590017825311943
+      },
+      "keep_70pct": {
+        "count": 2367,
+        "max_entropy": 0.018414359539747238,
+        "main_cls_acc": 0.9797211660329531,
+        "coms_cls_acc": 0.9797211660329531,
+        "coms_continuous_mae": 0.01059296062034691,
+        "ripe_harvest_precision": 0.9629629629629629
+      }
+    }
+  }
+}
