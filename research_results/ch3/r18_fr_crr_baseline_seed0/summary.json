@@ -1,0 +1,22 @@
+{
+  "experiment": "r18_fr_crr_baseline_seed0",
+  "variant": "fr_crr",
+  "recipe": "baseline",
+  "letterbox": false,
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "0c0ce7f2bb33beff04db1627b0a15120a93b1e70",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 0,
+  "epochs_completed": 102,
+  "best_epoch": 62,
+  "AP50": 0.8353897353740969,
+  "AP": 0.7099518944272679,
+  "AP_S": 0.40772095874279196,
+  "sodium_AP": 0.5819094570514621,
+  "sodium_ripe_AP": 0.4756396367940034,
+  "ripe_AP": 0.6649271975191643,
+  "immature_bg_fp": 640,
+  "evaluated": "val only"
+}
