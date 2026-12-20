@@ -1,9 +1,58 @@
-# 第三章模型实验
+# 第三章：复杂光照与连续成熟阶段的番茄检测算法实验
 
-统一参照为原生 R18（seed0），COCO AP50–95 为 71.02%。[全量指标表](summary_table.md) · [基线原始记录](../02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/)
+本目录归档第三章全部基于 `U8.0.201_RT-DETR-R18` 的消融与改进实验（统一使用 `tomato_clean_v2` 验证集、锁定 150 轮配方、`seed=0` 单种子初筛，严格 `524/533` 预训练权重迁移；`test` 集封存）。
 
-- [01 模型改进](专题分析/01_模型改进.md)
-- [02 辅助监督与损失机制](专题分析/02_辅助监督与损失机制.md)
-- [03 模块组合](专题分析/03_模块组合.md)
+> 核心分析入口：**[跨专题总决选（数据分析.md）](数据分析.md)** · **[全量验证底表（summary_table.md）](summary_table.md)** · **[原生 R18 基线原始目录](../02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/)** · **[返回总目录](../README.md)**
 
-[历史报告与预检记录](历史报告/README.md) · [论文实验总览](../README.md)
+---
+
+## 一、三大专题分析直达（每篇包含：改进说明 + 统一对比表 + 决策）
+
+| 专题 | 文件入口 | 涵盖内容（共 24 组已归档） | 核心结论一句话 |
+|---|---|---|---|
+| **01 模型改进** | [01_模型改进.md](专题分析/01_模型改进.md) | 8 组单结构改动（频空光照校准、上下采样、注意力、P4 多尺度） | 冻结 **`IA-SFFM`**（小目标 `+4.28%`、钠黄光 `+1.59%`、`FP@R85% = 821` 最优）；`P4-MSC` 创钠黄光 `61.86%` 历史第一但不可与 `IA-SFFM` 在 Neck 叠用。 |
+| **02 辅助监督与损失机制** | [02_辅助监督与损失机制.md](专题分析/02_辅助监督与损失机制.md) | 9 组监督与损失改动（O2M、MAL、Inner-MPDIoU、WIoU-v3、序数排序、COMS） | 放弃改框损失与成对排序；新方案 **`COMS`**（514 参数累积概率有序辅助监督）单测将中目标 `half AP` 拉升 `+1.77%` 且低熵筛选达 `97.64%` 准确率。 |
+| **03 模块组合** | [03_模块组合.md](专题分析/03_模块组合.md) | 7 组双/三模块叠加实验 | 过往 7/7 组合全为负交互，实锤 Neck 双模块触发 `cls最低轮 = 7` 极早过拟合；后续改为 **Neck (`IA-SFFM`) + Decoder 分类细化 (`FR-CRR`) + 辅助监督 (`COMS`)** 分层解耦。 |
+
+---
+
+## 二、全部 24 组原始实验顺序目录与改进说明
+
+### 分组 1：单结构模型改进（8 组，详见 [01_模型改进.md](专题分析/01_模型改进.md)）
+
+| 序号 | 原始实验目录（点击直跳） | 变体名 | 改动位置与核心说明 |
+|---|---|---|---|
+| 1 | [r18_iasffm_baseline_seed0](r18_iasffm_baseline_seed0/) | `iasffm` | 第 20 层（`P3`）插入 **IA-SFFM**：Haar 小波低频仿射去色偏 + 高频双向保边抑噪（`+33.6K` 参数） |
+| 2 | [r18_iasffm_magnitude_baseline_seed0](r18_iasffm_magnitude_baseline_seed0/) | `iasffm_magnitude` | `IA-SFFM` 内部消融：高频通道描述改用绝对值均值（保留符号重构） |
+| 3 | [r18_dysample_baseline_seed0](r18_dysample_baseline_seed0/) | `dysample` | 第 11、16 层 Top-Down 上采样替换为轻量点采样 **DySample** |
+| 4 | [r18_ema_baseline_seed0](r18_ema_baseline_seed0/) | `ema` | Bottom-Up 两次下采样后插入 **EMA** 多尺度跨空间注意力 |
+| 5 | [r18_cgd_baseline_seed0](r18_cgd_baseline_seed0/) | `cgd` | 第 20、23 层 Bottom-Up 下采样替换为对比度引导残差下采样 **CGD** |
+| 6 | [r18_hilo_aifi_baseline_seed0](r18_hilo_aifi_baseline_seed0/) | `hilo_aifi` | 第 9 层编码器 `AIFI` 替换为高低频解耦注意力 **HiLo-AIFI**（0 增参无损迁移） |
+| 7 | [r18_p4_msc_baseline_seed0](r18_p4_msc_baseline_seed0/) | `p4_msc` | `F4 (40×40)` 后插入多尺度条带上下文模块 **P4-MSC**（专攻中目标） |
+| 8 | [r18_p4_cgf_baseline_seed0](r18_p4_cgf_baseline_seed0/) | `p4_cgf` | 替换 `F4` 入口 `Concat` 为跨尺度门控融合 **P4-CGF** |
+
+### 分组 2：辅助监督与损失机制（9 组，详见 [02_辅助监督与损失机制.md](专题分析/02_辅助监督与损失机制.md)）
+
+| 序号 | 原始实验目录（点击直跳） | 变体名 | 改动机制与核心说明（均零推理/ONNX 开销） |
+|---|---|---|---|
+| 9 | [r18_o2m_t_baseline_seed0](r18_o2m_t_baseline_seed0/) | `o2m_t` | **RT-DETRv3 O2M-T 独立选框头**：训练期增 450 辅助查询、`k=4` 一对多密集监督 |
+| 10 | [r18_o2m_t_shared_baseline_seed0](r18_o2m_t_shared_baseline_seed0/) | `o2m_t_shared` | **O2M 共享选框头对照**：主辅分支共用编码器选框打分与回归头 |
+| 11 | [r18_o2m_anneal_baseline_seed0](r18_o2m_anneal_baseline_seed0/) | `o2m_anneal` | **退火版 O2M 独立头**：`nq=300, k=2`，权重前 60% 轮次由 `0.5 → 0.0` 余弦关闭 |
+| 12 | [r18_mal_baseline_seed0](r18_mal_baseline_seed0/) | `mal` | **DEIM MAL**：替换 VFL 分类损失为可匹配感知软目标分类损失（`gamma=1.5`） |
+| 13 | [r18_mal_inner_mpdiou_baseline_seed0](r18_mal_inner_mpdiou_baseline_seed0/) | `mal_inner_mpdiou` | **MAL + Inner-MPDIoU (`ratio=0.8`)**：在 MAL 基础上替换 GIoU 框回归损失 |
+| 14 | [r18_wiou_v3_baseline_seed0](r18_wiou_v3_baseline_seed0/) | `wiou_v3` | **WIoU-v3**：保留 VFL，替换 GIoU 为动态非单调聚焦框回归损失 |
+| 15 | [r18_ordinal_batch_baseline_seed0](r18_ordinal_batch_baseline_seed0/) | `ordinal_batch` | **B1 批内相邻成熟度排序**：在同批次内随机配对相邻成熟度正样本施加排序约束 |
+| 16 | [r18_ordinal_image_baseline_seed0](r18_ordinal_image_baseline_seed0/) | `ordinal_image` | **B2 同图相邻成熟度排序**：仅在同一张图内配对相邻成熟度正样本（与 B1 同配对预算） |
+| 17 | **[r18_coms_baseline_seed0](r18_coms_baseline_seed0/)** | **`coms`** | **创新三 COMS**：514 参数独立累积概率有序辅助头（$p_1=\sigma(z_1),\,p_2=p_1\sigma(z_2)$，`w=0.1`），单果独立监督 |
+
+### 分组 3：模块组合与交互验证（7 组，详见 [03_模块组合.md](专题分析/03_模块组合.md)）
+
+| 序号 | 原始实验目录（点击直跳） | 变体名 | 组合内容说明 |
+|---|---|---|---|
+| 18 | [r18_adcff_baseline_seed0](r18_adcff_baseline_seed0/) | `adcff` | `DySample` + `EMA`（ADCFF v1） |
+| 19 | [r18_adcff_v2_baseline_seed0](r18_adcff_v2_baseline_seed0/) | `adcff_v2` | `DySample` + `CGD`（ADCFF v2） |
+| 20 | [r18_adcff_iasffm_baseline_seed0](r18_adcff_iasffm_baseline_seed0/) | `adcff_iasffm` | `DySample` + `EMA` + `IA-SFFM`（早期三模块完整体） |
+| 21 | [r18_iasffm_dysample_baseline_seed0](r18_iasffm_dysample_baseline_seed0/) | `iasffm_dysample` | `IA-SFFM` + `DySample`（A1） |
+| 22 | [r18_iasffm_o2m_t_baseline_seed0](r18_iasffm_o2m_t_baseline_seed0/) | `iasffm_o2m_t` | `IA-SFFM` + `O2M 独立头`（A2） |
+| 23 | [r18_iasffm_p4_msc_baseline_seed0](r18_iasffm_p4_msc_baseline_seed0/) | `iasffm_p4_msc` | `IA-SFFM (P3)` + `P4-MSC (P4)` |
+| 24 | [r18_iasffm_p4_cgf_baseline_seed0](r18_iasffm_p4_cgf_baseline_seed0/) | `iasffm_p4_cgf` | `IA-SFFM (P3)` + `P4-CGF (F4)` |
