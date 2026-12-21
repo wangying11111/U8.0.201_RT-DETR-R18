@@ -348,6 +348,8 @@ def main() -> None:
     overrides['name'] = args.name
     overrides['mode'] = 'train'
     overrides['task'] = 'detect'
+    # Storage policy: retain best.pt and last.pt only; leave frozen recipe files unchanged.
+    overrides['save_period'] = -1
 
     for key in ('epochs', 'patience', 'batch', 'imgsz', 'workers', 'seed'):
         val = getattr(args, key)
