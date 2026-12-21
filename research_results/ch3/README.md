@@ -8,15 +8,15 @@
 
 ## 一、三大专题分析直达（每篇包含：改进说明 + 统一对比表 + 决策）
 
-| 专题 | 文件入口 | 涵盖内容（共 30 组已归档） | 核心结论一句话 |
+| 专题 | 文件入口 | 涵盖内容（共 31 组已归档） | 核心结论一句话 |
 |---|---|---|---|
 | **01 模型改进** | [01_模型改进.md](专题分析/01_模型改进.md) | 11 组单结构改动（频空光照校准、上下采样、注意力、P4 多尺度） | 三种子 AP50–95 均值为 R18 70.59%、IA-SFFM 71.22%。配对变化 +0.63 ± 0.24 个百分点，3/3 个种子提升，范围 +0.43 至 +0.89。三次重复仅用于判断稳定性，不能证明统计显著或把差异归因于单一机制。 |
 | **02 辅助监督与损失机制** | [02_辅助监督与损失机制.md](专题分析/02_辅助监督与损失机制.md) | 9 组监督与损失改动（O2M、MAL、Inner-MPDIoU、WIoU-v3、序数排序、COMS） | 放弃改框损失与成对排序；新方案 **`COMS`**（514 参数累积概率有序辅助监督）单测将中目标 `half AP` 拉升 `+1.77%` 且低熵筛选达 `97.64%` 准确率。 |
-| **03 模块组合** | [03_模块组合.md](专题分析/03_模块组合.md) | 10 组双/三模块叠加实验 | IA-SFFM + COMS 低于 IA-SFFM，IA-SFFM + FR-CRR 相对 IA-SFFM 变化 -0.92 个百分点。 |
+| **03 模块组合** | [03_模块组合.md](专题分析/03_模块组合.md) | 11 组双/三模块叠加实验 | IA-SFFM + COMS 低于 IA-SFFM，IA-SFFM + FR-CRR 相对 IA-SFFM 变化 -0.92 个百分点。 |
 
 ---
 
-## 二、全部 30 组原始实验顺序目录与改进说明
+## 二、全部 31 组原始实验顺序目录与改进说明
 
 ### 分组 1：单结构模型改进（11 组，详见 [01_模型改进.md](专题分析/01_模型改进.md)）
 
@@ -48,7 +48,7 @@
 | 16 | [r18_ordinal_image_baseline_seed0](r18_ordinal_image_baseline_seed0/) | `ordinal_image` | **B2 同图相邻成熟度排序**：仅在同一张图内配对相邻成熟度正样本（与 B1 同配对预算） |
 | 17 | **[r18_coms_baseline_seed0](r18_coms_baseline_seed0/)** | **`coms`** | **创新三 COMS**：514 参数独立累积概率有序辅助头（$p_1=\sigma(z_1),\,p_2=p_1\sigma(z_2)$，`w=0.1`），单果独立监督 |
 
-### 分组 3：模块组合与交互验证（10 组，详见 [03_模块组合.md](专题分析/03_模块组合.md)）
+### 分组 3：模块组合与交互验证（11 组，详见 [03_模块组合.md](专题分析/03_模块组合.md)）
 
 | 序号 | 原始实验目录（点击直跳） | 变体名 | 组合内容说明 |
 |---|---|---|---|
@@ -62,3 +62,4 @@
 | 25 | [r18_iasffm_coms_baseline_seed0](r18_iasffm_coms_baseline_seed0/) | `iasffm_coms` | IA-SFFM + COMS（权重 0.1） |
 | 29 | [r18_iasffm_fr_crr_baseline_seed0](r18_iasffm_fr_crr_baseline_seed0/) | `iasffm_fr_crr` | IA-SFFM + FR-CRR |
 | 30 | [r18_iasffm_coms_v2_baseline_seed0](r18_iasffm_coms_v2_baseline_seed0/) | `iasffm_coms_v2` | IA-SFFM + 条件成熟度监督 COMS-v2 |
+| 31 | [r18_iasffm_p4_msc_v2_baseline_seed0](r18_iasffm_p4_msc_v2_baseline_seed0/) | `iasffm_p4_msc_v2` | IA-SFFM + P4-MSC-v2 独立旁路 |
