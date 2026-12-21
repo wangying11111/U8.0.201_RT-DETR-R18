@@ -68,7 +68,9 @@ def replay(snapshot, dest, ep, csv_loss, batches):
     print(dest.parent.name,ep,stats,flush=True)
     history=json.loads(dest.read_text()) if dest.exists() else {}
     history[str(ep)]=stats
-    dest.write_text(json.dumps(history,indent=2)+'\n')
+    temp=dest.with_suffix('.partial')
+    temp.write_text(json.dumps(history,indent=2)+'\n')
+    temp.replace(dest)
     snapshot.unlink()
 
 
@@ -94,12 +96,23 @@ def main():
             ep=int(rows[-1]['epoch'])
             if ep>max(TARGETS) or (RUNS/name/'summary.json').exists(): break
             if ep not in TARGETS or str(ep) in history or time.time()-path.stat().st_mtime<2: continue
-            ckpt=torch.load(path,map_location='cpu',weights_only=False)
+            # last.pt is rewritten in place. Ignore an incomplete read and retry on the same epoch.
+            before=path.stat()
+            try:
+                ckpt=torch.load(path,map_location='cpu',weights_only=False)
+            except (OSError, EOFError, RuntimeError) as exc:
+                print(f'Retrying checkpoint {name} epoch {ep}: {exc}',flush=True)
+                continue
+            after=path.stat()
+            if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns):
+                continue
             if ckpt['epoch']+1!=ep: continue
             ema=ckpt['ema']
             del ckpt
             snapshot=dest.parent/f'.cpu_ema_{ep}.pt'
-            torch.save(ema,snapshot)
+            pending=snapshot.with_suffix('.partial')
+            torch.save(ema,pending)
+            pending.replace(snapshot)
             del ema
             jobs.append(worker.submit(replay,snapshot,dest,ep,float(rows[-1]['val/cls_loss']),batches))
             history[str(ep)]=True

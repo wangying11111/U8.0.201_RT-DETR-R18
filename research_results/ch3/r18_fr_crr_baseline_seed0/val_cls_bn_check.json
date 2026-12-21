@@ -1,0 +1,31 @@
+{
+  "method": "Mean EMA BN running means and running variances over epochs 6/7/8, same statistics applied to all three copies. No updates. CPU, 385 val images.",
+  "buffers": 140,
+  "fixed_bn": {
+    "6": {
+      "val_cls": 0.6518657743930817,
+      "iou_floor": 0.2649412876367569,
+      "positive_excess": 0.1678622381389141,
+      "wrong_class": 0.08961446367553436,
+      "unmatched": 0.1294478128477931
+    },
+    "7": {
+      "val_cls": 0.5883076477050782,
+      "iou_floor": 0.26444490492343903,
+      "positive_excess": 0.17049211144447327,
+      "wrong_class": 0.06086608878802508,
+      "unmatched": 0.09250453058630229
+    },
+    "8": {
+      "val_cls": 0.5792104434967041,
+      "iou_floor": 0.2625226175785065,
+      "positive_excess": 0.1677107772231102,
+      "wrong_class": 0.05609365324606188,
+      "unmatched": 0.09288338597863913
+    }
+  },
+  "original_contrast": -0.03385480105876926,
+  "fixed_contrast": -0.027230461239814763,
+  "csv_contrast": -0.03473999999999988,
+  "max_replay_gap": 0.0006387797546386631
+}
