@@ -1,0 +1,224 @@
+{
+  "models": {
+    "R18": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/experiments/r18_tomato_clean_v2_e150_p40_seed0",
+      "coco": {
+        "AP": 0.7102224772808633,
+        "AP50": 0.8342707040535501,
+        "AP75": 0.7876322815699307,
+        "AP_S": 0.3998801302113731,
+        "AP_M": 0.7358165045357116,
+        "AP_L": 0.7645901304846372,
+        "sodium_AP": 0.5870373141718453,
+        "sodium_ripe_AP": 0.533195753801025,
+        "med_per_class": {
+          "immature": 0.7653054391935171,
+          "half": 0.7357485595154495,
+          "ripe": 0.7063955148981681
+        },
+        "med_iou": {
+          "AP_M50": 0.8524336911337258,
+          "AP_M75": 0.8141548321740456,
+          "AP_M90": 0.5960925325472624,
+          "AP_M95": 0.20843371161110089
+        },
+        "AP_all_agnostic": 0.7808936818024872,
+        "AP_M_agnostic": 0.8080550898902488,
+        "AP_M_cls_gap": 0.0722385853545372
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1450,
+            23,
+            0
+          ],
+          [
+            42,
+            741,
+            47
+          ],
+          [
+            0,
+            69,
+            569
+          ]
+        ],
+        "med_correct": 2760,
+        "med_imm_half": 65,
+        "med_half_ripe": 116,
+        "med_ripe_to_half": 69,
+        "med_half_to_ripe": 47,
+        "med_adjacent_total": 181,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 178,
+        "matched_discrete_mae_all": 0.0304583835946924,
+        "matched_discrete_mae_med": 0.030771846310778648
+      },
+      "equal_recall": {
+        "best_f1": 0.8116688116688117,
+        "best_f1_thr": 0.5096,
+        "FP_R80": 624,
+        "FP_R80_thr": 0.48035,
+        "FP_R85": 1030,
+        "FP_R85_thr": 0.3225,
+        "FP_R87": 1405,
+        "FP_R87_thr": 0.24363
+      },
+      "train": {
+        "best_epoch": 65,
+        "total_epochs": 105,
+        "cls_min_epoch": 47,
+        "cls_min_val": 0.52936,
+        "cls_rebound_pct": 15.808334592715722
+      }
+    },
+    "IA-SFFM": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/U8-ch3-code/runs_ch3/r18_iasffm_baseline_seed0",
+      "coco": {
+        "AP": 0.7144998476934775,
+        "AP50": 0.8435743917525678,
+        "AP75": 0.7944954091209013,
+        "AP_S": 0.44271706047398174,
+        "AP_M": 0.7370466282042316,
+        "AP_L": 0.6669548425405518,
+        "sodium_AP": 0.6028619169111821,
+        "sodium_ripe_AP": 0.563943398246858,
+        "med_per_class": {
+          "immature": 0.7609241291545784,
+          "half": 0.7450450827289273,
+          "ripe": 0.7051706727291893
+        },
+        "med_iou": {
+          "AP_M50": 0.8594541854620498,
+          "AP_M75": 0.8182492816582634,
+          "AP_M90": 0.5801732432358017,
+          "AP_M95": 0.1927882816948698
+        },
+        "AP_all_agnostic": 0.7809663522398265,
+        "AP_M_agnostic": 0.8055729464173615,
+        "AP_M_cls_gap": 0.06852631821312993
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1465,
+            29,
+            0
+          ],
+          [
+            37,
+            764,
+            39
+          ],
+          [
+            0,
+            73,
+            574
+          ]
+        ],
+        "med_correct": 2803,
+        "med_imm_half": 66,
+        "med_half_ripe": 112,
+        "med_ripe_to_half": 73,
+        "med_half_to_ripe": 39,
+        "med_adjacent_total": 178,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 138,
+        "matched_discrete_mae_all": 0.02875258035977588,
+        "matched_discrete_mae_med": 0.029855753102985574
+      },
+      "equal_recall": {
+        "best_f1": 0.8214530031468054,
+        "best_f1_thr": 0.46546,
+        "FP_R80": 567,
+        "FP_R80_thr": 0.55317,
+        "FP_R85": 821,
+        "FP_R85_thr": 0.42749,
+        "FP_R87": 1145,
+        "FP_R87_thr": 0.34159
+      },
+      "train": {
+        "best_epoch": 31,
+        "total_epochs": 71,
+        "cls_min_epoch": 18,
+        "cls_min_val": 0.51822,
+        "cls_rebound_pct": 11.480838254023386
+      }
+    },
+    "iasffm_o2m_anneal_v2": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/U8-ch3-code/runs_ch3/synergy/r18_iasffm_o2m_anneal_v2_baseline_seed0",
+      "coco": {
+        "AP": 0.7157451745812924,
+        "AP50": 0.8428173161849646,
+        "AP75": 0.7973842931658979,
+        "AP_S": 0.41839092567441005,
+        "AP_M": 0.7391642710152971,
+        "AP_L": 0.7011643860443706,
+        "sodium_AP": 0.5720888666854756,
+        "sodium_ripe_AP": 0.49531026330568223,
+        "med_per_class": {
+          "immature": 0.7603090631102375,
+          "half": 0.74492018001989,
+          "ripe": 0.712263569915764
+        },
+        "med_iou": {
+          "AP_M50": 0.8604994129226851,
+          "AP_M75": 0.8235975356958984,
+          "AP_M90": 0.5877643863385595,
+          "AP_M95": 0.19542214250683362
+        },
+        "AP_all_agnostic": 0.7780175190160368,
+        "AP_M_agnostic": 0.8027600561084826,
+        "AP_M_cls_gap": 0.06359578509318542
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1455,
+            25,
+            0
+          ],
+          [
+            42,
+            755,
+            38
+          ],
+          [
+            0,
+            67,
+            578
+          ]
+        ],
+        "med_correct": 2788,
+        "med_imm_half": 67,
+        "med_half_ripe": 105,
+        "med_ripe_to_half": 67,
+        "med_half_to_ripe": 38,
+        "med_adjacent_total": 172,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 159,
+        "matched_discrete_mae_all": 0.02908711217183771,
+        "matched_discrete_mae_med": 0.029054054054054056
+      },
+      "equal_recall": {
+        "best_f1": 0.8144873805789249,
+        "best_f1_thr": 0.54975,
+        "FP_R80": 600,
+        "FP_R80_thr": 0.53875,
+        "FP_R85": 937,
+        "FP_R85_thr": 0.38836,
+        "FP_R87": 1290,
+        "FP_R87_thr": 0.29428
+      },
+      "train": {
+        "best_epoch": 45,
+        "total_epochs": 85,
+        "cls_min_epoch": 33,
+        "cls_min_val": 0.53144,
+        "cls_rebound_pct": 12.287746500075261
+      }
+    }
+  },
+  "coms_offline": null
+}
