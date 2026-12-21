@@ -37,3 +37,9 @@
 | 11 | [r18_iasffm_lr2_seed0](lr_study/r18_iasffm_lr2_seed0/) | 全网 `5e-5`（减半），线性 150 轮 | 验证全局降学习率能否减缓早早过拟合 | [验证集诊断](lr_study/r18_iasffm_lr2_seed0/验证集诊断.md) |
 | 12 | [r18_iasffm_lr3_seed0](lr_study/r18_iasffm_lr3_seed0/) | 全网 `1e-4`，余弦退火 80 轮（`patience=80`） | 验证短周期余弦退火对收尾与高 IoU 定位的作用 | [验证集诊断](lr_study/r18_iasffm_lr3_seed0/验证集诊断.md) |
 | 13 | [r18_iasffm_lr4_seed0](lr_study/r18_iasffm_lr4_seed0/) | 全网 `7.5e-5`（温和降幅），线性 150 轮 | 前三组均未达标后的追加验证 | [验证集诊断](lr_study/r18_iasffm_lr4_seed0/验证集诊断.md) |
+
+## 四、数据加载顺序复核（20 轮短程）
+
+| 序号 | 实验目录 | 改动 | 目的 | 记录 |
+|---|---|---|---|---|
+| 14 | [r18_p1a_seed1](r18_p1a_seed1/) | 仅换训练采样顺序，保留原 worker 种子 | 前20轮低谷诊断 | [逐轮记录](r18_p1a_seed1/results.csv) |

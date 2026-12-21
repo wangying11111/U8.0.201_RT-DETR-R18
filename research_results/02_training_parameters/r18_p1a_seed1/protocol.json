@@ -1,0 +1,25 @@
+{
+  "mode": "A",
+  "base": "e4cfdd05c4a2de9c4e6b77c0329e23f7b3f57dd9",
+  "schedule": 150,
+  "stop": 20,
+  "split": "val",
+  "probe_columns": [
+    "index_sha256",
+    "worker_seed_sha256"
+  ],
+  "probe": {
+    "original": [
+      "9aa3bad9cb8e5c9fe4e97530a09af03e4a47a27011513a03a7ad9da2a3493dc6",
+      "ddf39044c6dc2cd72bb94c6f4d038f97dc663e12bd58a7be2cde3129427bcd57"
+    ],
+    "A": [
+      "ce0678a9362f91d6a0ad8917c860f7dc7e0d1261240cca0072c1c178e61688d0",
+      "ddf39044c6dc2cd72bb94c6f4d038f97dc663e12bd58a7be2cde3129427bcd57"
+    ],
+    "B": [
+      "ce0678a9362f91d6a0ad8917c860f7dc7e0d1261240cca0072c1c178e61688d0",
+      "7cc61975a819128966a4db0c0e14c637e20a934340dff091b6e85a5a440c6d72"
+    ]
+  }
+}
