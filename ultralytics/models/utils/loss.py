@@ -97,6 +97,48 @@ def cumulative_ordinal_loss(coms_logits: torch.Tensor, labels: torch.Tensor) -> 
         return 0.5 * (loss_1 + loss_2).mean()
 
 
+def cumulative_ordinal_loss_v2(
+    coms_logits: torch.Tensor,
+    labels: torch.Tensor,
+    gt_scores: "torch.Tensor | None" = None,
+) -> torch.Tensor:
+    """IoU-aligned exact conditional hierarchical NLL for monotonic ordinal maturity (COMS-v2).
+
+    Fixes both mathematical conflicts observed in COMS v1 when paired with IA-SFFM:
+      1. Exact stick-breaking conditional factorization of P(Y=0)=1-p1, P(Y=1)=p1(1-q2), P(Y=2)=p1*q2
+         with p1=sigmoid(z1), q2=sigmoid(z2):
+           - Gate 1 (z1): BCE(z1, I[y >= 1]) over all matched positives (immature vs {half, ripe}, ~1:1)
+           - Gate 2 (z2): BCE(z2, I[y == 2]) strictly conditioned on y >= 1 (half vs ripe, ~1.45:1)
+         Completely eliminates v1's 1:3.72 immature->z2 negative imbalance & cross-gradient leak into z1
+         that suppressed ripe AP, while remaining a strictly proper scoring rule for calibrated probs/entropy.
+      2. IoU quality alignment: multiplies each sample's exact NLL by detached gt_score (IoU), matching
+         VarifocalLoss's positive-sample quality weighting so low-IoU boxes never fight VFL.
+    """
+    if coms_logits.numel() == 0 or labels.numel() == 0:
+        return coms_logits.sum() * 0.0
+    with torch.cuda.amp.autocast(enabled=False):
+        z = coms_logits.float()
+        z1, z2 = z[:, 0], z[:, 1]
+        y = labels.flatten().to(device=z.device, dtype=torch.long)
+        n = max(int(y.numel()), 1)
+        if gt_scores is None:
+            q_w = torch.ones_like(z1)
+        else:
+            q_w = gt_scores.detach().float().flatten().to(device=z.device).clamp(min=0.0, max=1.0)
+
+        t1 = (y >= 1).float()
+        loss_1 = (q_w * F.binary_cross_entropy_with_logits(z1, t1, reduction="none")).sum() / n
+
+        non_imm = y >= 1
+        if non_imm.any():
+            t2 = (y[non_imm] >= 2).float()
+            bce_2 = F.binary_cross_entropy_with_logits(z2[non_imm], t2, reduction="none")
+            loss_2 = (q_w[non_imm] * bce_2).sum() / n
+        else:
+            loss_2 = z2.sum() * 0.0
+        return 0.5 * (loss_1 + loss_2)
+
+
 class MatchabilityAwareLoss(nn.Module):
     """DEIM Matchability-Aware Loss (Huang et al., CVPR 2025, Intellindust-AI-Lab/DEIM).
 
@@ -271,6 +313,7 @@ class DETRLoss(nn.Module):
         ordinal_weight=0.0,
         ordinal_margin=0.5,
         coms_weight=0.0,
+        coms_mode='v1',
     ):
         """
         DETR loss function.
@@ -306,10 +349,11 @@ class DETRLoss(nn.Module):
         self.ordinal_weight = float(ordinal_weight)
         self.ordinal_margin = float(ordinal_margin)
         self.coms_weight = float(coms_weight)
+        self.coms_mode = str(coms_mode)
         if ordinal_mode not in ('off', 'batch', 'image') or (ordinal_mode != 'off' and
                 (nc != 3 or self.ordinal_weight <= 0 or self.ordinal_margin < 0)):
             raise ValueError('Invalid adjacent maturity ranking configuration')
-        if self.coms_weight < 0 or (self.coms_weight > 0 and nc != 3):
+        if self.coms_weight < 0 or (self.coms_weight > 0 and nc != 3) or self.coms_mode not in ('v1', 'v2'):
             raise ValueError('Invalid cumulative ordinal maturity supervision (COMS) configuration')
         if self.inner_ratio <= 0 or self.o2m_k < 1 or self.o2m_loss_weight < 0:
             raise ValueError("Invalid Inner-MPDIoU or O2M loss configuration")
@@ -528,7 +572,12 @@ class DETRLoss(nn.Module):
             loss['loss_ordinal'] = self.ordinal_weight * adjacent_ordinal_loss(
                 pred_scores[idx], gt_cls[gt_idx], idx[0], self.ordinal_mode, self.ordinal_margin)
         if not postfix and coms_logits is not None and getattr(self, 'coms_weight', 0.0) > 0.0:
-            loss['loss_coms'] = self.coms_weight * cumulative_ordinal_loss(coms_logits[idx], gt_cls[gt_idx])
+            if getattr(self, 'coms_mode', 'v1') == 'v2':
+                loss['loss_coms'] = self.coms_weight * cumulative_ordinal_loss_v2(
+                    coms_logits[idx], gt_cls[gt_idx], gt_scores[idx]
+                )
+            else:
+                loss['loss_coms'] = self.coms_weight * cumulative_ordinal_loss(coms_logits[idx], gt_cls[gt_idx])
         # if masks is not None and gt_mask is not None:
         #     loss.update(self._get_loss_mask(masks, gt_mask, match_indices, postfix))
         return loss

@@ -60,6 +60,7 @@ class VariantSpec:
     o2m_anneal: bool = False
     o2m_weight_end: float = 0.0
     o2m_anneal_ratio: float = 0.6
+    o2m_align_bias: bool = False
     loss_cls: str = 'vfl'
     loss_iou: str = 'giou'
     inner_ratio: float = 0.8
@@ -67,6 +68,10 @@ class VariantSpec:
     ordinal_weight: float = 0.0
     ordinal_margin: float = 0.5
     coms_weight: float = 0.0
+    coms_mode: str = 'v1'
+    coms_anneal: bool = False
+    coms_weight_end: float = 0.02
+    coms_anneal_ratio: float = 0.25
     fr_crr_mode: str = 'off'
     fr_crr_dim: int = 48
     fr_crr_dropout: float = 0.1
@@ -480,6 +485,88 @@ VARIANT_REGISTRY.update({
         _ia, 'iasffm_fr_avg',
         'Ablation Control for Innovation 1+2: IA-SFFM (P3) + Uniform 13-point fruit-region average',
         mode='avg',
+    ),
+})
+
+
+# --- V2 Synergy Candidates (fixing code/topology defects audited directly on GitHub ch3-code@212fa7c) ---
+def _with_coms_v2(
+    spec: VariantSpec,
+    name: str,
+    description: str,
+    coms_weight: float = 0.08,
+    coms_weight_end: float = 0.02,
+    coms_anneal_ratio: float = 0.25,
+) -> VariantSpec:
+    prefixes = dict(spec.partial_layer_new_prefixes)
+    prefixes[spec.decoder_idx] = tuple(dict.fromkeys((*prefixes.get(spec.decoder_idx, ()), 'coms.')))
+    return replace(
+        spec,
+        name=name,
+        partial_layer_new_prefixes=prefixes,
+        coms_weight=float(coms_weight),
+        coms_mode='v2',
+        coms_anneal=True,
+        coms_weight_end=float(coms_weight_end),
+        coms_anneal_ratio=float(coms_anneal_ratio),
+        description=description,
+    )
+
+
+def _with_o2m_anneal_v2(spec: VariantSpec, name: str, description: str) -> VariantSpec:
+    prefixes = dict(spec.partial_layer_new_prefixes)
+    prefixes[spec.decoder_idx] = tuple(dict.fromkeys((*prefixes.get(spec.decoder_idx, ()), 'o2m.')))
+    return replace(
+        spec,
+        name=name,
+        partial_layer_new_prefixes=prefixes,
+        o2m_num_queries=300,
+        o2m_shared=False,
+        o2m_k=2,
+        o2m_loss_weight=0.4,
+        o2m_anneal=True,
+        o2m_weight_end=0.0,
+        o2m_anneal_ratio=0.20,
+        o2m_align_bias=True,
+        description=description,
+    )
+
+
+_p4_msc_v2 = replace(
+    _p4_msc,
+    name='p4_msc_v2',
+    yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-p4-msc-v2.yaml',
+    description='Synergy Candidate 2 Control: P4-MSC-v2 (BN-free, Decoder-P4 bypass, k=3/5/7, ~26.8K params)',
+)
+_iasffm_p4_msc_v2 = replace(
+    _iasffm_p4_msc,
+    name='iasffm_p4_msc_v2',
+    yaml_rel='ultralytics/cfg/models/rt-detr/rtdetr-r18-iasffm-p4-msc-v2.yaml',
+    description='Synergy Candidate 2: IA-SFFM (P3) + P4-MSC-v2 (BN-free Decoder-P4 bypass, k=3/5/7, zero F5 cascade)',
+)
+
+VARIANT_REGISTRY.update({
+    'coms_v2': _with_coms_v2(
+        _base, 'coms_v2',
+        'Synergy Candidate 1 Control: COMS-v2 (IoU-aligned conditional NLL + 64d MLP buffer + 0.08->0.02 anneal over 25%)',
+    ),
+    'iasffm_coms_v2': _with_coms_v2(
+        _ia, 'iasffm_coms_v2',
+        'Synergy Candidate 1: IA-SFFM (P3) + COMS-v2 (IoU-aligned conditional NLL + 64d MLP + 0.08->0.02 anneal)',
+    ),
+    'p4_msc_v2': _p4_msc_v2,
+    'iasffm_p4_msc_v2': _iasffm_p4_msc_v2,
+    'o2m_anneal_v2': _with_o2m_anneal_v2(
+        _base, 'o2m_anneal_v2',
+        'Synergy Candidate 3 Control: O2M-Anneal-v2 (k=2, w 0.4->0.0 over 20%/30ep, aligned enc_score bias)',
+    ),
+    'iasffm_o2m_anneal_v2': _with_o2m_anneal_v2(
+        _ia, 'iasffm_o2m_anneal_v2',
+        'Synergy Candidate 3: IA-SFFM (P3) + O2M-Anneal-v2 (k=2, w 0.4->0.0 over 20%/30ep, aligned enc_score bias)',
+    ),
+    'iasffm_p4_msc_v2_coms_v2': _with_coms_v2(
+        _iasffm_p4_msc_v2, 'iasffm_p4_msc_v2_coms_v2',
+        'Full 3-Component Synergy: IA-SFFM (P3) + P4-MSC-v2 (P4 bypass) + COMS-v2 (conditional IoU-aligned ordinal)',
     ),
 })
 

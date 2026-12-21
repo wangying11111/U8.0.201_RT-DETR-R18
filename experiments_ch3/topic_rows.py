@@ -6,7 +6,14 @@ from experiments_ch3.publish import publish_changes
 
 ROOT = Path(__file__).resolve().parents[1]
 TOPICS = Path('research_results/ch3/专题分析')
+SYNERGY = {
+    'iasffm_coms_v2': ('IA-SFFM + 条件成熟度监督 COMS-v2', '检查成熟果与半熟果的区分能力'),
+    'iasffm_p4_msc_v2': ('IA-SFFM + P4-MSC-v2 独立旁路', '检验中目标定位收益'),
+    'iasffm_img800': ('IA-SFFM，训练与验证均使用 800×800', '输入分辨率对照，不计作结构增益'),
+    'iasffm_o2m_anneal_v2': ('IA-SFFM + O2M-Anneal-v2', '检验偏置对齐与短程辅助监督'),
+}
 DETAIL = {
+    **SYNERGY,
     'iasffm_coms': ('IA-SFFM + COMS（权重 0.1）', '检验光照校准与有序监督能否互补'),
     'fr_crr': ('Decoder 末层在 P3 采样中心与环带，残差只送分类头', '改善中目标转色识别'),
     'iasffm_fr_crr': ('IA-SFFM + FR-CRR', '检验校准后的果实区域特征能否改善分类'),
@@ -82,11 +89,21 @@ def edit(work, folder, v):
         single = models[other]['coco']['AP'] if other in models else None
         best = max(ia, single or 0, models['fr_crr']['coco']['AP'] if v=='iasffm_fr_crr_coms' else 0)
         diffs = [f'{100*(ap-best):+.2f}', f'{delta-100*(single-base):+.2f}' if ref=='IA-SFFM' and single is not None else '—']
+    if v in SYNERGY:
+        t = t.replace('| 较最强单模块 |', '| 较最佳已测单模块 |')
+        t = t.replace('负值代表两模块互相干扰。','负值表示增益低于简单相加。缺少单模块对照时仅比较 IA-SFFM，不计算交互量。')
+        if v=='iasffm_img800':
+            t = t.replace('锁定 150 轮配方，', '800 组仅改变输入尺寸，其余采用 640，锁定 150 轮配方，')
     t = insert(t,'| 组合实验 | 最佳轮' if combo else '| 模型 | 最佳轮',
                row(f'`{v}`',f"{tr['best_epoch']} / {tr['total_epochs']}",f"{c['AP50']:.2%}",f'{ap:.2%}',*diffs,*vals))
     decision = '保留作多种子复核候选' if delta>0 and tr['cls_min_epoch']>10 else '暂不替换直接对照'
     conclusion = (f"`{v}` 相对 {ref} 的 AP50–95 变化 {delta:+.2f} 个百分点，中目标 half / ripe AP 为 "
                   f"{c['med_per_class']['half']:.2%} / {c['med_per_class']['ripe']:.2%}，分类损失最低在第 {tr['cls_min_epoch']} 轮。{decision}。")
+    if v in SYNERGY:
+        decision = '进入复核候选' if delta > 0 else '未超过同种子 IA-SFFM'
+        conclusion = (f'{desc} 的验证 AP 为 {ap:.2%}，较 R18 变化 {100*(ap-base):+.2f} 个百分点，'
+                      f'较 IA-SFFM 640 变化 {delta:+.2f} 个百分点。{decision}。'
+                      + ('分辨率变化的计算成本需单独评估。' if v=='iasffm_img800' else '仅报告单种子筛选结果。'))
     if 'fr_' in v:
         ref_c = models[ref]['coco']
         md = c['med_iou']
@@ -124,7 +141,10 @@ def edit(work, folder, v):
         o = o.replace('正在验证 `IA-SFFM + COMS`','`IA-SFFM + COMS` 验证 AP 为 70.56%，暂不选用该组合').replace('Step 2 待接棒','Step 2 验证阶段')
     if v in ('iasffm_coms','fr_crr','iasffm_fr_crr','iasffm_fr_crr_coms') or ap>ia:
         b = insert(b,'| 模型 | 所属专题',row(f'`{v}`','03 模块组合' if combo else '01 模型改进',f"{c['AP50']:.2%}",f'{ap:.2%}',*vals,decision))
-        if v!='iasffm_coms':
+        if v in SYNERGY:
+            heading = next(x for x in o.splitlines() if x.startswith('## 二、'))
+            o = o.replace(heading, heading+'\n\n'+conclusion)
+        elif v!='iasffm_coms':
             b = replace_line(b,'3. **', '3. **FR-CRR 验证**。'+conclusion)
             if v=='iasffm_fr_crr_coms':
                 b = b.replace('暂不采用该组合，','暂不采用 IA-SFFM + COMS 双模块，')

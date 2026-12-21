@@ -258,10 +258,11 @@ class RTDETRDecoder(nn.Module):
 
         self._reset_parameters()
 
-    def configure_o2m(self, num_queries, shared=False):
+    def configure_o2m(self, num_queries, shared=False, align_bias=False):
         """Build independent train-only query selection heads before optimizer/EMA creation."""
         self.o2m_num_queries = int(num_queries)
         self.o2m_shared = shared
+        self.o2m_align_bias = bool(align_bias)
         if not self.o2m_num_queries or shared or hasattr(self, 'o2m'):
             return
         if self.learnt_init_query:
@@ -276,32 +277,59 @@ class RTDETRDecoder(nn.Module):
         for projection in (self.o2m.enc_output, self.o2m.map_memory):
             linear_init_(projection[0])
             xavier_uniform_(projection[0].weight)
-        constant_(self.o2m.enc_score_head.bias, bias_init_with_prob(0.01))
+        o2m_bias = (bias_init_with_prob(0.01) / 80 * self.nc) if self.o2m_align_bias else bias_init_with_prob(0.01)
+        constant_(self.o2m.enc_score_head.bias, o2m_bias)
         constant_(self.o2m.enc_bbox_head.layers[-1].weight, 0.)
         constant_(self.o2m.enc_bbox_head.layers[-1].bias, 0.)
         self.o2m.to(self.enc_score_head.weight)
 
-    def configure_coms(self, enabled=True):
-        """Build lightweight cumulative ordinal maturity head (514 params for hd=256).
+    def configure_coms(self, enabled=True, mode='v1', hidden_dim=64):
+        """Build lightweight cumulative ordinal maturity head.
 
-        Parameterizes strictly monotonic cumulative probabilities:
+        Modes:
+          - 'v1': single nn.Linear(dim, 2) (514 params for hd=256)
+          - 'v2': buffered MLP adapter Linear(dim, 64) -> LayerNorm(64) -> SiLU -> Linear(64, 2)
+                  (16,706 train-only params for hd=256), isolating ordinal supervision from the linear
+                  directions shared by dec_bbox_head and dec_score_head.
+
+        Both modes parameterize strictly monotonic cumulative probabilities:
             p1 = P(Y >= 1) = sigmoid(z1)
             p2 = P(Y >= 2) = p1 * sigmoid(z2)
         Training-only by default (zero inference/ONNX cost); set `return_coms_eval=True` only for
         offline maturity/uncertainty diagnostics outside export mode.
         """
         self.coms_enabled = bool(enabled)
+        self.coms_mode = str(mode)
         if not self.coms_enabled or hasattr(self, 'coms'):
             return
         if self.nc != 3:
             raise ValueError(f'COMS requires 3 ordered maturity classes, got nc={self.nc}')
+        if self.coms_mode not in ('v1', 'v2'):
+            raise ValueError(f'Unsupported COMS mode: {self.coms_mode}')
         dim = self.dec_score_head[-1].in_features
-        self.coms = nn.Linear(dim, 2)
-        xavier_uniform_(self.coms.weight)
-        # Uniform [1/3, 1/3, 1/3] maturity prior at init: p1 = 2/3 (z1 = ln 2), p2 = p1 * 1/2 = 1/3 (z2 = 0)
-        with torch.no_grad():
-            self.coms.bias[0] = math.log(2.0)
-            self.coms.bias[1] = 0.0
+        if self.coms_mode == 'v1':
+            self.coms = nn.Linear(dim, 2)
+            xavier_uniform_(self.coms.weight)
+            # Uniform [1/3, 1/3, 1/3] maturity prior at init: p1 = 2/3 (z1 = ln 2), p2 = p1 * 1/2 = 1/3 (z2 = 0)
+            with torch.no_grad():
+                self.coms.bias[0] = math.log(2.0)
+                self.coms.bias[1] = 0.0
+        else:
+            hdim = int(hidden_dim)
+            if hdim <= 0:
+                raise ValueError(f'COMS v2 hidden_dim must be positive, got {hdim}')
+            self.coms = nn.Sequential(
+                nn.Linear(dim, hdim),
+                nn.LayerNorm(hdim),
+                nn.SiLU(inplace=False),
+                nn.Linear(hdim, 2),
+            )
+            xavier_uniform_(self.coms[0].weight)
+            constant_(self.coms[0].bias, 0.0)
+            nn.init.normal_(self.coms[-1].weight, mean=0.0, std=0.01)
+            with torch.no_grad():
+                self.coms[-1].bias[0] = math.log(2.0)
+                self.coms[-1].bias[1] = 0.0
         self.coms.to(self.dec_score_head[-1].weight)
 
     def configure_fr_crr(self, mode='off', bottleneck_dim=48, dropout=0.1, init_lambda=0.1):

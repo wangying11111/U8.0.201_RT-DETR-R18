@@ -38,6 +38,7 @@ from experiments_ch3.compare_val_thresholds import LABELS, PHASE1, S31
 from tools.ch3_weight_remap import VARIANT_REGISTRY
 
 RECIPE_MAP = {
+    'img800': ROOT / 'configs/train-r18-v2-img800.yaml',
     'baseline': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
     'p4_letterbox': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
     'lr1': ROOT / 'configs/train-r18-v2-e150-p40.yaml',
@@ -236,7 +237,7 @@ def main() -> None:
                 raise FileExistsError(f'Run already exists: {train_dir}')
             saved = yaml_load(train_dir / 'args.yaml')
             cfg = yaml_load(cfg_path)
-            expected = {**cfg, 'name': exp_name, 'project': str(train_dir.parent),
+            expected = {**cfg, 'save_period': -1, 'name': exp_name, 'project': str(train_dir.parent),
                         'seed': args.seed, 'data': str(data_yaml), 'model': str(VARIANT_REGISTRY[variant].yaml_path)}
             for key, value in expected.items():
                 if saved.get(key) != value:
@@ -301,6 +302,7 @@ def main() -> None:
                 '--split', 'val',
                 '--device', str(args.device),
                 '--batch', '8',
+                *(['--imgsz', '800'] if args.recipe == 'img800' else []),
                 '--project', str(val_dir),
                 '--name', 'r18_val', *geometry,
             ], env=env)

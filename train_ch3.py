@@ -57,6 +57,7 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         else:
             super().__init__(cfg=cfg, overrides=overrides, _callbacks=_callbacks)
         self.add_callback('on_train_epoch_start', self._update_o2m_anneal_weight)
+        self.add_callback('on_train_epoch_start', self._update_coms_anneal_weight)
 
     @staticmethod
     def _update_o2m_anneal_weight(trainer) -> None:
@@ -78,6 +79,27 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             LOGGER.info(
                 f'[O2M-Anneal] epoch={trainer.epoch + 1}/{trainer.epochs} '
                 f'effective_weight={eff_w:.4f} active={model.model[-1].o2m_active}'
+            )
+
+    @staticmethod
+    def _update_coms_anneal_weight(trainer) -> None:
+        model = de_parallel(trainer.model)
+        if not getattr(model, 'ch3_coms_anneal', False):
+            return
+        eff_w = compute_o2m_annealed_weight(
+            trainer.epoch,
+            trainer.epochs,
+            getattr(model, 'ch3_coms_weight_start', 0.08),
+            getattr(model, 'ch3_coms_weight_end', 0.02),
+            getattr(model, 'ch3_coms_anneal_ratio', 0.25),
+        )
+        model.ch3_coms_weight = eff_w
+        if hasattr(model, 'criterion'):
+            model.criterion.coms_weight = eff_w
+        if RANK in (-1, 0) and (trainer.epoch == 0 or (trainer.epoch + 1) % 10 == 0 or abs(eff_w - getattr(model, 'ch3_coms_weight_end', 0.02)) < 1e-9):
+            LOGGER.info(
+                f'[COMS-Anneal] epoch={trainer.epoch + 1}/{trainer.epochs} '
+                f'effective_weight={eff_w:.4f} mode={getattr(model, "ch3_coms_mode", "v1")}'
             )
 
     def check_resume(self, overrides):
@@ -145,23 +167,32 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         o2m_anneal = bool(self.ch3_training_overrides.get('o2m_anneal', spec.o2m_anneal))
         o2m_w_end = float(self.ch3_training_overrides.get('o2m_weight_end', spec.o2m_weight_end))
         o2m_ratio = float(self.ch3_training_overrides.get('o2m_anneal_ratio', spec.o2m_anneal_ratio))
+        o2m_align_bias = bool(self.ch3_training_overrides.get('o2m_align_bias', spec.o2m_align_bias))
         loss_cls = str(self.ch3_training_overrides.get('loss_cls', spec.loss_cls))
         loss_iou = str(self.ch3_training_overrides.get('loss_iou', spec.loss_iou))
         inner_ratio = float(self.ch3_training_overrides.get('inner_ratio', spec.inner_ratio))
         coms_w = float(self.ch3_training_overrides.get('coms_weight', spec.coms_weight))
+        coms_mode = str(self.ch3_training_overrides.get('coms_mode', spec.coms_mode))
+        coms_anneal = bool(self.ch3_training_overrides.get('coms_anneal', spec.coms_anneal))
+        coms_w_end = float(self.ch3_training_overrides.get('coms_weight_end', spec.coms_weight_end))
+        coms_ratio = float(self.ch3_training_overrides.get('coms_anneal_ratio', spec.coms_anneal_ratio))
         fr_crr_mode = str(self.ch3_training_overrides.get('fr_crr_mode', spec.fr_crr_mode))
         fr_crr_dim = int(self.ch3_training_overrides.get('fr_crr_dim', spec.fr_crr_dim))
         fr_crr_drop = float(self.ch3_training_overrides.get('fr_crr_dropout', spec.fr_crr_dropout))
 
         if o2m_nq < 0 or (o2m_nq and (o2m_k < 2 or o2m_w <= 0)) or inner_ratio <= 0 or coms_w < 0:
             raise ValueError('Invalid O2M, Inner-MPDIoU, or COMS parameters')
+        if coms_mode not in ('v1', 'v2'):
+            raise ValueError(f'Invalid COMS mode: {coms_mode}')
+        if coms_anneal and (coms_w_end < 0 or coms_w_end > coms_w or not (0.0 < coms_ratio <= 1.0)):
+            raise ValueError('Invalid COMS annealing parameters')
         if fr_crr_mode not in ('off', 'center_ring', 'avg') or fr_crr_dim <= 0 or not (0.0 <= fr_crr_drop < 1.0):
             raise ValueError('Invalid FR-CRR parameters')
         if o2m_anneal and (o2m_w_end < 0 or o2m_w_end > o2m_w or not (0.0 < o2m_ratio <= 1.0)):
             raise ValueError('Invalid O2M annealing parameters')
-        model.model[-1].configure_o2m(o2m_nq, shared=spec.o2m_shared)
+        model.model[-1].configure_o2m(o2m_nq, shared=spec.o2m_shared, align_bias=o2m_align_bias)
         model.model[-1].o2m_active = True
-        model.model[-1].configure_coms(coms_w > 0.0)
+        model.model[-1].configure_coms(coms_w > 0.0, mode=coms_mode)
         model.model[-1].configure_fr_crr(mode=fr_crr_mode, bottleneck_dim=fr_crr_dim, dropout=fr_crr_drop)
         model.ch3_variant = self.ch3_variant
         model.ch3_o2m_k = o2m_k
@@ -170,10 +201,16 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         model.ch3_o2m_weight_end = o2m_w_end
         model.ch3_o2m_anneal = o2m_anneal
         model.ch3_o2m_anneal_ratio = o2m_ratio
+        model.ch3_o2m_align_bias = o2m_align_bias
         model.ch3_loss_cls = loss_cls
         model.ch3_loss_iou = loss_iou
         model.ch3_inner_ratio = inner_ratio
         model.ch3_coms_weight = coms_w
+        model.ch3_coms_mode = coms_mode
+        model.ch3_coms_anneal = coms_anneal
+        model.ch3_coms_weight_start = coms_w
+        model.ch3_coms_weight_end = coms_w_end
+        model.ch3_coms_anneal_ratio = coms_ratio
         model.ch3_fr_crr_mode = fr_crr_mode
         model.ch3_fr_crr_dim = fr_crr_dim
         model.ch3_fr_crr_dropout = fr_crr_drop
@@ -193,6 +230,7 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             'o2m_anneal': o2m_anneal,
             'o2m_weight_end': o2m_w_end,
             'o2m_anneal_ratio': o2m_ratio,
+            'o2m_align_bias': o2m_align_bias,
             'loss_cls': loss_cls,
             'loss_iou': loss_iou,
             'inner_ratio': inner_ratio,
@@ -200,6 +238,10 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             'ordinal_weight': spec.ordinal_weight,
             'ordinal_margin': spec.ordinal_margin,
             'coms_weight': coms_w,
+            'coms_mode': coms_mode,
+            'coms_anneal': coms_anneal,
+            'coms_weight_end': coms_w_end,
+            'coms_anneal_ratio': coms_ratio,
             'fr_crr_mode': fr_crr_mode,
             'fr_crr_dim': fr_crr_dim,
             'fr_crr_dropout': fr_crr_drop,
@@ -329,6 +371,9 @@ def main() -> None:
     parser.add_argument('--loss-iou', choices=('giou', 'inner_mpdiou', 'wiou_v3'), default=None)
     parser.add_argument('--inner-ratio', type=float, default=None)
     parser.add_argument('--coms-weight', type=float, default=None)
+    parser.add_argument('--coms-mode', choices=('v1', 'v2'), default=None)
+    parser.add_argument('--coms-weight-end', type=float, default=None)
+    parser.add_argument('--coms-anneal-ratio', type=float, default=None)
     parser.add_argument('--fr-crr-mode', choices=('off', 'center_ring', 'avg'), default=None)
     parser.add_argument('--fr-crr-dim', type=int, default=None)
     parser.add_argument('--fr-crr-dropout', type=float, default=None)
@@ -384,6 +429,12 @@ def main() -> None:
         ch3_overrides['inner_ratio'] = args.inner_ratio
     if args.coms_weight is not None:
         ch3_overrides['coms_weight'] = args.coms_weight
+    if args.coms_mode is not None:
+        ch3_overrides['coms_mode'] = args.coms_mode
+    if args.coms_weight_end is not None:
+        ch3_overrides['coms_weight_end'] = args.coms_weight_end
+    if args.coms_anneal_ratio is not None:
+        ch3_overrides['coms_anneal_ratio'] = args.coms_anneal_ratio
     if args.fr_crr_mode is not None:
         ch3_overrides['fr_crr_mode'] = args.fr_crr_mode
     if args.fr_crr_dim is not None:

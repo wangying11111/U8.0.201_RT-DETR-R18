@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
-from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, CGD, EMA, HiLoAIFI, IASFFM, P4CGF, P4MSC, SPP, SPPF,
+from ultralytics.nn.modules import (AIFI, C1, C2, C3, C3TR, CGD, EMA, HiLoAIFI, IASFFM, P4CGF, P4MSC, P4MSCv2, SPP, SPPF,
                                     BasicBlock, Blocks, Bottleneck, BottleneckCSP, C2f, C3Ghost, C3x, Classify, Concat,
                                     Conv, Conv2, ConvNormLayer, ConvTranspose, Detect, DWConv, DWConvTranspose2d,
                                     DySample, Focus, GhostBottleneck, GhostConv, HGBlock, HGStem, Pose, RepC3, RepConv,
@@ -424,6 +424,7 @@ class RTDETRDetectionModel(DetectionModel):
             ordinal_weight=getattr(self, 'ch3_ordinal_weight', 0.0),
             ordinal_margin=getattr(self, 'ch3_ordinal_margin', 0.5),
             coms_weight=getattr(self, 'ch3_coms_weight', 0.0),
+            coms_mode=getattr(self, 'ch3_coms_mode', 'v1'),
         )
 
     def loss(self, batch, preds=None):
@@ -727,7 +728,7 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             args = [c1, args[0], block_type, *args[2:]]
         elif m in (AIFI, HiLoAIFI):
             args = [ch[f], *args]
-        elif m in (IASFFM, DySample, EMA, P4MSC):
+        elif m in (IASFFM, DySample, EMA, P4MSC, P4MSCv2):
             c1 = ch[f]
             c2 = c1
             args = [c1, *args]

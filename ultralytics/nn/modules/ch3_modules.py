@@ -16,6 +16,9 @@ Includes:
   - P4MSC: P4 Multi-Scale Strip-Context Module for occluded medium-scale targets (40x40 F4),
          combining non-dilated 3x3 + strip (1x7/7x1, 1x11/11x1) depthwise convolutions with spatial
          selective gating and strict zero-initialized residual projection (INT8 DP4A friendly).
+  - P4MSCv2: Decoupled, BN-free, physically scale-aligned (3/5/7) lightweight P4 bypass context module
+         for IA-SFFM synergy (zero BatchNorm2d, LayerNorm2d per-pixel channel normalization, 256->48->256
+         bottleneck with single zero-init expand and uniform-init spatial gate, ~26.8K params, INT8-safe).
   - P4CGF: F4 Cross-Scale Gated Fusion replacing naive Concat([X3_down, Y4]),
          performing bounded channel+spatial gating and zero-initialized cross-branch illumination
          residual injection from calibrated P3/X3_down into Y4 while preserving exact 512ch F4 RepC3 input.
@@ -31,7 +34,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from .conv import Conv
-from .transformer import AIFI
+from .transformer import AIFI, LayerNorm2d
 
 __all__ = (
     'IASFFM',
@@ -40,6 +43,7 @@ __all__ = (
     'CGD',
     'HiLoAIFI',
     'P4MSC',
+    'P4MSCv2',
     'P4CGF',
     'FruitRegionCenterRingRefiner',
 )
@@ -542,6 +546,95 @@ class P4MSC(nn.Module):
 
         ctx = weights[:, 0:1] * b1 + weights[:, 1:2] * b2 + weights[:, 2:3] * b3
         return x + self.res_lambda * self.proj(ctx)
+
+
+class P4MSCv2(nn.Module):
+    """Decoupled, BN-free, physically scale-aligned P4 Multi-Scale Strip-Context Module (P4-MSC-v2).
+
+    Fixes all 4 code/topology defects found when pairing P4-MSC (v1) with P3 IA-SFFM:
+      1. Topology (via YAML): attached strictly as a Decoder-P4 bypass branch (downsample_convs.1 -> F5
+         reads directly from pretrained F4 RepC3, zero F5 cascade perturbation).
+      2. Zero BatchNorm2d: replaces v1's 3 fresh BatchNorm2d(momentum=0.03) layers (which drifted under
+         batch=8 downstream of IA-SFFM and were missed by BaseModel.fuse()) with per-pixel LayerNorm2d
+         (100% batch-independent, invariant to IA-SFFM global affine shifts, pure opset-16/TRT-8.6 ops).
+      3. Physical medium-target scale alignment: uses (3, 5, 7) strip kernels on 40x40 P4 (stride 16 ->
+         48 / 80 / 112 px receptive fields matching 32-96 px medium tomatoes, instead of 176 px k=11
+         which smeared adjacent fruits of different maturity stages).
+      4. Lightweight clean zero-init startup: 256->d->256 bottleneck (~26.8K params for d=48, 3x lighter
+         than v1's 78.6K) with uniform-init spatial gate and single zero-init expand (no res_lambda=0.1
+         double damping).
+    """
+
+    def __init__(
+        self,
+        c1: int = 256,
+        k_mid: int = 5,
+        k_long: int = 7,
+        bottleneck: int = 48,
+    ) -> None:
+        super().__init__()
+        if k_mid % 2 == 0 or k_long % 2 == 0 or k_mid < 3 or k_long < 3:
+            raise ValueError(f'Strip kernels must be odd integers >= 3, got k_mid={k_mid}, k_long={k_long}')
+        if bottleneck <= 0:
+            raise ValueError(f'bottleneck must be positive, got {bottleneck}')
+        self.c1 = int(c1)
+        self.k_mid = int(k_mid)
+        self.k_long = int(k_long)
+        self.bottleneck = int(bottleneck)
+
+        # Per-pixel channel normalization in low-rank subspace (0 BatchNorm2d, batch-size invariant)
+        self.reduce = nn.Conv2d(self.c1, self.bottleneck, kernel_size=1, bias=True)
+        self.norm = LayerNorm2d(self.bottleneck, eps=1e-5)
+        self.act = nn.SiLU(inplace=False)
+
+        # Physically scale-aligned BN-free depthwise strip branches (48 / 80 / 112 px on 640x640 P4)
+        self.dw3 = nn.Conv2d(
+            self.bottleneck, self.bottleneck, kernel_size=3, padding=1, groups=self.bottleneck, bias=True
+        )
+        pm = self.k_mid // 2
+        self.dw_mid = nn.Sequential(
+            nn.Conv2d(
+                self.bottleneck, self.bottleneck, kernel_size=(1, self.k_mid),
+                padding=(0, pm), groups=self.bottleneck, bias=False,
+            ),
+            nn.Conv2d(
+                self.bottleneck, self.bottleneck, kernel_size=(self.k_mid, 1),
+                padding=(pm, 0), groups=self.bottleneck, bias=True,
+            ),
+        )
+        pl = self.k_long // 2
+        self.dw_long = nn.Sequential(
+            nn.Conv2d(
+                self.bottleneck, self.bottleneck, kernel_size=(1, self.k_long),
+                padding=(0, pl), groups=self.bottleneck, bias=False,
+            ),
+            nn.Conv2d(
+                self.bottleneck, self.bottleneck, kernel_size=(self.k_long, 1),
+                padding=(pl, 0), groups=self.bottleneck, bias=True,
+            ),
+        )
+
+        # Zero-init spatial selective gate -> strictly uniform [1/3, 1/3, 1/3] at epoch 0
+        self.gate_conv = nn.Conv2d(2, 3, kernel_size=3, padding=1, bias=True)
+        nn.init.zeros_(self.gate_conv.weight)
+        nn.init.zeros_(self.gate_conv.bias)
+
+        # Single zero-init residual expand -> exact identity at step 0 with full-LR wake-up (no 0.1 damping)
+        self.expand = nn.Conv2d(self.bottleneck, self.c1, kernel_size=1, bias=True)
+        nn.init.zeros_(self.expand.weight)
+        nn.init.zeros_(self.expand.bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        u = self.act(self.norm(self.reduce(x)))
+        b1 = self.act(self.dw3(u))
+        b2 = self.act(self.dw_mid(u))
+        b3 = self.act(self.dw_long(u))
+
+        fused = b1 + b2 + b3
+        desc = torch.cat([fused.mean(dim=1, keepdim=True), fused.amax(dim=1, keepdim=True)], dim=1)
+        weights = self.gate_conv(desc).softmax(dim=1)  # (B, 3, H, W)
+        ctx = weights[:, 0:1] * b1 + weights[:, 1:2] * b2 + weights[:, 2:3] * b3
+        return x + self.expand(ctx)
 
 
 class P4CGF(nn.Module):
