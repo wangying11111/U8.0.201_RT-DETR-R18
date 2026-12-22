@@ -1,0 +1,22 @@
+{
+  "experiment": "r18_dysample_baseline_seed2",
+  "variant": "dysample",
+  "recipe": "baseline",
+  "letterbox": false,
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992",
+  "dataset_manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+  "backbone_lr_mult": 1.0,
+  "code_commit": "01a9d27280f96614599a10ce7e0acbbcdc47e0b3",
+  "pretrained_sha256": "affb57b26437de40c3a25bf1958b23cb3e9bff47570312f5335a0429df460452",
+  "seed": 2,
+  "epochs_completed": 95,
+  "best_epoch": 55,
+  "AP50": 0.8343368032050973,
+  "AP": 0.7055294376884643,
+  "AP_S": 0.3909217372705294,
+  "sodium_AP": 0.5434144991995605,
+  "sodium_ripe_AP": 0.4268972472172928,
+  "ripe_AP": 0.6621617931694325,
+  "immature_bg_fp": 865,
+  "evaluated": "val only"
+}
