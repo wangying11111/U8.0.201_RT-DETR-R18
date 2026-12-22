@@ -1,0 +1,4879 @@
+{
+  "protocol": {
+    "source": "a1f89471a3db9d8020fd9a26c4543a22eafb2d27",
+    "reference": "tomato-official-baselines@428209b6a3d371b1add4a43af66ca3831160c424",
+    "manifest_sha256": "9a80c754648ab0a5b39dcf43c91907fbe28d3dc26d4989dd12a82575e24d3628",
+    "val_gt_sha256": "cce128858f5dd6036b12e23987cc13054f17e616e6572e5c158324d05d21f51d",
+    "images": 385,
+    "boxes": 3582,
+    "split": "val",
+    "conf": 0.001,
+    "maxDets": [
+      1,
+      10,
+      100
+    ],
+    "A": "flattened top 300",
+    "B": "argmax per box then top 300",
+    "post": "YOLOv8m class-aware NMS 0.7 after selection, YOLOv10m one-to-one",
+    "units": "AP and F1 fractions, diff = B minus archive in percentage points",
+    "reference_scripts": {
+      "infer.py": "5f96bacc280b41369ff9321710bea947ecdf4d94a70bac325789206eac595d6c",
+      "score.py": "48aa72c8ddd10ae308ef482497703b8b45f891e5e008fc95c1512f256ac37380"
+    }
+  },
+  "records": [
+    {
+      "name": "r18_tomato_clean_v2_e150_p40_seed0",
+      "sha256": "c16698a3b7ef0987c906228ef05022d57bce6e9f0eb8a034fb50ec8c1f28b8f9",
+      "path": "research_results/02_training_parameters/r18_tomato_clean_v2_e150_p40_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7102224772808633,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "reuse": "U-R18",
+      "fr_calls": 0,
+      "diagnosis": {
+        "A": {
+          "AP": 0.7375393085824432,
+          "AP50": 0.8692697665173594,
+          "AP75": 0.817964385803857,
+          "AP_S": 0.40479411268170196,
+          "AP_M": 0.7690506716857032,
+          "AP_L": 0.8751998619286325,
+          "class": {
+            "immature": 0.742688652108367,
+            "half": 0.7564848045175657,
+            "ripe": 0.713444469121397
+          },
+          "light": {
+            "自然光": 0.7427483206744792,
+            "人工光": 0.791358466395449,
+            "微弱光": 0.8271620980138015,
+            "钠黄光": 0.6259967113596315
+          },
+          "agnostic_M": 0.8048458463854536,
+          "gap": 0.035795174699750465,
+          "best_f1": 0.8117095353133437,
+          "best_f1_thr": 0.500433087348938,
+          "FP_R80": 616,
+          "FP_R80_thr": 0.48904725909233093,
+          "FP_R85": 960,
+          "FP_R85_thr": 0.35549190640449524,
+          "FP_R87": 1204,
+          "FP_R87_thr": 0.2959339916706085
+        },
+        "B": {
+          "AP": 0.7099570269289069,
+          "AP50": 0.8339278470932695,
+          "AP75": 0.7873868655180847,
+          "AP_S": 0.3996075115492214,
+          "AP_M": 0.7355716861806111,
+          "AP_L": 0.764271624200251,
+          "class": {
+            "immature": 0.7408451228392533,
+            "half": 0.7114475374255307,
+            "ripe": 0.6775784205219366
+          },
+          "light": {
+            "自然光": 0.7137434905894302,
+            "人工光": 0.760662239941076,
+            "微弱光": 0.8130103355961819,
+            "钠黄光": 0.5851839686188735
+          },
+          "agnostic_M": 0.8081013169681781,
+          "gap": 0.07252963078756702,
+          "best_f1": 0.8115198175078414,
+          "best_f1_thr": 0.500433087348938,
+          "FP_R80": 624,
+          "FP_R80_thr": 0.48016899824142456,
+          "FP_R85": 1034,
+          "FP_R85_thr": 0.3214459717273712,
+          "FP_R87": 1416,
+          "FP_R87_thr": 0.24255874752998352
+        }
+      },
+      "diff": -0.026545035195635336,
+      "seed": 0,
+      "label": "R18·0",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": 0.0,
+          "vs_IA": -0.09697531081891952,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.0,
+          "vs_IA": -0.4573868193903081,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_tomato_clean_v2_e150_p40_seed1",
+      "sha256": "f1da6107118db47b3b0c5af1e44938ca8ff294d6e7851567004b884caa7960a6",
+      "path": "research_results/02_training_parameters/r18_tomato_clean_v2_e150_p40_seed1/best.pt",
+      "size": 640,
+      "archive": 0.7026585592173169,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.702683821638343,
+          "AP50": 0.8277671881688534,
+          "AP75": 0.7847388234082872,
+          "AP_S": 0.41026849217593275,
+          "AP_M": 0.728907011159868,
+          "AP_L": 0.6227277926821372,
+          "class": {
+            "immature": 0.7341378643663159,
+            "half": 0.7074232870339894,
+            "ripe": 0.6664903135147235
+          },
+          "light": {
+            "自然光": 0.709681877217749,
+            "人工光": 0.7643926909270352,
+            "微弱光": 0.7957185424633048,
+            "钠黄光": 0.5636239695818231
+          },
+          "agnostic_M": 0.8022514737502051,
+          "gap": 0.07334446259033711,
+          "best_f1": 0.8085045662100457,
+          "best_f1_thr": 0.5473552942276001,
+          "FP_R80": 659,
+          "FP_R80_thr": 0.5177422761917114,
+          "FP_R85": 1208,
+          "FP_R85_thr": 0.3349030613899231,
+          "FP_R87": 1652,
+          "FP_R87_thr": 0.24939772486686707
+        },
+        "A": {
+          "AP": 0.7303023967371401,
+          "AP50": 0.8638897696715211,
+          "AP75": 0.8154196867407006,
+          "AP_S": 0.41826213073003127,
+          "AP_M": 0.7644056116291023,
+          "AP_L": 0.693054285041123,
+          "class": {
+            "immature": 0.7379718485851119,
+            "half": 0.7491349904116118,
+            "ripe": 0.7038003512146966
+          },
+          "light": {
+            "自然光": 0.7357479339202978,
+            "人工光": 0.78715404324603,
+            "微弱光": 0.814315759715883,
+            "钠黄光": 0.6308086262823857
+          },
+          "agnostic_M": 0.7983013133618014,
+          "gap": 0.03389570173269918,
+          "best_f1": 0.808662202592962,
+          "best_f1_thr": 0.5473552942276001,
+          "FP_R80": 651,
+          "FP_R80_thr": 0.5234754085540771,
+          "FP_R85": 1125,
+          "FP_R85_thr": 0.372579962015152,
+          "FP_R87": 1469,
+          "FP_R87_thr": 0.3005066514015198
+        }
+      },
+      "diff": 0.0025262421026073234,
+      "seed": 1,
+      "label": "R18·1",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.7236911845302956,
+          "vs_IA": -0.8206664953492151,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.7273205290563851,
+          "vs_IA": -1.1847073484466932,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_baseline_seed2_seed2",
+      "sha256": "265e4ed0be4d9090b3e2febea3ec366087589d34013162361599d7058d9ede5d",
+      "path": "research_results/02_training_parameters/baseline_study/r18_baseline_seed2_seed2/best.pt",
+      "size": 640,
+      "archive": 0.7048746717293902,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7049852604665909,
+          "AP50": 0.8381048807635891,
+          "AP75": 0.7879071144133656,
+          "AP_S": 0.4121517191031835,
+          "AP_M": 0.7271873019896863,
+          "AP_L": 0.7108800197971016,
+          "class": {
+            "immature": 0.7384282708805524,
+            "half": 0.706566347954242,
+            "ripe": 0.6699611625649784
+          },
+          "light": {
+            "自然光": 0.7104574644236138,
+            "人工光": 0.758809473840342,
+            "微弱光": 0.8051121175713069,
+            "钠黄光": 0.5680604655778094
+          },
+          "agnostic_M": 0.8013648065554227,
+          "gap": 0.07417750456573646,
+          "best_f1": 0.8170852845182346,
+          "best_f1_thr": 0.5186711549758911,
+          "FP_R80": 578,
+          "FP_R80_thr": 0.5246065258979797,
+          "FP_R85": 913,
+          "FP_R85_thr": 0.39595478773117065,
+          "FP_R87": 1233,
+          "FP_R87_thr": 0.32297754287719727
+        },
+        "A": {
+          "AP": 0.7315263476881879,
+          "AP50": 0.8733056122847469,
+          "AP75": 0.8181922799746443,
+          "AP_S": 0.41714057334058463,
+          "AP_M": 0.76151458118769,
+          "AP_L": 0.7989069885519893,
+          "class": {
+            "immature": 0.7418439340499975,
+            "half": 0.7434062656163498,
+            "ripe": 0.7093288433982167
+          },
+          "light": {
+            "自然光": 0.7359007713366537,
+            "人工光": 0.7905191530652549,
+            "微弱光": 0.808592117610763,
+            "钠黄光": 0.6144431431038948
+          },
+          "agnostic_M": 0.7987162177478188,
+          "gap": 0.03720163656012876,
+          "best_f1": 0.8173169722873292,
+          "best_f1_thr": 0.46483325958251953,
+          "FP_R80": 582,
+          "FP_R80_thr": 0.526638388633728,
+          "FP_R85": 896,
+          "FP_R85_thr": 0.4101618528366089,
+          "FP_R87": 1102,
+          "FP_R87_thr": 0.35989752411842346
+        }
+      },
+      "diff": 0.011058873720071194,
+      "seed": 2,
+      "label": "R18·2",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.6012960894255315,
+          "vs_IA": -0.698271400244451,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.4971766462315941,
+          "vs_IA": -0.9545634656219022,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_baseline_hsv_zero_seed0",
+      "sha256": "817c0456a355f84111d10e34e0727eeaacc0f0756327c886523069c4caf43f63",
+      "path": "research_results/02_training_parameters/baseline_study/r18_baseline_hsv_zero_seed0/best.pt",
+      "size": 640,
+      "archive": 0.711077707314611,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7110712442105004,
+          "AP50": 0.842676968806005,
+          "AP75": 0.7927359086476341,
+          "AP_S": 0.4061437329889591,
+          "AP_M": 0.7377798175279434,
+          "AP_L": 0.75544745692801,
+          "class": {
+            "immature": 0.7402792062679867,
+            "half": 0.72080518641142,
+            "ripe": 0.6721293399520945
+          },
+          "light": {
+            "自然光": 0.7170540054381802,
+            "人工光": 0.75106746398589,
+            "微弱光": 0.8037179889968501,
+            "钠黄光": 0.5982654378359659
+          },
+          "agnostic_M": 0.8056656774702438,
+          "gap": 0.06788585994230034,
+          "best_f1": 0.8225108225108224,
+          "best_f1_thr": 0.46691298484802246,
+          "FP_R80": 542,
+          "FP_R80_thr": 0.5203718543052673,
+          "FP_R85": 899,
+          "FP_R85_thr": 0.368966668844223,
+          "FP_R87": 1175,
+          "FP_R87_thr": 0.3084198534488678
+        },
+        "A": {
+          "AP": 0.7342155325256406,
+          "AP50": 0.8739637742612588,
+          "AP75": 0.8193524142115552,
+          "AP_S": 0.4147821691564332,
+          "AP_M": 0.7681378281483776,
+          "AP_L": 0.7519908224837125,
+          "class": {
+            "immature": 0.7446774100748104,
+            "half": 0.7522572283127925,
+            "ripe": 0.705711959189319
+          },
+          "light": {
+            "自然光": 0.7400340950631112,
+            "人工光": 0.7811085872064368,
+            "微弱光": 0.8141472935665122,
+            "钠黄光": 0.628445749868253
+          },
+          "agnostic_M": 0.802875099416683,
+          "gap": 0.03473727126830539,
+          "best_f1": 0.8215975507932091,
+          "best_f1_thr": 0.46691298484802246,
+          "FP_R80": 549,
+          "FP_R80_thr": 0.5229676365852356,
+          "FP_R85": 870,
+          "FP_R85_thr": 0.3865441381931305,
+          "FP_R87": 1092,
+          "FP_R87_thr": 0.33622780442237854
+        }
+      },
+      "diff": -0.000646310411056561,
+      "seed": 0,
+      "label": "HSV-zero",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.3323776056802501,
+          "vs_IA": -0.4293529164991696,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.1114217281593568,
+          "vs_IA": -0.3459650912309513,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_baseline_seed0",
+      "sha256": "f9f8ac56d5e8e463b524446239be813a556cd05ee5d1a20decf81a17e8689a99",
+      "path": "research_results/ch3/r18_iasffm_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7144998476934775,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "reuse": "IA-SFFM",
+      "fr_calls": 0,
+      "diagnosis": {
+        "A": {
+          "AP": 0.7385090616906324,
+          "AP50": 0.874606006491517,
+          "AP75": 0.8211196275783348,
+          "AP_S": 0.4455894811179339,
+          "AP_M": 0.7674816062421381,
+          "AP_L": 0.7661847024641154,
+          "class": {
+            "immature": 0.745189312810661,
+            "half": 0.7550703199563686,
+            "ripe": 0.7152675523048674
+          },
+          "light": {
+            "自然光": 0.7450339180494855,
+            "人工光": 0.7961708467965133,
+            "微弱光": 0.8084475153443412,
+            "钠黄光": 0.6447084015484259
+          },
+          "agnostic_M": 0.8024018610441846,
+          "gap": 0.034920254802046524,
+          "best_f1": 0.8220108695652173,
+          "best_f1_thr": 0.46328404545783997,
+          "FP_R80": 569,
+          "FP_R80_thr": 0.558630645275116,
+          "FP_R85": 807,
+          "FP_R85_thr": 0.44319504499435425,
+          "FP_R87": 1034,
+          "FP_R87_thr": 0.38367143273353577
+        },
+        "B": {
+          "AP": 0.71453089512281,
+          "AP50": 0.8435504625680182,
+          "AP75": 0.7944441038160575,
+          "AP_S": 0.4426568325828331,
+          "AP_M": 0.7370492651372142,
+          "AP_L": 0.6669521516160899,
+          "class": {
+            "immature": 0.7419936634355261,
+            "half": 0.7266437400886467,
+            "ripe": 0.6749552818442567
+          },
+          "light": {
+            "自然光": 0.7222669646482511,
+            "人工光": 0.7711872253165106,
+            "微弱光": 0.7868791031945837,
+            "钠黄光": 0.6026765617902922
+          },
+          "agnostic_M": 0.8055898228980928,
+          "gap": 0.06854055776087853,
+          "best_f1": 0.821550663202516,
+          "best_f1_thr": 0.46328404545783997,
+          "FP_R80": 568,
+          "FP_R80_thr": 0.5531396865844727,
+          "FP_R85": 818,
+          "FP_R85_thr": 0.42739084362983704,
+          "FP_R87": 1146,
+          "FP_R87_thr": 0.34137704968452454
+        }
+      },
+      "diff": 0.0031047429332464738,
+      "seed": 0,
+      "label": "IA-SFFM·0",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": 0.09697531081891952,
+          "vs_IA": 0.0,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.4573868193903081,
+          "vs_IA": 0.0,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_baseline_seed1",
+      "sha256": "53902b2e9021470b484690520f5c159ef6bd3026479ed8fcfd59d0b1b8cd3a8c",
+      "path": "research_results/ch3/r18_iasffm_baseline_seed1/best.pt",
+      "size": 640,
+      "archive": 0.7115631082120379,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7114602868185685,
+          "AP50": 0.838227467559995,
+          "AP75": 0.7918966096749863,
+          "AP_S": 0.4213373338782126,
+          "AP_M": 0.7329262042955949,
+          "AP_L": 0.7736253041590654,
+          "class": {
+            "immature": 0.7465535928244941,
+            "half": 0.7310175794117632,
+            "ripe": 0.6568096882194487
+          },
+          "light": {
+            "自然光": 0.7225727402858133,
+            "人工光": 0.758083444879233,
+            "微弱光": 0.8098306531303706,
+            "钠黄光": 0.5658716710497215
+          },
+          "agnostic_M": 0.8070081344763851,
+          "gap": 0.07408193018079023,
+          "best_f1": 0.812769116555308,
+          "best_f1_thr": 0.6438966393470764,
+          "FP_R80": 621,
+          "FP_R80_thr": 0.5268673896789551,
+          "FP_R85": 1015,
+          "FP_R85_thr": 0.36225825548171997,
+          "FP_R87": 1363,
+          "FP_R87_thr": 0.2799812853336334
+        },
+        "A": {
+          "AP": 0.7407229339464548,
+          "AP50": 0.8754483069391161,
+          "AP75": 0.8246965575947829,
+          "AP_S": 0.4281832283399042,
+          "AP_M": 0.771174453293698,
+          "AP_L": 0.8784724396730726,
+          "class": {
+            "immature": 0.7504899722253532,
+            "half": 0.7641351593580958,
+            "ripe": 0.7075436702559156
+          },
+          "light": {
+            "自然光": 0.7492574560449408,
+            "人工光": 0.7878045643418725,
+            "微弱光": 0.8188401472917122,
+            "钠黄光": 0.6318690401006613
+          },
+          "agnostic_M": 0.803063107408232,
+          "gap": 0.0318886541145339,
+          "best_f1": 0.8133556859457949,
+          "best_f1_thr": 0.502826988697052,
+          "FP_R80": 611,
+          "FP_R80_thr": 0.5345862507820129,
+          "FP_R85": 961,
+          "FP_R85_thr": 0.38976848125457764,
+          "FP_R87": 1207,
+          "FP_R87_thr": 0.32788652181625366
+        }
+      },
+      "diff": -0.01028213934693989,
+      "seed": 1,
+      "label": "IA-SFFM·1",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": 0.3183625364011675,
+          "vs_IA": 0.221387225582248,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.15032598896615923,
+          "vs_IA": -0.3070608304241489,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_baseline_seed2",
+      "sha256": "81170e7e77423472bf082aab2886856992ae99c788e31266d6263857fe06ccf3",
+      "path": "research_results/ch3/r18_iasffm_baseline_seed2/best.pt",
+      "size": 640,
+      "archive": 0.7106406925792792,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7106489159737884,
+          "AP50": 0.8376240304012866,
+          "AP75": 0.7923891066750623,
+          "AP_S": 0.419133555906157,
+          "AP_M": 0.7385072222763549,
+          "AP_L": 0.5922150161925067,
+          "class": {
+            "immature": 0.7367069557844366,
+            "half": 0.7222006143483624,
+            "ripe": 0.6730391777885661
+          },
+          "light": {
+            "自然光": 0.7299709843519636,
+            "人工光": 0.7588933056926108,
+            "微弱光": 0.7880692435910049,
+            "钠黄光": 0.541024833223739
+          },
+          "agnostic_M": 0.8060257090221965,
+          "gap": 0.0675184867458416,
+          "best_f1": 0.8075385494003426,
+          "best_f1_thr": 0.5044528245925903,
+          "FP_R80": 659,
+          "FP_R80_thr": 0.4735836088657379,
+          "FP_R85": 1135,
+          "FP_R85_thr": 0.3171735405921936,
+          "FP_R87": 1518,
+          "FP_R87_thr": 0.24280163645744324
+        },
+        "A": {
+          "AP": 0.7386492305228419,
+          "AP50": 0.8741506071754803,
+          "AP75": 0.8249779995144779,
+          "AP_S": 0.4265967806454742,
+          "AP_M": 0.7710543985660715,
+          "AP_L": 0.7165904415843466,
+          "class": {
+            "immature": 0.7393574763339072,
+            "half": 0.7560407124579013,
+            "ripe": 0.7205495027767168
+          },
+          "light": {
+            "自然光": 0.7527589919574245,
+            "人工光": 0.7924633576177539,
+            "微弱光": 0.7964245320158571,
+            "钠黄光": 0.6021874191076032
+          },
+          "agnostic_M": 0.8022424795339097,
+          "gap": 0.031188080967838205,
+          "best_f1": 0.8087043094865595,
+          "best_f1_thr": 0.5044528245925903,
+          "FP_R80": 652,
+          "FP_R80_thr": 0.48671233654022217,
+          "FP_R85": 1038,
+          "FP_R85_thr": 0.3521730899810791,
+          "FP_R87": 1317,
+          "FP_R87_thr": 0.2912982106208801
+        }
+      },
+      "diff": 0.0008223394509232484,
+      "seed": 2,
+      "label": "IA-SFFM·2",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": 0.11099219403988059,
+          "vs_IA": 0.014016883220961063,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.06918890448815773,
+          "vs_IA": -0.3881979149021504,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_magnitude_baseline_seed0",
+      "sha256": "4a157d6f31b7e095bd93391e0b396b5f80898ebea74eebd151fcc83ccf175b12",
+      "path": "research_results/ch3/r18_iasffm_magnitude_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7068338222852536,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7070018451596739,
+          "AP50": 0.832168170650869,
+          "AP75": 0.7831054792888682,
+          "AP_S": 0.39512537261849584,
+          "AP_M": 0.7335319380347177,
+          "AP_L": 0.5445012658625753,
+          "class": {
+            "immature": 0.7440695069325955,
+            "half": 0.7111394930589595,
+            "ripe": 0.6657965354874665
+          },
+          "light": {
+            "自然光": 0.7150918131840516,
+            "人工光": 0.7642251336882232,
+            "微弱光": 0.7904933350823039,
+            "钠黄光": 0.5706587309856748
+          },
+          "agnostic_M": 0.8052097161133298,
+          "gap": 0.07167777807861209,
+          "best_f1": 0.8112244897959184,
+          "best_f1_thr": 0.45784467458724976,
+          "FP_R80": 628,
+          "FP_R80_thr": 0.4503311216831207,
+          "FP_R85": 1064,
+          "FP_R85_thr": 0.2870500385761261,
+          "FP_R87": 1323,
+          "FP_R87_thr": 0.23323504626750946
+        },
+        "A": {
+          "AP": 0.7344711388071542,
+          "AP50": 0.8681380861544494,
+          "AP75": 0.8137561217366618,
+          "AP_S": 0.4028852567129209,
+          "AP_M": 0.7671256125406813,
+          "AP_L": 0.7437319663021827,
+          "class": {
+            "immature": 0.7447942480153797,
+            "half": 0.7524678256883505,
+            "ripe": 0.7061513427177325
+          },
+          "light": {
+            "自然光": 0.7425991648693951,
+            "人工光": 0.7939088375200565,
+            "微弱光": 0.8047588918610743,
+            "钠黄光": 0.6201845952154093
+          },
+          "agnostic_M": 0.8019176679231793,
+          "gap": 0.034792055382497966,
+          "best_f1": 0.8106734434561627,
+          "best_f1_thr": 0.45864060521125793,
+          "FP_R80": 626,
+          "FP_R80_thr": 0.4614875018596649,
+          "FP_R85": 1033,
+          "FP_R85_thr": 0.3103373646736145,
+          "FP_R87": 1287,
+          "FP_R87_thr": 0.25835445523262024
+        }
+      },
+      "diff": 0.016802287442030384,
+      "seed": 0,
+      "label": "IA 高频幅值",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.3068169775288965,
+          "vs_IA": -0.403792288347816,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.2955181769232951,
+          "vs_IA": -0.7529049963136032,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_fr_crr_baseline_seed0",
+      "sha256": "6008e77df27ab2bd76ef3896581b36cb0ff46fde9e9ca8be2ce921d3134a8daa",
+      "path": "research_results/ch3/r18_fr_crr_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7099518944272679,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "FruitRegionCenterRingRefiner",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 97,
+      "diagnosis": {
+        "B": {
+          "AP": 0.709983272129499,
+          "AP50": 0.8355089735051292,
+          "AP75": 0.7851072863218934,
+          "AP_S": 0.40555849482394396,
+          "AP_M": 0.7332932009469317,
+          "AP_L": 0.8216584597259077,
+          "class": {
+            "immature": 0.7399403841620933,
+            "half": 0.7250473808001819,
+            "ripe": 0.6649620514262216
+          },
+          "light": {
+            "自然光": 0.7149070010688162,
+            "人工光": 0.7602363595076342,
+            "微弱光": 0.8063991175046357,
+            "钠黄光": 0.5820645873200675
+          },
+          "agnostic_M": 0.8100921649282601,
+          "gap": 0.07679896398132835,
+          "best_f1": 0.8149682408174538,
+          "best_f1_thr": 0.3871455490589142,
+          "FP_R80": 602,
+          "FP_R80_thr": 0.4498487114906311,
+          "FP_R85": 1000,
+          "FP_R85_thr": 0.30190759897232056,
+          "FP_R87": 1355,
+          "FP_R87_thr": 0.22916069626808167
+        },
+        "A": {
+          "AP": 0.7372334032888582,
+          "AP50": 0.8713737901829763,
+          "AP75": 0.8162669235317922,
+          "AP_S": 0.41292705894385207,
+          "AP_M": 0.7676203570715596,
+          "AP_L": 0.7958198121715777,
+          "class": {
+            "immature": 0.7448661011178245,
+            "half": 0.7586832278197397,
+            "ripe": 0.7081508809290105
+          },
+          "light": {
+            "自然光": 0.7385889223992858,
+            "人工光": 0.796625465436192,
+            "微弱光": 0.8184481487073825,
+            "钠黄光": 0.6368511620532601
+          },
+          "agnostic_M": 0.804569961182535,
+          "gap": 0.036949604110975365,
+          "best_f1": 0.8162256469904042,
+          "best_f1_thr": 0.5196373462677002,
+          "FP_R80": 596,
+          "FP_R80_thr": 0.4649108648300171,
+          "FP_R85": 907,
+          "FP_R85_thr": 0.3395269811153412,
+          "FP_R87": 1152,
+          "FP_R87_thr": 0.28613224625587463
+        }
+      },
+      "diff": 0.0031377702231050186,
+      "seed": 0,
+      "label": "FR-CRR",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.03059052935849138,
+          "vs_IA": -0.1275658401774109,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.002624520059214319,
+          "vs_IA": -0.4547622993310938,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_dysample_baseline_seed0",
+      "sha256": "fe1df7e570d223220e3e7ac1566dc33551964fc819bd452dd7f521cbbbcef9c5",
+      "path": "research_results/ch3/r18_dysample_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7148973545547315,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "DySample",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7150202342778426,
+          "AP50": 0.8435895920096339,
+          "AP75": 0.7968544472245497,
+          "AP_S": 0.4281448741073018,
+          "AP_M": 0.7413962851429322,
+          "AP_L": 0.657889148283961,
+          "class": {
+            "immature": 0.7371119342992014,
+            "half": 0.7276788556356426,
+            "ripe": 0.680269912898684
+          },
+          "light": {
+            "自然光": 0.7293199147842401,
+            "人工光": 0.7563851870497864,
+            "微弱光": 0.8152392504589635,
+            "钠黄光": 0.5770040848310323
+          },
+          "agnostic_M": 0.8080360044362865,
+          "gap": 0.06663971929335433,
+          "best_f1": 0.8217821782178217,
+          "best_f1_thr": 0.5430899858474731,
+          "FP_R80": 546,
+          "FP_R80_thr": 0.564725399017334,
+          "FP_R85": 959,
+          "FP_R85_thr": 0.40253573656082153,
+          "FP_R87": 1307,
+          "FP_R87_thr": 0.3206656277179718
+        },
+        "A": {
+          "AP": 0.7418968562062552,
+          "AP50": 0.8790709996595658,
+          "AP75": 0.8275359617888784,
+          "AP_S": 0.4351140154169593,
+          "AP_M": 0.7734714588124071,
+          "AP_L": 0.7660716591419926,
+          "class": {
+            "immature": 0.745116860212426,
+            "half": 0.7608830317632094,
+            "ripe": 0.7196906766431298
+          },
+          "light": {
+            "自然光": 0.7540183352123108,
+            "人工光": 0.7907816402371936,
+            "微弱光": 0.8198405508680228,
+            "钠黄光": 0.6263614169264682
+          },
+          "agnostic_M": 0.8046644611199115,
+          "gap": 0.031193002307504436,
+          "best_f1": 0.8220530174844896,
+          "best_f1_thr": 0.5429854393005371,
+          "FP_R80": 551,
+          "FP_R80_thr": 0.5684703588485718,
+          "FP_R85": 905,
+          "FP_R85_thr": 0.4296279549598694,
+          "FP_R87": 1142,
+          "FP_R87_thr": 0.36819928884506226
+        }
+      },
+      "diff": 0.012287972311109119,
+      "seed": 0,
+      "label": "DySample",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": 0.43575476238120814,
+          "vs_IA": 0.3387794515622886,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.5063207348935634,
+          "vs_IA": 0.04893391550325532,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_ema_baseline_seed0",
+      "sha256": "3a0661f9262ed5976612509a1db0331b9f56aca0da0bcdefbf14e535611d73e8",
+      "path": "research_results/ch3/r18_ema_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.709085732972605,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "EMA",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "GroupNorm",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Softmax",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7094399363667362,
+          "AP50": 0.835135170536178,
+          "AP75": 0.7896021463186124,
+          "AP_S": 0.4044878735888171,
+          "AP_M": 0.7364105924692743,
+          "AP_L": 0.5804874143641688,
+          "class": {
+            "immature": 0.7439666265194361,
+            "half": 0.711219412222948,
+            "ripe": 0.6731337703578244
+          },
+          "light": {
+            "自然光": 0.7124759349112524,
+            "人工光": 0.7682156908410434,
+            "微弱光": 0.816519420181292,
+            "钠黄光": 0.5733205193405817
+          },
+          "agnostic_M": 0.8067153225770115,
+          "gap": 0.07030473010773719,
+          "best_f1": 0.812589005981202,
+          "best_f1_thr": 0.5318701863288879,
+          "FP_R80": 620,
+          "FP_R80_thr": 0.5143720507621765,
+          "FP_R85": 992,
+          "FP_R85_thr": 0.35370633006095886,
+          "FP_R87": 1322,
+          "FP_R87_thr": 0.27575793862342834
+        },
+        "A": {
+          "AP": 0.7327444033280494,
+          "AP50": 0.8653193077791541,
+          "AP75": 0.8160026561506565,
+          "AP_S": 0.4137122017600572,
+          "AP_M": 0.7656555948749185,
+          "AP_L": 0.7336769560086215,
+          "class": {
+            "immature": 0.7476223710478467,
+            "half": 0.7428845370905395,
+            "ripe": 0.7077263018457615
+          },
+          "light": {
+            "自然光": 0.7357529220252491,
+            "人工光": 0.7907998859540096,
+            "微弱光": 0.8196292253809575,
+            "钠黄光": 0.6219969536172592
+          },
+          "agnostic_M": 0.8033838115238379,
+          "gap": 0.037728216648919344,
+          "best_f1": 0.8125177809388335,
+          "best_f1_thr": 0.5318701863288879,
+          "FP_R80": 615,
+          "FP_R80_thr": 0.5194668173789978,
+          "FP_R85": 964,
+          "FP_R85_thr": 0.3780190646648407,
+          "FP_R87": 1215,
+          "FP_R87_thr": 0.31470048427581787
+        }
+      },
+      "diff": 0.03542033941311695,
+      "seed": 0,
+      "label": "EMA",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.4794905254393882,
+          "vs_IA": -0.5764658362583077,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.051709056217063676,
+          "vs_IA": -0.5090958756073718,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_cgd_baseline_seed0",
+      "sha256": "a96633c7f2ac56181589ca3b1682f2b8f8a98db9337db2f5c41c5ffc5f145120",
+      "path": "research_results/ch3/r18_cgd_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7070024597902007,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "CGD",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7069325538055252,
+          "AP50": 0.8422024292538133,
+          "AP75": 0.7932227516060112,
+          "AP_S": 0.4183570259517829,
+          "AP_M": 0.7311954441228381,
+          "AP_L": 0.7865423490096329,
+          "class": {
+            "immature": 0.7327726064766986,
+            "half": 0.710149845457134,
+            "ripe": 0.6778752094827433
+          },
+          "light": {
+            "自然光": 0.7049144701040322,
+            "人工光": 0.7692003248641397,
+            "微弱光": 0.7992041614188946,
+            "钠黄光": 0.5767681137615348
+          },
+          "agnostic_M": 0.8014004131105069,
+          "gap": 0.07020496898766881,
+          "best_f1": 0.8222722159730035,
+          "best_f1_thr": 0.45723944902420044,
+          "FP_R80": 540,
+          "FP_R80_thr": 0.4897991716861725,
+          "FP_R85": 926,
+          "FP_R85_thr": 0.34274935722351074,
+          "FP_R87": 1152,
+          "FP_R87_thr": 0.28630179166793823
+        },
+        "A": {
+          "AP": 0.73298582719801,
+          "AP50": 0.8756716122198762,
+          "AP75": 0.8234894175257397,
+          "AP_S": 0.42351266297182627,
+          "AP_M": 0.7616936014678122,
+          "AP_L": 0.8075477099769837,
+          "class": {
+            "immature": 0.7372851636105487,
+            "half": 0.7451580599949478,
+            "ripe": 0.7165142579885336
+          },
+          "light": {
+            "自然光": 0.7296955343443159,
+            "人工光": 0.7917028235231081,
+            "微弱光": 0.8109157130650463,
+            "钠黄光": 0.6395903487290846
+          },
+          "agnostic_M": 0.7971510902677219,
+          "gap": 0.03545748879990973,
+          "best_f1": 0.8233650083845724,
+          "best_f1_thr": 0.45723944902420044,
+          "FP_R80": 533,
+          "FP_R80_thr": 0.5006306171417236,
+          "FP_R85": 866,
+          "FP_R85_thr": 0.37005260586738586,
+          "FP_R87": 1081,
+          "FP_R87_thr": 0.31998762488365173
+        }
+      },
+      "diff": -0.006990598467548903,
+      "seed": 0,
+      "label": "CGD",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.4553481384433127,
+          "vs_IA": -0.5523234492622322,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.3024473123381597,
+          "vs_IA": -0.7598341317284678,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_p4_msc_baseline_seed0",
+      "sha256": "fdfbfa0a3ee7d489b6a0d52278271a016c2fec37323129bd79a631e390d321d0",
+      "path": "research_results/ch3/r18_p4_msc_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.712616006171549,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "P4MSC",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7124969052821543,
+          "AP50": 0.8432857281199702,
+          "AP75": 0.7923057951781284,
+          "AP_S": 0.424085693328412,
+          "AP_M": 0.7348427335562897,
+          "AP_L": 0.6578409875735376,
+          "class": {
+            "immature": 0.738943127239745,
+            "half": 0.725171889327481,
+            "ripe": 0.6733756992792368
+          },
+          "light": {
+            "自然光": 0.7179332510782851,
+            "人工光": 0.7518915975570517,
+            "微弱光": 0.7913598788509847,
+            "钠黄光": 0.6186429646585697
+          },
+          "agnostic_M": 0.8035924121373272,
+          "gap": 0.06874967858103753,
+          "best_f1": 0.8225783167316297,
+          "best_f1_thr": 0.5629676580429077,
+          "FP_R80": 528,
+          "FP_R80_thr": 0.547892153263092,
+          "FP_R85": 904,
+          "FP_R85_thr": 0.39824995398521423,
+          "FP_R87": 1178,
+          "FP_R87_thr": 0.3266197741031647
+        },
+        "A": {
+          "AP": 0.7332757844523293,
+          "AP50": 0.8704892845378637,
+          "AP75": 0.8158176269523535,
+          "AP_S": 0.42650552281592596,
+          "AP_M": 0.7634336730018388,
+          "AP_L": 0.8329685114332245,
+          "class": {
+            "immature": 0.7421704038409452,
+            "half": 0.7496170326080825,
+            "ripe": 0.7080399169079602
+          },
+          "light": {
+            "自然光": 0.7387128959570456,
+            "人工光": 0.7785945818083084,
+            "微弱光": 0.8075468957638765,
+            "钠黄光": 0.6523711203634299
+          },
+          "agnostic_M": 0.800859385451794,
+          "gap": 0.037425712449955184,
+          "best_f1": 0.8224945926459987,
+          "best_f1_thr": 0.5629676580429077,
+          "FP_R80": 528,
+          "FP_R80_thr": 0.5510481595993042,
+          "FP_R85": 892,
+          "FP_R85_thr": 0.412447988986969,
+          "FP_R87": 1122,
+          "FP_R87_thr": 0.35341429710388184
+        }
+      },
+      "diff": -0.011910088939470764,
+      "seed": 0,
+      "label": "P4-MSC",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.4263524130113865,
+          "vs_IA": -0.523327723830306,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.253987835324736,
+          "vs_IA": -0.2033989840655721,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_p4_cgf_baseline_seed0",
+      "sha256": "d98b759c2987f4727426225aa871826caa3ec320cf3ca0c8cd4e1448d14e0ffa",
+      "path": "research_results/ch3/r18_p4_cgf_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7080562051364122,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "P4CGF",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.708415641820592,
+          "AP50": 0.83762764258731,
+          "AP75": 0.7884121408088193,
+          "AP_S": 0.4098169735159667,
+          "AP_M": 0.7339681870478905,
+          "AP_L": 0.7342934211964834,
+          "class": {
+            "immature": 0.7341319622903965,
+            "half": 0.7145104523736509,
+            "ripe": 0.6766045107977289
+          },
+          "light": {
+            "自然光": 0.7196744217245604,
+            "人工光": 0.7600956998452781,
+            "微弱光": 0.798581247485646,
+            "钠黄光": 0.577230632419765
+          },
+          "agnostic_M": 0.8078337022798642,
+          "gap": 0.07386551523197371,
+          "best_f1": 0.8139666383941192,
+          "best_f1_thr": 0.48311087489128113,
+          "FP_R80": 599,
+          "FP_R80_thr": 0.4917849004268646,
+          "FP_R85": 932,
+          "FP_R85_thr": 0.34421342611312866,
+          "FP_R87": 1215,
+          "FP_R87_thr": 0.2756417691707611
+        },
+        "A": {
+          "AP": 0.7333780384714839,
+          "AP50": 0.869432281917569,
+          "AP75": 0.816879453178811,
+          "AP_S": 0.41436883401504904,
+          "AP_M": 0.7633619809005536,
+          "AP_L": 0.7487770110918043,
+          "class": {
+            "immature": 0.7408945816448027,
+            "half": 0.7495036696929575,
+            "ripe": 0.7097358640766914
+          },
+          "light": {
+            "自然光": 0.7440496177274678,
+            "人工光": 0.7905190780212519,
+            "微弱光": 0.8063596734528318,
+            "钠黄光": 0.6166932253968653
+          },
+          "agnostic_M": 0.803572003979362,
+          "gap": 0.04021002307880839,
+          "best_f1": 0.8141770698809012,
+          "best_f1_thr": 0.5262103080749512,
+          "FP_R80": 600,
+          "FP_R80_thr": 0.5037255883216858,
+          "FP_R85": 892,
+          "FP_R85_thr": 0.37339410185813904,
+          "FP_R87": 1115,
+          "FP_R87_thr": 0.3181566298007965
+        }
+      },
+      "diff": 0.03594366841798147,
+      "seed": 0,
+      "label": "P4-CGF",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.41612701109592365,
+          "vs_IA": -0.5131023219148432,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.154138510831487,
+          "vs_IA": -0.6115253302217951,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_hilo_aifi_baseline_seed0",
+      "sha256": "cffd48ff5b8fa1d2c7549fc40f3400c1e3881e46289a273629a4f7c4081a4df7",
+      "path": "research_results/ch3/r18_hilo_aifi_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.6970444740816565,
+      "modules": [
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HiLoAIFI",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.6970603679095283,
+          "AP50": 0.8264787539379396,
+          "AP75": 0.7814667708452323,
+          "AP_S": 0.39858657683835,
+          "AP_M": 0.7210651398027124,
+          "AP_L": 0.6646198006457207,
+          "class": {
+            "immature": 0.7380354838935053,
+            "half": 0.7153244272865793,
+            "ripe": 0.6378211925485002
+          },
+          "light": {
+            "自然光": 0.7043398251895713,
+            "人工光": 0.7435084795880234,
+            "微弱光": 0.800852224566432,
+            "钠黄光": 0.5741362560006052
+          },
+          "agnostic_M": 0.8014729575141072,
+          "gap": 0.08040781771139482,
+          "best_f1": 0.8100221075902726,
+          "best_f1_thr": 0.5660790205001831,
+          "FP_R80": 669,
+          "FP_R80_thr": 0.46301349997520447,
+          "FP_R85": 1111,
+          "FP_R85_thr": 0.31655633449554443,
+          "FP_R87": 1537,
+          "FP_R87_thr": 0.24325619637966156
+        },
+        "A": {
+          "AP": 0.7247545198345203,
+          "AP50": 0.8629131709990288,
+          "AP75": 0.8128316350860143,
+          "AP_S": 0.40299325573275663,
+          "AP_M": 0.7571092122757365,
+          "AP_L": 0.808429845814369,
+          "class": {
+            "immature": 0.7400114149429357,
+            "half": 0.7459651268482445,
+            "ripe": 0.6882870177123804
+          },
+          "light": {
+            "自然光": 0.7288516667786215,
+            "人工光": 0.7807317345929397,
+            "微弱光": 0.8155583785080773,
+            "钠黄光": 0.6259899395804777
+          },
+          "agnostic_M": 0.7977553052035691,
+          "gap": 0.04064609292783261,
+          "best_f1": 0.8104844647327344,
+          "best_f1_thr": 0.5660790205001831,
+          "FP_R80": 658,
+          "FP_R80_thr": 0.46993914246559143,
+          "FP_R85": 1059,
+          "FP_R85_thr": 0.3458666503429413,
+          "FP_R87": 1274,
+          "FP_R87_thr": 0.3001394271850586
+        }
+      },
+      "diff": 0.0015893827871815702,
+      "seed": 0,
+      "label": "HiLo-AIFI",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -1.2784788747922846,
+          "vs_IA": -1.3754541856112041,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -1.2896659019378518,
+          "vs_IA": -1.74705272132816,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_coms_baseline_seed0",
+      "sha256": "07c659a3ca07575cbd79f4781859ca50c807159618383697dde43690a309e577",
+      "path": "research_results/ch3/r18_coms_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7117539599186986,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7120019525738388,
+          "AP50": 0.8386865437965638,
+          "AP75": 0.7926185646821226,
+          "AP_S": 0.39636848529674934,
+          "AP_M": 0.738931976083807,
+          "AP_L": 0.7062120742881363,
+          "class": {
+            "immature": 0.7414940648980666,
+            "half": 0.7306298122716265,
+            "ripe": 0.6638819805518233
+          },
+          "light": {
+            "自然光": 0.7240991089262528,
+            "人工光": 0.7498138860440671,
+            "微弱光": 0.8281744346633764,
+            "钠黄光": 0.5808024936983484
+          },
+          "agnostic_M": 0.8076160812446502,
+          "gap": 0.06868410516084322,
+          "best_f1": 0.8111383638724571,
+          "best_f1_thr": 0.553571343421936,
+          "FP_R80": 632,
+          "FP_R80_thr": 0.4922456443309784,
+          "FP_R85": 1040,
+          "FP_R85_thr": 0.33440765738487244,
+          "FP_R87": 1328,
+          "FP_R87_thr": 0.26606446504592896
+        },
+        "A": {
+          "AP": 0.7375239579458556,
+          "AP50": 0.8736959691459283,
+          "AP75": 0.8216672408198543,
+          "AP_S": 0.40300297478301894,
+          "AP_M": 0.7706754191848832,
+          "AP_L": 0.7704622513372474,
+          "class": {
+            "immature": 0.7469230854718901,
+            "half": 0.761438102487892,
+            "ripe": 0.7042106858777851
+          },
+          "light": {
+            "自然光": 0.7454476373222289,
+            "人工光": 0.788016153683718,
+            "微弱光": 0.8260102680848432,
+            "钠黄光": 0.624165158685889
+          },
+          "agnostic_M": 0.8035525224400603,
+          "gap": 0.03287710325517701,
+          "best_f1": 0.8109896432681244,
+          "best_f1_thr": 0.553571343421936,
+          "FP_R80": 632,
+          "FP_R80_thr": 0.5081528425216675,
+          "FP_R85": 1013,
+          "FP_R85_thr": 0.35880178213119507,
+          "FP_R87": 1177,
+          "FP_R87_thr": 0.3127481937408447
+        }
+      },
+      "diff": 0.024799265514019453,
+      "seed": 0,
+      "label": "COMS",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.001535063658764102,
+          "vs_IA": -0.09851037447768363,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.20449256449319364,
+          "vs_IA": -0.2528942548971145,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_o2m_t_baseline_seed0",
+      "sha256": "166ffcc01b78f50c9e83be727c2c12d0f86d918449c2d25939ffdcb0ba1dbb1e",
+      "path": "research_results/ch3/r18_o2m_t_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7126610535258193,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleDict",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7125704340876569,
+          "AP50": 0.8450302077772127,
+          "AP75": 0.7947098513830265,
+          "AP_S": 0.379014548883175,
+          "AP_M": 0.7391733098842924,
+          "AP_L": 0.7038747506729084,
+          "class": {
+            "immature": 0.7357961597260073,
+            "half": 0.7364015237964573,
+            "ripe": 0.6655136187405057
+          },
+          "light": {
+            "自然光": 0.7223410673534925,
+            "人工光": 0.7702764656950526,
+            "微弱光": 0.8091986817539281,
+            "钠黄光": 0.5692936693092587
+          },
+          "agnostic_M": 0.803961346521172,
+          "gap": 0.0647880366368796,
+          "best_f1": 0.8228228228228228,
+          "best_f1_thr": 0.5050157904624939,
+          "FP_R80": 524,
+          "FP_R80_thr": 0.511906087398529,
+          "FP_R85": 943,
+          "FP_R85_thr": 0.35378599166870117,
+          "FP_R87": 1167,
+          "FP_R87_thr": 0.2935977280139923
+        },
+        "A": {
+          "AP": 0.7372662096991458,
+          "AP50": 0.8777474807006709,
+          "AP75": 0.8232488508969512,
+          "AP_S": 0.38513262892997985,
+          "AP_M": 0.7685133635050457,
+          "AP_L": 0.8538085176246115,
+          "class": {
+            "immature": 0.741321233839439,
+            "half": 0.7609226677747747,
+            "ripe": 0.7095547274832235
+          },
+          "light": {
+            "自然光": 0.7421686388155283,
+            "人工光": 0.7995999032567584,
+            "微弱光": 0.8140353832463646,
+            "钠黄光": 0.6238995739374316
+          },
+          "agnostic_M": 0.799667808440422,
+          "gap": 0.031154444935376224,
+          "best_f1": 0.8227920227920228,
+          "best_f1_thr": 0.5039417147636414,
+          "FP_R80": 525,
+          "FP_R80_thr": 0.5202102065086365,
+          "FP_R85": 887,
+          "FP_R85_thr": 0.3856528401374817,
+          "FP_R87": 1119,
+          "FP_R87_thr": 0.3278724253177643
+        }
+      },
+      "diff": -0.009061943816246476,
+      "seed": 0,
+      "label": "O2M 独立头",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.02730988832973935,
+          "vs_IA": -0.12428519914865888,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.26134071587499363,
+          "vs_IA": -0.19604610351531448,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_o2m_t_shared_baseline_seed0",
+      "sha256": "b483b7200079c0a52d0afbfd34a68a1c6eb81023af07ca1ee6321d5d39431262",
+      "path": "research_results/ch3/r18_o2m_t_shared_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.6991549282676661,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.6991475451711752,
+          "AP50": 0.8291108445127433,
+          "AP75": 0.7827109059486276,
+          "AP_S": 0.41212816757027143,
+          "AP_M": 0.7231882905582623,
+          "AP_L": 0.6760130905525513,
+          "class": {
+            "immature": 0.7309746601287362,
+            "half": 0.7043797079078187,
+            "ripe": 0.6620882674769704
+          },
+          "light": {
+            "自然光": 0.7120206948141152,
+            "人工光": 0.7601734748046745,
+            "微弱光": 0.7866507454905497,
+            "钠黄光": 0.5873269200693797
+          },
+          "agnostic_M": 0.799491013241428,
+          "gap": 0.07630272268316574,
+          "best_f1": 0.8103254769921436,
+          "best_f1_thr": 0.48789334297180176,
+          "FP_R80": 642,
+          "FP_R80_thr": 0.49861279129981995,
+          "FP_R85": 1071,
+          "FP_R85_thr": 0.35968396067619324,
+          "FP_R87": 1446,
+          "FP_R87_thr": 0.286611407995224
+        },
+        "A": {
+          "AP": 0.7238812212377316,
+          "AP50": 0.8614751905196236,
+          "AP75": 0.8115667877633802,
+          "AP_S": 0.41875440422201804,
+          "AP_M": 0.7526822528639551,
+          "AP_L": 0.7970212952814741,
+          "class": {
+            "immature": 0.7374571842507487,
+            "half": 0.7379130001680148,
+            "ripe": 0.6962734792944312
+          },
+          "light": {
+            "自然光": 0.7364221604616498,
+            "人工光": 0.7875245150495805,
+            "微弱光": 0.7999807501108953,
+            "钠黄光": 0.6245942529491666
+          },
+          "agnostic_M": 0.7954369623256521,
+          "gap": 0.042754709461697016,
+          "best_f1": 0.8116343490304709,
+          "best_f1_thr": 0.4739243686199188,
+          "FP_R80": 630,
+          "FP_R80_thr": 0.5070722103118896,
+          "FP_R85": 998,
+          "FP_R85_thr": 0.39027854800224304,
+          "FP_R87": 1195,
+          "FP_R87_thr": 0.3456399440765381
+        }
+      },
+      "diff": -0.0007383096490953811,
+      "seed": 0,
+      "label": "O2M 共享头",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -1.365808734471159,
+          "vs_IA": -1.4627840452900784,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -1.0809481757731731,
+          "vs_IA": -1.5383349951634813,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_o2m_anneal_baseline_seed0",
+      "sha256": "caf6872b7ddd240333c6a1c8570007c2743c35899d6208eb0abfbd989f3b2de0",
+      "path": "research_results/ch3/r18_o2m_anneal_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7095652562514643,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleDict",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7094430830698077,
+          "AP50": 0.8351037264773191,
+          "AP75": 0.7881101020565173,
+          "AP_S": 0.40885177757116137,
+          "AP_M": 0.7336830264147194,
+          "AP_L": 0.7167411143163837,
+          "class": {
+            "immature": 0.7385206647239932,
+            "half": 0.7214506411275009,
+            "ripe": 0.668357943357929
+          },
+          "light": {
+            "自然光": 0.7127403769428916,
+            "人工光": 0.7747898692322398,
+            "微弱光": 0.8241135782510431,
+            "钠黄光": 0.5773800344226421
+          },
+          "agnostic_M": 0.8082654024746893,
+          "gap": 0.07458237605996987,
+          "best_f1": 0.8118586088939567,
+          "best_f1_thr": 0.48733949661254883,
+          "FP_R80": 625,
+          "FP_R80_thr": 0.4624280631542206,
+          "FP_R85": 991,
+          "FP_R85_thr": 0.3067145347595215,
+          "FP_R87": 1322,
+          "FP_R87_thr": 0.23356935381889343
+        },
+        "A": {
+          "AP": 0.7372386200743124,
+          "AP50": 0.8710552002356039,
+          "AP75": 0.820448890444997,
+          "AP_S": 0.4116938485835337,
+          "AP_M": 0.7681402948991304,
+          "AP_L": 0.8053153367604605,
+          "class": {
+            "immature": 0.7432230611543515,
+            "half": 0.759244616333462,
+            "ripe": 0.7092481827351236
+          },
+          "light": {
+            "自然光": 0.74087813731118,
+            "人工光": 0.8021041056831125,
+            "微弱光": 0.8237436233254243,
+            "钠黄光": 0.6352469258722822
+          },
+          "agnostic_M": 0.8045886005442091,
+          "gap": 0.03644830564507873,
+          "best_f1": 0.8128009062588502,
+          "best_f1_thr": 0.48673540353775024,
+          "FP_R80": 609,
+          "FP_R80_thr": 0.4884907305240631,
+          "FP_R85": 956,
+          "FP_R85_thr": 0.3432457447052002,
+          "FP_R87": 1132,
+          "FP_R87_thr": 0.29038482904434204
+        }
+      },
+      "diff": -0.012217318165652635,
+      "seed": 0,
+      "label": "O2M-Anneal",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.030068850813080417,
+          "vs_IA": -0.12704416163199994,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.05139438590991574,
+          "vs_IA": -0.5087812053002239,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_ordinal_batch_baseline_seed0",
+      "sha256": "ec3e4cadbc35ab2d5372c7d6dc77e3c8fd27fa979b4df0c9bfd2e4df82689db5",
+      "path": "research_results/ch3/r18_ordinal_batch_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7068410010104432,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7067421100553217,
+          "AP50": 0.8318895691995734,
+          "AP75": 0.7855006120597892,
+          "AP_S": 0.4114382962306872,
+          "AP_M": 0.7305664307303579,
+          "AP_L": 0.6996770971816921,
+          "class": {
+            "immature": 0.7350512511707378,
+            "half": 0.7217136963164907,
+            "ripe": 0.6634613826787369
+          },
+          "light": {
+            "自然光": 0.711873365666114,
+            "人工光": 0.7676916993327404,
+            "微弱光": 0.8173031678773084,
+            "钠黄光": 0.5760238149479096
+          },
+          "agnostic_M": 0.8078039567198743,
+          "gap": 0.07723752598951639,
+          "best_f1": 0.814857975236708,
+          "best_f1_thr": 0.5566862225532532,
+          "FP_R80": 596,
+          "FP_R80_thr": 0.4866308569908142,
+          "FP_R85": 997,
+          "FP_R85_thr": 0.328439861536026,
+          "FP_R87": 1411,
+          "FP_R87_thr": 0.2422468662261963
+        },
+        "A": {
+          "AP": 0.7325837461233097,
+          "AP50": 0.8657943886380418,
+          "AP75": 0.8148365351486694,
+          "AP_S": 0.41848277800867556,
+          "AP_M": 0.762780535709378,
+          "AP_L": 0.8965714434497152,
+          "class": {
+            "immature": 0.7405572670497679,
+            "half": 0.7519549726903326,
+            "ripe": 0.7052389986298288
+          },
+          "light": {
+            "自然光": 0.7327498618452986,
+            "人工光": 0.7983708201740509,
+            "微弱光": 0.8221316897506287,
+            "钠黄光": 0.6315385336710404
+          },
+          "agnostic_M": 0.804581330641219,
+          "gap": 0.04180079493184097,
+          "best_f1": 0.8151700087183958,
+          "best_f1_thr": 0.5566862225532532,
+          "FP_R80": 601,
+          "FP_R80_thr": 0.498658686876297,
+          "FP_R85": 947,
+          "FP_R85_thr": 0.36108946800231934,
+          "FP_R87": 1226,
+          "FP_R87_thr": 0.29937267303466797
+        }
+      },
+      "diff": -0.009889095512150003,
+      "seed": 0,
+      "label": "批内排序",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.4955562459133489,
+          "vs_IA": -0.5925315567322684,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.32149168735851674,
+          "vs_IA": -0.7788785067488249,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_ordinal_image_baseline_seed0",
+      "sha256": "b1f5beb9412f60d3667c0058e9c96c4a60707afbaabd5b931079dc47f0b961e6",
+      "path": "research_results/ch3/r18_ordinal_image_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7093399997198095,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7094662759913365,
+          "AP50": 0.8412156113146618,
+          "AP75": 0.7915000407365291,
+          "AP_S": 0.415576541679673,
+          "AP_M": 0.7315410279728907,
+          "AP_L": 0.7598217773790616,
+          "class": {
+            "immature": 0.73605280761914,
+            "half": 0.7188985127596625,
+            "ripe": 0.6734475075952073
+          },
+          "light": {
+            "自然光": 0.716831944298535,
+            "人工光": 0.7595162568573632,
+            "微弱光": 0.8069586614855799,
+            "钠黄光": 0.5779797257202456
+          },
+          "agnostic_M": 0.802092678653932,
+          "gap": 0.0705516506810413,
+          "best_f1": 0.8139762403913348,
+          "best_f1_thr": 0.4814942479133606,
+          "FP_R80": 602,
+          "FP_R80_thr": 0.5051736831665039,
+          "FP_R85": 917,
+          "FP_R85_thr": 0.3876553773880005,
+          "FP_R87": 1196,
+          "FP_R87_thr": 0.3222499191761017
+        },
+        "A": {
+          "AP": 0.7334075864509925,
+          "AP50": 0.8726726121227932,
+          "AP75": 0.8187171662256556,
+          "AP_S": 0.41791416475876103,
+          "AP_M": 0.7630213996311372,
+          "AP_L": 0.8446364974111435,
+          "class": {
+            "immature": 0.7407516619943338,
+            "half": 0.7506055432164156,
+            "ripe": 0.7088655541422285
+          },
+          "light": {
+            "自然光": 0.7395044704020584,
+            "人工光": 0.790430535305813,
+            "微弱光": 0.8123405471986291,
+            "钠黄光": 0.6237625570126054
+          },
+          "agnostic_M": 0.7989084385905791,
+          "gap": 0.0358870389594419,
+          "best_f1": 0.8146878125446492,
+          "best_f1_thr": 0.5314146876335144,
+          "FP_R80": 595,
+          "FP_R80_thr": 0.5184769034385681,
+          "FP_R85": 880,
+          "FP_R85_thr": 0.41177287697792053,
+          "FP_R87": 1111,
+          "FP_R87_thr": 0.3552757203578949
+        }
+      },
+      "diff": 0.012627627152694831,
+      "seed": 0,
+      "label": "同图排序",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.41317221314507435,
+          "vs_IA": -0.5101475239639939,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.04907509375703967,
+          "vs_IA": -0.5064619131473478,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_mal_baseline_seed0",
+      "sha256": "d15451e629bc0e1b0f9523123547abe70edbf3917fc995bd5a130c0db944835e",
+      "path": "research_results/ch3/r18_mal_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.710169755596956,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MatchabilityAwareLoss",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7102610825200942,
+          "AP50": 0.8339274100383564,
+          "AP75": 0.7833925595901686,
+          "AP_S": 0.3854100669115316,
+          "AP_M": 0.7356539494886483,
+          "AP_L": 0.7778101336601427,
+          "class": {
+            "immature": 0.742972146943304,
+            "half": 0.7209838751134127,
+            "ripe": 0.6668272255035662
+          },
+          "light": {
+            "自然光": 0.7228787203247843,
+            "人工光": 0.7682231614042992,
+            "微弱光": 0.8079615042298856,
+            "钠黄光": 0.5618926001286475
+          },
+          "agnostic_M": 0.8099696257558266,
+          "gap": 0.07431567626717839,
+          "best_f1": 0.8164646179870314,
+          "best_f1_thr": 0.4944666028022766,
+          "FP_R80": 584,
+          "FP_R80_thr": 0.5182775855064392,
+          "FP_R85": 945,
+          "FP_R85_thr": 0.3429599702358246,
+          "FP_R87": 1220,
+          "FP_R87_thr": 0.26373833417892456
+        },
+        "A": {
+          "AP": 0.7352910500823491,
+          "AP50": 0.8671533447550914,
+          "AP75": 0.8120054537495593,
+          "AP_S": 0.3919011857717465,
+          "AP_M": 0.7670977774187556,
+          "AP_L": 0.8818748695560438,
+          "class": {
+            "immature": 0.7457989410721927,
+            "half": 0.750531694546891,
+            "ripe": 0.7095425146279634
+          },
+          "light": {
+            "自然光": 0.7426611848079689,
+            "人工光": 0.7973253193697383,
+            "微弱光": 0.8149656743311824,
+            "钠黄光": 0.6220472853771661
+          },
+          "agnostic_M": 0.8056937594254198,
+          "gap": 0.03859598200666414,
+          "best_f1": 0.8167981961668546,
+          "best_f1_thr": 0.5095967054367065,
+          "FP_R80": 588,
+          "FP_R80_thr": 0.5291780829429626,
+          "FP_R85": 910,
+          "FP_R85_thr": 0.3735215365886688,
+          "FP_R87": 1136,
+          "FP_R87_thr": 0.30796658992767334
+        }
+      },
+      "diff": 0.00913269231381797,
+      "seed": 0,
+      "label": "MAL",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.22482585000940958,
+          "vs_IA": -0.3218011608283291,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.03040555911873355,
+          "vs_IA": -0.42698126027157457,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_mal_inner_mpdiou_baseline_seed0",
+      "sha256": "b36504c0e7f73e0ca54d8c3f1ad2b4864e2135c8fbce34d92320ecc83afb104b",
+      "path": "research_results/ch3/r18_mal_inner_mpdiou_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7065570881466028,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MatchabilityAwareLoss",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.706528898182018,
+          "AP50": 0.829449060124722,
+          "AP75": 0.7850586310348973,
+          "AP_S": 0.4212103364830833,
+          "AP_M": 0.7285831095954846,
+          "AP_L": 0.7962841459208168,
+          "class": {
+            "immature": 0.743158940294355,
+            "half": 0.7187132119916815,
+            "ripe": 0.6577145422600174
+          },
+          "light": {
+            "自然光": 0.7102417135212051,
+            "人工光": 0.7517730264933525,
+            "微弱光": 0.8119843926796435,
+            "钠黄光": 0.5899327675267579
+          },
+          "agnostic_M": 0.8059166193253875,
+          "gap": 0.07733350972990294,
+          "best_f1": 0.815053161723559,
+          "best_f1_thr": 0.5239550471305847,
+          "FP_R80": 601,
+          "FP_R80_thr": 0.5563070774078369,
+          "FP_R85": 989,
+          "FP_R85_thr": 0.39033520221710205,
+          "FP_R87": 1361,
+          "FP_R87_thr": 0.2907511591911316
+        },
+        "A": {
+          "AP": 0.7352994939365387,
+          "AP50": 0.867477558715086,
+          "AP75": 0.8185635324840977,
+          "AP_S": 0.4303584954304342,
+          "AP_M": 0.7640004216424378,
+          "AP_L": 0.8694035307283139,
+          "class": {
+            "immature": 0.7444070764836266,
+            "half": 0.754530291523076,
+            "ripe": 0.7069611138029136
+          },
+          "light": {
+            "自然光": 0.7348174002578168,
+            "人工光": 0.7931627848837374,
+            "微弱光": 0.8214362582605984,
+            "钠黄光": 0.6475669662179794
+          },
+          "agnostic_M": 0.8023911201240943,
+          "gap": 0.03839069848165655,
+          "best_f1": 0.8132268460137312,
+          "best_f1_thr": 0.5409482717514038,
+          "FP_R80": 615,
+          "FP_R80_thr": 0.5594555735588074,
+          "FP_R85": 1003,
+          "FP_R85_thr": 0.41625773906707764,
+          "FP_R87": 1211,
+          "FP_R87_thr": 0.35141223669052124
+        }
+      },
+      "diff": -0.00281899645847572,
+      "seed": 0,
+      "label": "MAL + Inner-MPDIoU",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.22398146459045165,
+          "vs_IA": -0.3209567754093712,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.34281287468888877,
+          "vs_IA": -0.8001996940791969,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_wiou_v3_baseline_seed0",
+      "sha256": "61e6948cce80b437ba6989f9bdc7c576c3095a23267b97fa46ab68cc4fe97ad1",
+      "path": "research_results/ch3/r18_wiou_v3_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.703769130293572,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss",
+        "WIoUv3Loss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7038339829126616,
+          "AP50": 0.8315148964128098,
+          "AP75": 0.7827425240318295,
+          "AP_S": 0.4014652505018568,
+          "AP_M": 0.7275786175800883,
+          "AP_L": 0.6699700044398961,
+          "class": {
+            "immature": 0.7414581738885342,
+            "half": 0.7189164007405756,
+            "ripe": 0.6511273741088757
+          },
+          "light": {
+            "自然光": 0.7223786102651892,
+            "人工光": 0.7593853118071846,
+            "微弱光": 0.8194733577035173,
+            "钠黄光": 0.5254027384250584
+          },
+          "agnostic_M": 0.8086892590411985,
+          "gap": 0.08111064146111013,
+          "best_f1": 0.8146139574711003,
+          "best_f1_thr": 0.5068807005882263,
+          "FP_R80": 600,
+          "FP_R80_thr": 0.4934244155883789,
+          "FP_R85": 1059,
+          "FP_R85_thr": 0.3163791298866272,
+          "FP_R87": 1378,
+          "FP_R87_thr": 0.24695678055286407
+        },
+        "A": {
+          "AP": 0.7351440456074138,
+          "AP50": 0.8727800535403941,
+          "AP75": 0.8186567328779746,
+          "AP_S": 0.4063646250707466,
+          "AP_M": 0.7658613867480649,
+          "AP_L": 0.8536110327567149,
+          "class": {
+            "immature": 0.7472624993079141,
+            "half": 0.7486642251404211,
+            "ripe": 0.7095054123739061
+          },
+          "light": {
+            "自然光": 0.7455483463184637,
+            "人工光": 0.7957459744956137,
+            "微弱光": 0.8234375344566625,
+            "钠黄光": 0.5996967332200424
+          },
+          "agnostic_M": 0.8043619855092143,
+          "gap": 0.03850059876114942,
+          "best_f1": 0.8156440413773559,
+          "best_f1_thr": 0.5068807005882263,
+          "FP_R80": 589,
+          "FP_R80_thr": 0.5127966403961182,
+          "FP_R85": 929,
+          "FP_R85_thr": 0.37624505162239075,
+          "FP_R87": 1157,
+          "FP_R87_thr": 0.3123065233230591
+        }
+      },
+      "diff": 0.006485261908961704,
+      "seed": 0,
+      "label": "WIoU-v3",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.23952629750294818,
+          "vs_IA": -0.3365016083218677,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.6123044016245274,
+          "vs_IA": -1.0696912210148355,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_o2m_anneal_v2_baseline_seed0",
+      "sha256": "3304b368a0d58484c1de3e0d11c31fc2992212205749f11219549dfed3a0e9f1",
+      "path": "research_results/ch3/r18_iasffm_o2m_anneal_v2_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7157451745812924,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleDict",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7157502782502594,
+          "AP50": 0.8428280907234709,
+          "AP75": 0.797363707197509,
+          "AP_S": 0.41850158020823286,
+          "AP_M": 0.7391675998740377,
+          "AP_L": 0.7012080979381214,
+          "class": {
+            "immature": 0.7387861924226133,
+            "half": 0.7237970702319018,
+            "ripe": 0.6846675720962629
+          },
+          "light": {
+            "自然光": 0.7335556020837433,
+            "人工光": 0.7683197149317839,
+            "微弱光": 0.8029932914747681,
+            "钠黄光": 0.57181300277034
+          },
+          "agnostic_M": 0.8027569300160705,
+          "gap": 0.06358933014203283,
+          "best_f1": 0.8144873805789249,
+          "best_f1_thr": 0.5496168732643127,
+          "FP_R80": 599,
+          "FP_R80_thr": 0.5385657548904419,
+          "FP_R85": 938,
+          "FP_R85_thr": 0.38790568709373474,
+          "FP_R87": 1291,
+          "FP_R87_thr": 0.2946074903011322
+        },
+        "A": {
+          "AP": 0.7392035751662405,
+          "AP50": 0.8738253156167073,
+          "AP75": 0.8238019213353455,
+          "AP_S": 0.426323339587587,
+          "AP_M": 0.7675982045891363,
+          "AP_L": 0.7987685629904882,
+          "class": {
+            "immature": 0.7410168923989188,
+            "half": 0.7549012394553226,
+            "ripe": 0.72169259364448
+          },
+          "light": {
+            "自然光": 0.7550606831830196,
+            "人工光": 0.7947529220468946,
+            "微弱光": 0.8138481517001253,
+            "钠黄光": 0.625019167655823
+          },
+          "agnostic_M": 0.8002125638777013,
+          "gap": 0.03261435928856504,
+          "best_f1": 0.8150997150997151,
+          "best_f1_thr": 0.5496168732643127,
+          "FP_R80": 588,
+          "FP_R80_thr": 0.5452942252159119,
+          "FP_R85": 906,
+          "FP_R85_thr": 0.41120103001594543,
+          "FP_R87": 1145,
+          "FP_R87_thr": 0.34244871139526367
+        }
+      },
+      "diff": 0.0005103668966999209,
+      "seed": 0,
+      "label": "IA + O2M-Anneal-v2",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": 0.16642665837973425,
+          "vs_IA": 0.06945134756081472,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.5793251321352528,
+          "vs_IA": 0.12193831274494471,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_coms_baseline_seed0",
+      "sha256": "d0986c4d51407e70624fc39c310452a3e1b0f8cbe357ddc4cdc9fd71ce800583",
+      "path": "research_results/ch3/r18_iasffm_coms_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7055558737191221,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.705761066901907,
+          "AP50": 0.8363331812936721,
+          "AP75": 0.7873424562809125,
+          "AP_S": 0.42583566067354545,
+          "AP_M": 0.7298149357956616,
+          "AP_L": 0.6009880791539521,
+          "class": {
+            "immature": 0.7380847281728337,
+            "half": 0.716471071665999,
+            "ripe": 0.6627274008668884
+          },
+          "light": {
+            "自然光": 0.720361286878533,
+            "人工光": 0.766742305545204,
+            "微弱光": 0.7992017222576966,
+            "钠黄光": 0.5462877455279175
+          },
+          "agnostic_M": 0.8009633597364927,
+          "gap": 0.0711484239408311,
+          "best_f1": 0.8086489542114188,
+          "best_f1_thr": 0.5117891430854797,
+          "FP_R80": 647,
+          "FP_R80_thr": 0.5084389448165894,
+          "FP_R85": 1041,
+          "FP_R85_thr": 0.35855236649513245,
+          "FP_R87": 1378,
+          "FP_R87_thr": 0.289352685213089
+        },
+        "A": {
+          "AP": 0.7331228044212823,
+          "AP50": 0.8715422780797426,
+          "AP75": 0.818799167933775,
+          "AP_S": 0.43513465735660867,
+          "AP_M": 0.7623773731259958,
+          "AP_L": 0.8239646626161767,
+          "class": {
+            "immature": 0.7425421278968592,
+            "half": 0.748918986034838,
+            "ripe": 0.7079072993321497
+          },
+          "light": {
+            "自然光": 0.7440711025144082,
+            "人工光": 0.7942879906808508,
+            "微弱光": 0.8118266697803002,
+            "钠黄光": 0.6159941989003064
+          },
+          "agnostic_M": 0.7975003372691458,
+          "gap": 0.03512296414314997,
+          "best_f1": 0.810407876230661,
+          "best_f1_thr": 0.5117891430854797,
+          "FP_R80": 634,
+          "FP_R80_thr": 0.5179424285888672,
+          "FP_R85": 982,
+          "FP_R85_thr": 0.3924065828323364,
+          "FP_R87": 1203,
+          "FP_R87_thr": 0.3395134210586548
+        }
+      },
+      "diff": 0.020519318278489074,
+      "seed": 0,
+      "label": "IA + COMS",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.4416504161160901,
+          "vs_IA": -0.5386257269350097,
+          "interaction": -0.5370906632762456
+        },
+        "B": {
+          "vs_R18": -0.41959600269998987,
+          "vs_IA": -0.876982822090298,
+          "interaction": -1.0814753865834916
+        }
+      },
+      "components": [
+        "r18_iasffm_baseline_seed0",
+        "r18_coms_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_iasffm_coms_v2_baseline_seed0",
+      "sha256": "7ec5dad9a8cf239e7edc1034cfbb042e2dfd12834e53bc3b75aa0b3e61825d56",
+      "path": "research_results/ch3/r18_iasffm_coms_v2_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7063238917158122,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7058758102052115,
+          "AP50": 0.8314049920397655,
+          "AP75": 0.7853753019390622,
+          "AP_S": 0.4226096701142763,
+          "AP_M": 0.7286002239976257,
+          "AP_L": 0.5565379772322386,
+          "class": {
+            "immature": 0.747352367436944,
+            "half": 0.7250261064426143,
+            "ripe": 0.6452489567360766
+          },
+          "light": {
+            "自然光": 0.727280039754512,
+            "人工光": 0.7547110899093532,
+            "微弱光": 0.8048326855358686,
+            "钠黄光": 0.5321755041826619
+          },
+          "agnostic_M": 0.8090121988321397,
+          "gap": 0.08041197483451401,
+          "best_f1": 0.8114813212173662,
+          "best_f1_thr": 0.5509601831436157,
+          "FP_R80": 630,
+          "FP_R80_thr": 0.5045048594474792,
+          "FP_R85": 1108,
+          "FP_R85_thr": 0.33715206384658813,
+          "FP_R87": 1453,
+          "FP_R87_thr": 0.26846614480018616
+        },
+        "A": {
+          "AP": 0.7379990915441528,
+          "AP50": 0.8731754745194683,
+          "AP75": 0.82133691782244,
+          "AP_S": 0.4278662765852872,
+          "AP_M": 0.7686263322150213,
+          "AP_L": 0.7999863439740666,
+          "class": {
+            "immature": 0.7510895484968999,
+            "half": 0.7532743910513917,
+            "ripe": 0.7096333350841666
+          },
+          "light": {
+            "自然光": 0.75103379269497,
+            "人工光": 0.7917492927206056,
+            "微弱光": 0.8139788575862216,
+            "钠黄光": 0.6187346081697664
+          },
+          "agnostic_M": 0.8057847219275888,
+          "gap": 0.03715838971256746,
+          "best_f1": 0.8124280782508632,
+          "best_f1_thr": 0.5509601831436157,
+          "FP_R80": 616,
+          "FP_R80_thr": 0.5134485960006714,
+          "FP_R85": 1015,
+          "FP_R85_thr": 0.37174510955810547,
+          "FP_R87": 1267,
+          "FP_R87_thr": 0.3156810998916626
+        }
+      },
+      "diff": -0.044808151060071744,
+      "seed": 0,
+      "label": "IA + COMS-v2",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": 0.04597829617095783,
+          "vs_IA": -0.05099701464796169,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.408121672369532,
+          "vs_IA": -0.8655084917598401,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_fr_crr_baseline_seed0",
+      "sha256": "5511c6962c592c8116a5df7562bbf6b2631b60065f84ba933da39d8e6fb37561",
+      "path": "research_results/ch3/r18_iasffm_fr_crr_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7052813789957204,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "FruitRegionCenterRingRefiner",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 97,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7054034890190986,
+          "AP50": 0.8331837591144985,
+          "AP75": 0.7886790661749874,
+          "AP_S": 0.4345053712111374,
+          "AP_M": 0.7276814453863798,
+          "AP_L": 0.6169269922502545,
+          "class": {
+            "immature": 0.7352871107488862,
+            "half": 0.7145209011165721,
+            "ripe": 0.6664024551918372
+          },
+          "light": {
+            "自然光": 0.709383389905106,
+            "人工光": 0.7570227300334186,
+            "微弱光": 0.7978948280288413,
+            "钠黄光": 0.5955953082491362
+          },
+          "agnostic_M": 0.8024273829331681,
+          "gap": 0.07474593754678827,
+          "best_f1": 0.8154531092919719,
+          "best_f1_thr": 0.5640358328819275,
+          "FP_R80": 596,
+          "FP_R80_thr": 0.5372012853622437,
+          "FP_R85": 1066,
+          "FP_R85_thr": 0.38400453329086304,
+          "FP_R87": 1448,
+          "FP_R87_thr": 0.30415117740631104
+        },
+        "A": {
+          "AP": 0.7306466967786099,
+          "AP50": 0.8658807020167417,
+          "AP75": 0.8172941596987632,
+          "AP_S": 0.43908157169243717,
+          "AP_M": 0.7602692831453064,
+          "AP_L": 0.7814583864787606,
+          "class": {
+            "immature": 0.7397302349550738,
+            "half": 0.7458948997234838,
+            "ripe": 0.706314955657272
+          },
+          "light": {
+            "自然光": 0.7339982256193224,
+            "人工光": 0.7868833112492589,
+            "微弱光": 0.8133186382137251,
+            "钠黄光": 0.6469044661459391
+          },
+          "agnostic_M": 0.8002777946213004,
+          "gap": 0.040008511475994046,
+          "best_f1": 0.8156648974322193,
+          "best_f1_thr": 0.5640358328819275,
+          "FP_R80": 587,
+          "FP_R80_thr": 0.5444651246070862,
+          "FP_R85": 999,
+          "FP_R85_thr": 0.41037631034851074,
+          "FP_R87": 1323,
+          "FP_R87_thr": 0.3383949100971222
+        }
+      },
+      "diff": 0.012211002337814136,
+      "seed": 0,
+      "label": "IA + FR-CRR",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.6892611803833262,
+          "vs_IA": -0.7862364912022457,
+          "interaction": -0.7556459618437543
+        },
+        "B": {
+          "vs_R18": -0.45535379098083695,
+          "vs_IA": -0.9127406103711451,
+          "interaction": -0.9153651304303594
+        }
+      },
+      "components": [
+        "r18_iasffm_baseline_seed0",
+        "r18_fr_crr_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_iasffm_p4_msc_baseline_seed0",
+      "sha256": "5e65538f7e3a99c6cc4bf8e0d2b7660ddd8d07f0f11e53d266660c0b8f81c33e",
+      "path": "research_results/ch3/r18_iasffm_p4_msc_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7019842561811103,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "P4MSC",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7019749167791224,
+          "AP50": 0.8343366875097654,
+          "AP75": 0.7797826456860499,
+          "AP_S": 0.4246733022875015,
+          "AP_M": 0.7210156879509374,
+          "AP_L": 0.7450807317996139,
+          "class": {
+            "immature": 0.7376352092460166,
+            "half": 0.7032092227393396,
+            "ripe": 0.6650803183520106
+          },
+          "light": {
+            "自然光": 0.7054908567686932,
+            "人工光": 0.7616560848176814,
+            "微弱光": 0.7997707162535097,
+            "钠黄光": 0.5894214354825738
+          },
+          "agnostic_M": 0.8063272331644393,
+          "gap": 0.08531154521350193,
+          "best_f1": 0.8167863681171665,
+          "best_f1_thr": 0.4991435110569,
+          "FP_R80": 585,
+          "FP_R80_thr": 0.5176395177841187,
+          "FP_R85": 912,
+          "FP_R85_thr": 0.3793378472328186,
+          "FP_R87": 1144,
+          "FP_R87_thr": 0.3067707419395447
+        },
+        "A": {
+          "AP": 0.7271987604551364,
+          "AP50": 0.8661306003822797,
+          "AP75": 0.808212611487535,
+          "AP_S": 0.42858064333551643,
+          "AP_M": 0.7539313106577213,
+          "AP_L": 0.8017533305687499,
+          "class": {
+            "immature": 0.7421860358241619,
+            "half": 0.7376296203256741,
+            "ripe": 0.7017806252155733
+          },
+          "light": {
+            "自然光": 0.7284376938028005,
+            "人工光": 0.793696889602176,
+            "微弱光": 0.8066186106754194,
+            "钠黄光": 0.6365147081506308
+          },
+          "agnostic_M": 0.8020238940961366,
+          "gap": 0.04809258343841527,
+          "best_f1": 0.8153241650294696,
+          "best_f1_thr": 0.49978622794151306,
+          "FP_R80": 603,
+          "FP_R80_thr": 0.5192022323608398,
+          "FP_R85": 904,
+          "FP_R85_thr": 0.40229395031929016,
+          "FP_R87": 1094,
+          "FP_R87_thr": 0.34084707498550415
+        }
+      },
+      "diff": -0.0009339401987884521,
+      "seed": 0,
+      "label": "IA + P4-MSC",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -1.0340548127306732,
+          "vs_IA": -1.1310301235495928,
+          "interaction": -0.7046777105382063
+        },
+        "B": {
+          "vs_R18": -0.7982110149784489,
+          "vs_IA": -1.255597834368757,
+          "interaction": -1.509585669693493
+        }
+      },
+      "components": [
+        "r18_iasffm_baseline_seed0",
+        "r18_p4_msc_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_iasffm_p4_msc_v2_baseline_seed0",
+      "sha256": "c93b359ad3ebb48eb30a4fe2fab356ee1c3931b80e57f33e3ccbff9839b2cdf8",
+      "path": "research_results/ch3/r18_iasffm_p4_msc_v2_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7033718518340666,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "LayerNorm2d",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "P4MSCv2",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7033104797387404,
+          "AP50": 0.8300495866997099,
+          "AP75": 0.7783292293070277,
+          "AP_S": 0.4110066031137367,
+          "AP_M": 0.7270768483023323,
+          "AP_L": 0.5966625155252497,
+          "class": {
+            "immature": 0.7290617344816367,
+            "half": 0.7218120246399473,
+            "ripe": 0.6590576800946369
+          },
+          "light": {
+            "自然光": 0.7096770839516373,
+            "人工光": 0.7688233620802685,
+            "微弱光": 0.7988554277800128,
+            "钠黄光": 0.5555282453221778
+          },
+          "agnostic_M": 0.8048646921232961,
+          "gap": 0.07778784382096382,
+          "best_f1": 0.8080138368405881,
+          "best_f1_thr": 0.5367677807807922,
+          "FP_R80": 667,
+          "FP_R80_thr": 0.4718792140483856,
+          "FP_R85": 1129,
+          "FP_R85_thr": 0.30631232261657715,
+          "FP_R87": 1554,
+          "FP_R87_thr": 0.22947928309440613
+        },
+        "A": {
+          "AP": 0.7314013521469644,
+          "AP50": 0.8668944382333552,
+          "AP75": 0.8092287580228439,
+          "AP_S": 0.4147932271468253,
+          "AP_M": 0.762595544367908,
+          "AP_L": 0.7279287183832854,
+          "class": {
+            "immature": 0.7355896354559164,
+            "half": 0.7516559968458408,
+            "ripe": 0.7069584241391363
+          },
+          "light": {
+            "自然光": 0.7340210243601489,
+            "人工光": 0.7974429189487302,
+            "微弱光": 0.8156328553727669,
+            "钠黄光": 0.6245309179686142
+          },
+          "agnostic_M": 0.8007998955691584,
+          "gap": 0.03820435120125043,
+          "best_f1": 0.8083944228834268,
+          "best_f1_thr": 0.5367677807807922,
+          "FP_R80": 659,
+          "FP_R80_thr": 0.48760566115379333,
+          "FP_R85": 1023,
+          "FP_R85_thr": 0.3478045165538788,
+          "FP_R87": 1271,
+          "FP_R87_thr": 0.2952060103416443
+        }
+      },
+      "diff": -0.006137209532619536,
+      "seed": 0,
+      "label": "IA + P4-MSC-v2",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.6137956435478742,
+          "vs_IA": -0.7107709543667937,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.664654719016653,
+          "vs_IA": -1.122041538406961,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "r18_iasffm_p4_cgf_baseline_seed0",
+      "sha256": "fce04fee3409de5a0fd269ba79eff79f76dbb546bcc785c957c56ea159623ebb",
+      "path": "research_results/ch3/r18_iasffm_p4_cgf_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7012517952614223,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "P4CGF",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7012420431027104,
+          "AP50": 0.8272807138478085,
+          "AP75": 0.7790418699548325,
+          "AP_S": 0.38996665978907596,
+          "AP_M": 0.7232872406466575,
+          "AP_L": 0.8237569385002875,
+          "class": {
+            "immature": 0.7363556344247584,
+            "half": 0.7083113217645963,
+            "ripe": 0.6590591731187766
+          },
+          "light": {
+            "自然光": 0.7154094303302837,
+            "人工光": 0.7494873022886375,
+            "微弱光": 0.7940239279246579,
+            "钠黄光": 0.558768022767811
+          },
+          "agnostic_M": 0.8078041452909431,
+          "gap": 0.08451690464428563,
+          "best_f1": 0.807794015309673,
+          "best_f1_thr": 0.47611480951309204,
+          "FP_R80": 661,
+          "FP_R80_thr": 0.49771204590797424,
+          "FP_R85": 1105,
+          "FP_R85_thr": 0.33207106590270996,
+          "FP_R87": 1504,
+          "FP_R87_thr": 0.2549656629562378
+        },
+        "A": {
+          "AP": 0.7300464056644004,
+          "AP50": 0.8649824881375452,
+          "AP75": 0.8123244212031684,
+          "AP_S": 0.3979898397612498,
+          "AP_M": 0.7618328712070741,
+          "AP_L": 0.7938651057013351,
+          "class": {
+            "immature": 0.7413235211593643,
+            "half": 0.7414611716869319,
+            "ripe": 0.7073545241469048
+          },
+          "light": {
+            "自然光": 0.7397118553053019,
+            "人工光": 0.788247601778772,
+            "微弱光": 0.8070466361374946,
+            "钠黄光": 0.6206499626384461
+          },
+          "agnostic_M": 0.8036678185630552,
+          "gap": 0.041834947355981145,
+          "best_f1": 0.8074310273117983,
+          "best_f1_thr": 0.47611480951309204,
+          "FP_R80": 659,
+          "FP_R80_thr": 0.5043186545372009,
+          "FP_R85": 1019,
+          "FP_R85_thr": 0.37336215376853943,
+          "FP_R87": 1334,
+          "FP_R87_thr": 0.3019615709781647
+        }
+      },
+      "diff": -0.0009752158711906489,
+      "seed": 0,
+      "label": "IA + P4-CGF",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.7492902918042859,
+          "vs_IA": -0.8462656026232054,
+          "interaction": -0.43013859152728173
+        },
+        "B": {
+          "vs_R18": -0.8714983826196487,
+          "vs_IA": -1.3288852020099569,
+          "interaction": -1.1747466911784699
+        }
+      },
+      "components": [
+        "r18_iasffm_baseline_seed0",
+        "r18_p4_cgf_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_iasffm_o2m_t_baseline_seed0",
+      "sha256": "b387d7b7d970f649cc39f621cc9177498b5c034d3e21c4182f6022a85b7d95cd",
+      "path": "research_results/ch3/r18_iasffm_o2m_t_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7058839293237131,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleDict",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7059366925157712,
+          "AP50": 0.8327940821444196,
+          "AP75": 0.7834669766205631,
+          "AP_S": 0.37710918449559183,
+          "AP_M": 0.7325839702547132,
+          "AP_L": 0.8438102985652867,
+          "class": {
+            "immature": 0.7271338010793398,
+            "half": 0.7145119603803256,
+            "ripe": 0.6761643160876479
+          },
+          "light": {
+            "自然光": 0.712302460120556,
+            "人工光": 0.7503215434727203,
+            "微弱光": 0.8143288833678903,
+            "钠黄光": 0.5893399919986471
+          },
+          "agnostic_M": 0.8027197725146891,
+          "gap": 0.07013580225997584,
+          "best_f1": 0.8103423371370793,
+          "best_f1_thr": 0.5146772861480713,
+          "FP_R80": 648,
+          "FP_R80_thr": 0.45691388845443726,
+          "FP_R85": 1162,
+          "FP_R85_thr": 0.26378941535949707,
+          "FP_R87": 1518,
+          "FP_R87_thr": 0.2002863585948944
+        },
+        "A": {
+          "AP": 0.7283377556651094,
+          "AP50": 0.8609268186403761,
+          "AP75": 0.8095909119719882,
+          "AP_S": 0.3827914576584611,
+          "AP_M": 0.7596896128164994,
+          "AP_L": 0.8508738391084326,
+          "class": {
+            "immature": 0.7330034953589485,
+            "half": 0.7471030021337542,
+            "ripe": 0.7049067695026255
+          },
+          "light": {
+            "自然光": 0.7343035950513088,
+            "人工光": 0.7823727074530141,
+            "微弱光": 0.8153740654117078,
+            "钠黄光": 0.6234460916769017
+          },
+          "agnostic_M": 0.797976205672679,
+          "gap": 0.038286592856179635,
+          "best_f1": 0.8107332472377672,
+          "best_f1_thr": 0.5101237297058105,
+          "FP_R80": 631,
+          "FP_R80_thr": 0.4787895977497101,
+          "FP_R85": 1051,
+          "FP_R85_thr": 0.3163035213947296,
+          "FP_R87": 1315,
+          "FP_R87_thr": 0.2586764693260193
+        }
+      },
+      "diff": 0.005276319205804736,
+      "seed": 0,
+      "label": "IA + O2M 独立头",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.92015529173338,
+          "vs_IA": -1.0171306025522995,
+          "interaction": -0.9898207142225601
+        },
+        "B": {
+          "vs_R18": -0.4020334413135771,
+          "vs_IA": -0.8594202607038852,
+          "interaction": -1.1207609765788789
+        }
+      },
+      "components": [
+        "r18_iasffm_baseline_seed0",
+        "r18_o2m_t_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_iasffm_dysample_baseline_seed0",
+      "sha256": "e125c14dbb8cd338700bdcd1d94da87cb8217c9d47c239d56eac7427cfa667f8",
+      "path": "research_results/ch3/r18_iasffm_dysample_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7013606797187677,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "DySample",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7013565662043679,
+          "AP50": 0.8273912182614143,
+          "AP75": 0.7799381422951587,
+          "AP_S": 0.3946637299140238,
+          "AP_M": 0.7269865657215083,
+          "AP_L": 0.8089927974392297,
+          "class": {
+            "immature": 0.7291834508290389,
+            "half": 0.7290282516051615,
+            "ripe": 0.6458579961789032
+          },
+          "light": {
+            "自然光": 0.6998165220733649,
+            "人工光": 0.763231787606502,
+            "微弱光": 0.8158007118483515,
+            "钠黄光": 0.5650806907642298
+          },
+          "agnostic_M": 0.8040716771442057,
+          "gap": 0.07708511142269736,
+          "best_f1": 0.806715454154111,
+          "best_f1_thr": 0.5232253670692444,
+          "FP_R80": 695,
+          "FP_R80_thr": 0.4715501666069031,
+          "FP_R85": 1231,
+          "FP_R85_thr": 0.2899808883666992,
+          "FP_R87": 1702,
+          "FP_R87_thr": 0.21958141028881073
+        },
+        "A": {
+          "AP": 0.7295846323600665,
+          "AP50": 0.8642403048532538,
+          "AP75": 0.8119450037437138,
+          "AP_S": 0.3998943079891452,
+          "AP_M": 0.764148518912885,
+          "AP_L": 0.8317989772209982,
+          "class": {
+            "immature": 0.7346905592922858,
+            "half": 0.7612080576399693,
+            "ripe": 0.6928552801479443
+          },
+          "light": {
+            "自然光": 0.7273732132414334,
+            "人工光": 0.7903620346930321,
+            "微弱光": 0.8202537478859936,
+            "钠黄光": 0.6423810626791767
+          },
+          "agnostic_M": 0.7992373205428048,
+          "gap": 0.035088801629919786,
+          "best_f1": 0.8067660550458715,
+          "best_f1_thr": 0.5330982208251953,
+          "FP_R80": 684,
+          "FP_R80_thr": 0.4867849349975586,
+          "FP_R85": 1136,
+          "FP_R85_thr": 0.3360448479652405,
+          "FP_R87": 1425,
+          "FP_R87_thr": 0.2786164879798889
+        }
+      },
+      "diff": -0.0004113514399772811,
+      "seed": 0,
+      "label": "IA + DySample",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.7954676222376662,
+          "vs_IA": -0.8924429330565857,
+          "interaction": -1.3281976954377939
+        },
+        "B": {
+          "vs_R18": -0.8600460724538976,
+          "vs_IA": -1.3174328918442058,
+          "interaction": -1.8237536267377692
+        }
+      },
+      "components": [
+        "r18_iasffm_baseline_seed0",
+        "r18_dysample_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_adcff_iasffm_baseline_seed0",
+      "sha256": "4a657c3c2edb9ebc602d64bd283f03492d8e74f4a48f7645ba361043a208961c",
+      "path": "research_results/ch3/r18_adcff_iasffm_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.712643500921577,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "DySample",
+        "EMA",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "GroupNorm",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Softmax",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7127848004222167,
+          "AP50": 0.8401916353886268,
+          "AP75": 0.7904144428811362,
+          "AP_S": 0.3866484800028885,
+          "AP_M": 0.7414077878015733,
+          "AP_L": 0.5684773091000273,
+          "class": {
+            "immature": 0.7467309261813266,
+            "half": 0.7136915404964348,
+            "ripe": 0.6779319345888889
+          },
+          "light": {
+            "自然光": 0.7236631166352129,
+            "人工光": 0.7612889194969399,
+            "微弱光": 0.8158251766599296,
+            "钠黄光": 0.5791801780580581
+          },
+          "agnostic_M": 0.8089698306656776,
+          "gap": 0.06756204286410428,
+          "best_f1": 0.8146668568982736,
+          "best_f1_thr": 0.4881286025047302,
+          "FP_R80": 592,
+          "FP_R80_thr": 0.4779506325721741,
+          "FP_R85": 989,
+          "FP_R85_thr": 0.30083364248275757,
+          "FP_R87": 1383,
+          "FP_R87_thr": 0.21607528626918793
+        },
+        "A": {
+          "AP": 0.736085906843327,
+          "AP50": 0.8712380739896156,
+          "AP75": 0.8159747089774522,
+          "AP_S": 0.39382227970902484,
+          "AP_M": 0.768835875951273,
+          "AP_L": 0.7406161238451537,
+          "class": {
+            "immature": 0.7480420293289526,
+            "half": 0.7443141999468883,
+            "ripe": 0.71590149125414
+          },
+          "light": {
+            "自然光": 0.7450448215480767,
+            "人工光": 0.7970119880403733,
+            "微弱光": 0.8147178721828868,
+            "钠黄光": 0.6256968280347494
+          },
+          "agnostic_M": 0.8049165770715906,
+          "gap": 0.03608070112031758,
+          "best_f1": 0.814825414997138,
+          "best_f1_thr": 0.5065369009971619,
+          "FP_R80": 587,
+          "FP_R80_thr": 0.4881286025047302,
+          "FP_R85": 954,
+          "FP_R85_thr": 0.3252938985824585,
+          "FP_R87": 1206,
+          "FP_R87_thr": 0.26352688670158386
+        }
+      },
+      "diff": 0.014129950063968,
+      "seed": 0,
+      "label": "IA + ADCFF",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.14534017391162024,
+          "vs_IA": -0.24231548473053977,
+          "interaction": 0.7267501845141453
+        },
+        "B": {
+          "vs_R18": 0.28277734933098486,
+          "vs_IA": -0.17460947005932326,
+          "interaction": 0.6729054518897755
+        }
+      },
+      "components": [
+        "r18_iasffm_baseline_seed0",
+        "r18_adcff_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_adcff_baseline_seed0",
+      "sha256": "2d3cd3ac665dda487aef4828ab22ba2ffc20b1d223190eb3d361f4e72b8cf2ed",
+      "path": "research_results/ch3/r18_adcff_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7014855628775963,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "DySample",
+        "EMA",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "GroupNorm",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Softmax",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.701481877709416,
+          "AP50": 0.8246279267448038,
+          "AP75": 0.7786044290048396,
+          "AP_S": 0.42601980462042216,
+          "AP_M": 0.7257677561581872,
+          "AP_L": 0.6264711914976047,
+          "class": {
+            "immature": 0.7317076503439401,
+            "half": 0.7119936604707067,
+            "ripe": 0.660744322313601
+          },
+          "light": {
+            "自然光": 0.7093798067387221,
+            "人工光": 0.7559521561354848,
+            "微弱光": 0.8114752827878288,
+            "钠黄光": 0.5573665290807527
+          },
+          "agnostic_M": 0.8058396322507339,
+          "gap": 0.08007187609254662,
+          "best_f1": 0.8071672354948806,
+          "best_f1_thr": 0.5115782022476196,
+          "FP_R80": 691,
+          "FP_R80_thr": 0.4715340733528137,
+          "FP_R85": 1245,
+          "FP_R85_thr": 0.29306164383888245,
+          "FP_R87": 1641,
+          "FP_R87_thr": 0.2261020541191101
+        },
+        "A": {
+          "AP": 0.7278486518899963,
+          "AP50": 0.8591677520877017,
+          "AP75": 0.8082008046391159,
+          "AP_S": 0.4342590705728831,
+          "AP_M": 0.7585933501451859,
+          "AP_L": 0.7155133030820645,
+          "class": {
+            "immature": 0.7370687815771112,
+            "half": 0.7405558262770928,
+            "ripe": 0.705921347815785
+          },
+          "light": {
+            "自然光": 0.7284823535019276,
+            "人工光": 0.7869025418261918,
+            "微弱光": 0.8205420621793035,
+            "钠黄光": 0.6217431383583338
+          },
+          "agnostic_M": 0.8018298458520481,
+          "gap": 0.043236495706862166,
+          "best_f1": 0.8072323462414579,
+          "best_f1_thr": 0.5206348299980164,
+          "FP_R80": 672,
+          "FP_R80_thr": 0.4860764443874359,
+          "FP_R85": 1196,
+          "FP_R85_thr": 0.3197122812271118,
+          "FP_R87": 1502,
+          "FP_R87_thr": 0.2623865306377411
+        }
+      },
+      "diff": -0.0003685168180389553,
+      "seed": 0,
+      "label": "ADCFF（DySample + EMA）",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.9690656692446851,
+          "vs_IA": -1.0660409800636046,
+          "interaction": -0.925329906186505
+        },
+        "B": {
+          "vs_R18": -0.8475149219490987,
+          "vs_IA": -1.3049017413394068,
+          "interaction": -1.3021266006255985
+        }
+      },
+      "components": [
+        "r18_dysample_baseline_seed0",
+        "r18_ema_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_adcff_v2_baseline_seed0",
+      "sha256": "019efbc1f434926d6d3ea93521911b05b98f876c51bfbce2a68278eadc67ea21",
+      "path": "research_results/ch3/r18_adcff_v2_baseline_seed0/best.pt",
+      "size": 640,
+      "archive": 0.7033546856752521,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "CGD",
+        "Concat",
+        "Conv",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "DySample",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7033562862616056,
+          "AP50": 0.8297991206951291,
+          "AP75": 0.7804901331264203,
+          "AP_S": 0.3977149141884511,
+          "AP_M": 0.7273810356309148,
+          "AP_L": 0.6200002325958803,
+          "class": {
+            "immature": 0.7373707855847252,
+            "half": 0.716069627596577,
+            "ripe": 0.6566284456035145
+          },
+          "light": {
+            "自然光": 0.7173735383733223,
+            "人工光": 0.7557838801433783,
+            "微弱光": 0.8146869415383083,
+            "钠黄光": 0.5462072371235345
+          },
+          "agnostic_M": 0.8073038681069216,
+          "gap": 0.07992283247600673,
+          "best_f1": 0.8089556635734277,
+          "best_f1_thr": 0.5859766006469727,
+          "FP_R80": 668,
+          "FP_R80_thr": 0.4629990756511688,
+          "FP_R85": 1114,
+          "FP_R85_thr": 0.31137213110923767,
+          "FP_R87": 1392,
+          "FP_R87_thr": 0.254133403301239
+        },
+        "A": {
+          "AP": 0.7322605059296602,
+          "AP50": 0.867080116752613,
+          "AP75": 0.8138857505854077,
+          "AP_S": 0.4076259776452356,
+          "AP_M": 0.7633203998205873,
+          "AP_L": 0.8755003936048656,
+          "class": {
+            "immature": 0.743241090871952,
+            "half": 0.7473445637192326,
+            "ripe": 0.7061958631977961
+          },
+          "light": {
+            "自然光": 0.7409557001968566,
+            "人工光": 0.7896243004097059,
+            "微弱光": 0.8229484134719179,
+            "钠黄光": 0.619209980890591
+          },
+          "agnostic_M": 0.8036003687002963,
+          "gap": 0.04027996887970897,
+          "best_f1": 0.8091176470588235,
+          "best_f1_thr": 0.5859766006469727,
+          "FP_R80": 662,
+          "FP_R80_thr": 0.4728015661239624,
+          "FP_R85": 1058,
+          "FP_R85_thr": 0.3378295600414276,
+          "FP_R87": 1224,
+          "FP_R87_thr": 0.29905152320861816
+        }
+      },
+      "diff": 0.00016005863535673015,
+      "seed": 0,
+      "label": "ADCFF-v2（DySample + CGD）",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.5278802652782986,
+          "vs_IA": -0.6248555760972181,
+          "interaction": -0.508286889216194
+        },
+        "B": {
+          "vs_R18": -0.6600740667301324,
+          "vs_IA": -1.1174608861204405,
+          "interaction": -0.8639474892855361
+        }
+      },
+      "components": [
+        "r18_dysample_baseline_seed0",
+        "r18_cgd_baseline_seed0"
+      ]
+    },
+    {
+      "name": "r18_iasffm_img800_seed0",
+      "sha256": "2c233881d151c444caef54cccf30f33c0c54013ea718fe61f575a12905da9863",
+      "path": "research_results/ch3/r18_iasffm_img800_seed0/best.pt",
+      "size": 800,
+      "archive": 0.710313454937313,
+      "modules": [
+        "AIFI",
+        "AvgPool2d",
+        "BasicBlock",
+        "BatchNorm2d",
+        "Blocks",
+        "Concat",
+        "Conv",
+        "Conv1d",
+        "Conv2d",
+        "ConvNormLayer",
+        "DeformableTransformerDecoder",
+        "DeformableTransformerDecoderLayer",
+        "Dropout",
+        "Embedding",
+        "FocalLoss",
+        "GELU",
+        "HungarianMatcher",
+        "IASFFM",
+        "Identity",
+        "LayerNorm",
+        "Linear",
+        "MLP",
+        "MSDeformAttn",
+        "MaxPool2d",
+        "ModuleList",
+        "MultiheadAttention",
+        "NonDynamicallyQuantizableLinear",
+        "RTDETRDecoder",
+        "RTDETRDetectionLoss",
+        "RTDETRDetectionModel",
+        "ReLU",
+        "RepC3",
+        "RepConv",
+        "Sequential",
+        "SiLU",
+        "Upsample",
+        "VarifocalLoss"
+      ],
+      "fr_calls": 0,
+      "diagnosis": {
+        "B": {
+          "AP": 0.7102396374875092,
+          "AP50": 0.840841249151225,
+          "AP75": 0.7884286223131446,
+          "AP_S": 0.4380586774909893,
+          "AP_M": 0.7373683136467734,
+          "AP_L": 0.5086680711781064,
+          "class": {
+            "immature": 0.7452529461903972,
+            "half": 0.7138057825933435,
+            "ripe": 0.6716601836787865
+          },
+          "light": {
+            "自然光": 0.7202638648726741,
+            "人工光": 0.7541110792454315,
+            "微弱光": 0.7985477551981194,
+            "钠黄光": 0.5821687007441092
+          },
+          "agnostic_M": 0.8082602627350467,
+          "gap": 0.07089194908827334,
+          "best_f1": 0.8157748049052398,
+          "best_f1_thr": 0.5268672704696655,
+          "FP_R80": 598,
+          "FP_R80_thr": 0.5679622292518616,
+          "FP_R85": 936,
+          "FP_R85_thr": 0.42722025513648987,
+          "FP_R87": 1177,
+          "FP_R87_thr": 0.34860697388648987
+        },
+        "A": {
+          "AP": 0.735755725127066,
+          "AP50": 0.8737047981209264,
+          "AP75": 0.8174594275601499,
+          "AP_S": 0.44114266846332856,
+          "AP_M": 0.768041975764633,
+          "AP_L": 0.6149063981372672,
+          "class": {
+            "immature": 0.7480902756824601,
+            "half": 0.7433149978195421,
+            "ripe": 0.715861901879196
+          },
+          "light": {
+            "自然光": 0.7428036054945132,
+            "人工光": 0.7876585671164669,
+            "微弱光": 0.8143191997945991,
+            "钠黄光": 0.6211059114908787
+          },
+          "agnostic_M": 0.8052289581354997,
+          "gap": 0.037186982370866706,
+          "best_f1": 0.8148971650917176,
+          "best_f1_thr": 0.5268672704696655,
+          "FP_R80": 605,
+          "FP_R80_thr": 0.5704277157783508,
+          "FP_R85": 936,
+          "FP_R85_thr": 0.4356512725353241,
+          "FP_R87": 1104,
+          "FP_R87_thr": 0.38473090529441833
+        }
+      },
+      "diff": -0.0073817449803836865,
+      "seed": 0,
+      "label": "IA 800×800",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -0.1783583455377169,
+          "vs_IA": -0.2753336563566364,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": 0.028261055860227202,
+          "vs_IA": -0.4291257635300809,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "yolov8m",
+      "reuse": "yolov8m",
+      "sha256": "4152c8df458f2453a5299a6bc73fe16d7afed761221ba5bab6ba229b8d6a863a",
+      "size": 640,
+      "seed": 0,
+      "diagnosis": {
+        "A": {
+          "AP": 0.7252237782221075,
+          "AP50": 0.8629010156847163,
+          "AP75": 0.8103294616529689,
+          "AP_S": 0.3924071814923997,
+          "AP_M": 0.7571121380186049,
+          "AP_L": 0.8629599911041902,
+          "class": {
+            "immature": 0.7486721530517265,
+            "half": 0.7408392953353898,
+            "ripe": 0.686159886279206
+          },
+          "light": {
+            "自然光": 0.7338395969393541,
+            "人工光": 0.7670479097255904,
+            "微弱光": 0.8006091298766326,
+            "钠黄光": 0.6609110694636972
+          },
+          "agnostic_M": 0.7981757809253742,
+          "gap": 0.04106364290676934,
+          "best_f1": 0.7961941533370104,
+          "best_f1_thr": 0.44113150238990784,
+          "FP_R80": 761,
+          "FP_R80_thr": 0.4582717716693878,
+          "FP_R85": 1120,
+          "FP_R85_thr": 0.2877874970436096,
+          "FP_R87": 1302,
+          "FP_R87_thr": 0.22162070870399475
+        },
+        "B": {
+          "AP": 0.702152045614148,
+          "AP50": 0.8336804864381804,
+          "AP75": 0.7835529950664121,
+          "AP_S": 0.38234358641231897,
+          "AP_M": 0.7278625020356393,
+          "AP_L": 0.8606706691456762,
+          "class": {
+            "immature": 0.7473492492019007,
+            "half": 0.7011684015958274,
+            "ripe": 0.6579384860447158
+          },
+          "light": {
+            "自然光": 0.7085978578274817,
+            "人工光": 0.7422592670373286,
+            "微弱光": 0.7688169222845439,
+            "钠黄光": 0.6252482935154795
+          },
+          "agnostic_M": 0.7986928580488396,
+          "gap": 0.07083035601320031,
+          "best_f1": 0.7960281340504757,
+          "best_f1_thr": 0.44113150238990784,
+          "FP_R80": 761,
+          "FP_R80_thr": 0.45820850133895874,
+          "FP_R85": 1133,
+          "FP_R85_thr": 0.2766493558883667,
+          "FP_R87": 1329,
+          "FP_R87_thr": 0.2035195380449295
+        }
+      },
+      "label": "YOLOv8m",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -1.2315530360335742,
+          "vs_IA": -1.3285283468524938,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -0.7804981314758805,
+          "vs_IA": -1.2378849508661887,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "yolov10m",
+      "reuse": "yolov10m",
+      "sha256": "d9561c4e0be265ce1777892f8eada582bc48bbec62b703e204002960951554ca",
+      "size": 640,
+      "seed": 0,
+      "diagnosis": {
+        "A": {
+          "AP": 0.7140377572075554,
+          "AP50": 0.8498512251066617,
+          "AP75": 0.8029433606244576,
+          "AP_S": 0.41008576017378584,
+          "AP_M": 0.7394681910674793,
+          "AP_L": 0.8504216171501062,
+          "class": {
+            "immature": 0.7377361259753631,
+            "half": 0.7242711168203438,
+            "ripe": 0.6801060288269589
+          },
+          "light": {
+            "自然光": 0.7364597418227979,
+            "人工光": 0.7604394782722881,
+            "微弱光": 0.8171356034096288,
+            "钠黄光": 0.5720008620334657
+          },
+          "agnostic_M": 0.7970431292220567,
+          "gap": 0.05757493815457737,
+          "best_f1": 0.7921199647162599,
+          "best_f1_thr": 0.48698410391807556,
+          "FP_R80": 804,
+          "FP_R80_thr": 0.3090956509113312,
+          "FP_R85": 1181,
+          "FP_R85_thr": 0.16699397563934326,
+          "FP_R87": 1519,
+          "FP_R87_thr": 0.10807256400585175
+        },
+        "B": {
+          "AP": 0.6808791342012417,
+          "AP50": 0.806921543686792,
+          "AP75": 0.7638968383162786,
+          "AP_S": 0.3997254417944926,
+          "AP_M": 0.6987800217876001,
+          "AP_L": 0.5778178672252713,
+          "class": {
+            "immature": 0.7225215444818427,
+            "half": 0.7048508321554333,
+            "ripe": 0.6152650259664495
+          },
+          "light": {
+            "自然光": 0.7094425846034601,
+            "人工光": 0.7244268833589127,
+            "微弱光": 0.8172730985847929,
+            "钠黄光": 0.49190890898257306
+          },
+          "agnostic_M": 0.7996345881089183,
+          "gap": 0.10085456632131817,
+          "best_f1": 0.7919917562196378,
+          "best_f1_thr": 0.48698410391807556,
+          "FP_R80": 809,
+          "FP_R80_thr": 0.29195427894592285,
+          "FP_R85": 1342,
+          "FP_R85_thr": 0.1202944740653038,
+          "FP_R87": 1834,
+          "FP_R87_thr": 0.059416260570287704
+        }
+      },
+      "label": "YOLOv10m",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -2.350155137488784,
+          "vs_IA": -2.4471304483077034,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -2.9077892727665215,
+          "vs_IA": -3.3651760921568297,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "u_rtdetr_l_seed0",
+      "reuse": "u_rtdetr_l_seed0",
+      "sha256": "9eab688c9637e00562a6ee9dc96aff8f9d027d513ba1c627a9b45a424ccd840d",
+      "size": 640,
+      "seed": 0,
+      "diagnosis": {
+        "A": {
+          "AP": 0.7258626914049243,
+          "AP50": 0.8684792002116075,
+          "AP75": 0.8154404400620965,
+          "AP_S": 0.42883853033885544,
+          "AP_M": 0.7549030218841393,
+          "AP_L": 0.8354329980229831,
+          "class": {
+            "immature": 0.7427348741573847,
+            "half": 0.7299004972925486,
+            "ripe": 0.7049527027648398
+          },
+          "light": {
+            "自然光": 0.7207699686928964,
+            "人工光": 0.7823469212435156,
+            "微弱光": 0.8103437618814211,
+            "钠黄光": 0.6480132200476562
+          },
+          "agnostic_M": 0.7969266092200871,
+          "gap": 0.0420235873359478,
+          "best_f1": 0.8172293364377183,
+          "best_f1_thr": 0.7420040369033813,
+          "FP_R80": 572,
+          "FP_R80_thr": 0.7030792236328125,
+          "FP_R85": 978,
+          "FP_R85_thr": 0.5485913753509521,
+          "FP_R87": 1145,
+          "FP_R87_thr": 0.49106040596961975
+        },
+        "B": {
+          "AP": 0.6977166969879882,
+          "AP50": 0.8317152929390882,
+          "AP75": 0.7829370111438185,
+          "AP_S": 0.42301379298500147,
+          "AP_M": 0.7199887457047963,
+          "AP_L": 0.7261971520539527,
+          "class": {
+            "immature": 0.7377238572623083,
+            "half": 0.6857790684761632,
+            "ripe": 0.6696471652254936
+          },
+          "light": {
+            "自然光": 0.6885968095528613,
+            "人工光": 0.7657034691435082,
+            "微弱光": 0.8124529253789945,
+            "钠黄光": 0.5958469057711541
+          },
+          "agnostic_M": 0.8021026700202972,
+          "gap": 0.08211392431550091,
+          "best_f1": 0.8171353635436398,
+          "best_f1_thr": 0.7420040369033813,
+          "FP_R80": 576,
+          "FP_R80_thr": 0.6992210149765015,
+          "FP_R85": 974,
+          "FP_R85_thr": 0.5160586833953857,
+          "FP_R87": 1263,
+          "FP_R87_thr": 0.4091305434703827
+        }
+      },
+      "label": "U-L 8.4.225",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -1.1676617177518835,
+          "vs_IA": -1.264637028570803,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -1.2240329940918713,
+          "vs_IA": -1.6814198134821794,
+          "interaction": null
+        }
+      }
+    },
+    {
+      "name": "official_rtdetrv2_r18_seed0",
+      "reuse": "official_rtdetrv2_r18_seed0",
+      "sha256": "558b04bf018b5798aeba33e5909c7dc446e34eb2fe794ff06940350cc355aef2",
+      "size": 640,
+      "seed": 0,
+      "diagnosis": {
+        "A": {
+          "AP": 0.6824327562957854,
+          "AP50": 0.8182217534944184,
+          "AP75": 0.7709929128347671,
+          "AP_S": 0.4280196296812465,
+          "AP_M": 0.7051937000092641,
+          "AP_L": 0.8301721884236866,
+          "class": {
+            "immature": 0.7337503093386257,
+            "half": 0.6691110185827219,
+            "ripe": 0.6444369409660086
+          },
+          "light": {
+            "自然光": 0.6826970262620169,
+            "人工光": 0.7366586067452883,
+            "微弱光": 0.8004906163757636,
+            "钠黄光": 0.5753508743271094
+          },
+          "agnostic_M": 0.7905498156714049,
+          "gap": 0.08535611566214085,
+          "best_f1": 0.7808501857201816,
+          "best_f1_thr": 0.5283161401748657,
+          "FP_R80": 914,
+          "FP_R80_thr": 0.5105814337730408,
+          "FP_R85": 1366,
+          "FP_R85_thr": 0.41557133197784424,
+          "FP_R87": 1665,
+          "FP_R87_thr": 0.37003853917121887
+        },
+        "B": {
+          "AP": 0.6396042192451931,
+          "AP50": 0.7654051989362338,
+          "AP75": 0.7207428339739874,
+          "AP_S": 0.41499205904443487,
+          "AP_M": 0.6561054213797236,
+          "AP_L": 0.7988439164851218,
+          "class": {
+            "immature": 0.7234319523834434,
+            "half": 0.6042179091816703,
+            "ripe": 0.5911627961704655
+          },
+          "light": {
+            "自然光": 0.6395526050770887,
+            "人工光": 0.6786855197841721,
+            "微弱光": 0.7997297381172712,
+            "钠黄光": 0.525015306213043
+          },
+          "agnostic_M": 0.800369809065965,
+          "gap": 0.1442643876862414,
+          "best_f1": 0.7785100286532951,
+          "best_f1_thr": 0.5528555512428284,
+          "FP_R80": 1011,
+          "FP_R80_thr": 0.44118064641952515,
+          "FP_R85": 1845,
+          "FP_R85_thr": 0.2736096978187561,
+          "FP_R87": 2793,
+          "FP_R87_thr": 0.19123724102973938
+        }
+      },
+      "label": "百度 v2-R18",
+      "comparisons_pp": {
+        "A": {
+          "vs_R18": -5.510655228665783,
+          "vs_IA": -5.607630539484703,
+          "interaction": null
+        },
+        "B": {
+          "vs_R18": -7.035280768371379,
+          "vs_IA": -7.492667587761687,
+          "interaction": null
+        }
+      }
+    }
+  ]
+}
