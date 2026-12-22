@@ -40,3 +40,4 @@ P、R 取 conf≥0.25、IoU=0.50 的同类别匹配结果，跨三类汇总 TP�
 |r18_iasffm_o2m_anneal_v2_baseline_seed0|iasffm_o2m_anneal_v2|45/85|66.84%|88.14%|84.28%|71.57%|57.21%|49.53%|41.84%|68.46%|931|
 |r18_iasffm_o2m_anneal_v2_baseline_seed1|iasffm_o2m_anneal_v2|33/73|65.81%|88.41%|83.90%|70.91%|59.64%|51.72%|41.63%|67.83%|783|
 |r18_iasffm_o2m_anneal_v2_baseline_seed2|iasffm_o2m_anneal_v2|65/105|67.33%|87.10%|83.74%|71.11%|59.11%|52.95%|39.59%|68.00%|823|
+|r18_o2m_anneal_v2_baseline_seed0|o2m_anneal_v2|38/78|67.44%|88.69%|84.18%|71.21%|58.79%|50.97%|40.47%|66.85%|883|
