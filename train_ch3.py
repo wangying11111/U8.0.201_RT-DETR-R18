@@ -196,6 +196,7 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
         model.model[-1].configure_fr_crr(mode=fr_crr_mode, bottleneck_dim=fr_crr_dim, dropout=fr_crr_drop)
         model.ch3_variant = self.ch3_variant
         model.ch3_o2m_k = o2m_k
+        model.ch3_o2m_scale_aware = spec.o2m_scale_aware
         model.ch3_o2m_weight = o2m_w
         model.ch3_o2m_weight_start = o2m_w
         model.ch3_o2m_weight_end = o2m_w_end
@@ -226,6 +227,7 @@ class Ch3RTDETRTrainer(RTDETRTrainer):
             'o2m_num_queries': o2m_nq,
             'o2m_shared': spec.o2m_shared,
             'o2m_k': o2m_k,
+            'o2m_scale_aware': spec.o2m_scale_aware,
             'o2m_loss_weight': o2m_w,
             'o2m_anneal': o2m_anneal,
             'o2m_weight_end': o2m_w_end,

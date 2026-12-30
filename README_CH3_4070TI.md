@@ -6,6 +6,31 @@
 
 ---
 
+## 收官实验与全图采摘决策
+
+本轮以 `69df4bb` 的 IA-SFFM 为对照。只训练下表五组，按表序单卡执行。训练只用 tomato_clean_v2 的 3,105 张训练图，性能评估只用 385 张验证图、3,582 个框。测试集保持封存。沿用 [冻结配方](configs/train-r18-v2-e150-p40.yaml)，seed 0、640 方形拉伸、batch 8、FP32、150 轮上限、patience 40、mosaic 0。运行时固定 save_period=-1，只保留 best.pt 和 last.pt，远端只归档最优权重。
+
+| 顺序 | 变体 | 保留与移除 | 能回答的问题 |
+|---|---|---|---|
+| 1 | `iasffm_no_hf` | 低频均值与平均绝对偏差校准，高频原样重构 | 只有低频校准时表现如何 |
+| 2 | `iasffm_no_lf` | 去掉低频仿射变换，原始低频仍引导高频空间门 | 高频调制是否依赖低频校准 |
+| 3 | `iasffm_o2m_v3` | IA 全结构加训练期尺度感知辅助监督 | 减少小目标重复匹配能否修复 v2 的代价 |
+| 4 | `iasffm_std` | 总体标准差替代平均绝对偏差，方差下限 1e−12 | 两种统计量在同一配方下的效果 |
+| 5 | `iasffm_no_res` | 直接输出 Haar 重构 Z，移除可学习残差系数 | 训练中残差缩放的作用，初始重构仍接近恒等 |
+
+第 20 层在 80×80 的 P3 特征上做正交 Haar 分解，低频通道仿射校准和三方向高频调制后逆变换。默认输出 X + λ(Z − X)，λ 初值 0.1。初始化时先构造全部支路再移除禁用支路，保留下游随机初始化顺序。四格交互量按完整 IA − 仅低频 − 仅高频 + R18 计算。单种子结果只能用于机制探索。
+
+O2M-v3 继承 v2 的独立 300 查询、偏置对齐及前 30 轮 0.4 至 0 的余弦退火。每个 GT 在辅助分支至少保留一次，增强后的归一化面积达到 1024/(1280×720) 时再复制一次，受查询容量限制。尺度按源画布等效面积近似，增强后与原标注面积可能不同。分母随实际复制数量变化。主分支、去噪和推理不变。与 v2 对比估计复制策略影响，与完整 IA 对比决定去留。
+
+双口径沿用 [历史复评](research_results/ch3/双口径全量复评总表.md)。A 在查询与类别的笛卡尔积取全局 Top-300，B 每查询只保留一个最高分类别。B 与独立验证 AP 的绝对差须不超过 0.05 个百分点。以未舍入的 IA seed 0 为锚，两种口径均须满足 AP 提高至少 0.30 个百分点、小目标和 half AP 各下降至多 0.50 个百分点、FP@R85 增幅至多 5%。过线只推荐复核，本队列不自动追加训练。
+
+在仓库根目录运行以下命令复核五组真实权重迁移、反传、融合和静态 ONNX Runtime。训练命令应在自检通过后运行。已有结果目录应先核查来源。
+
+```bash
+CUDA_VISIBLE_DEVICES="" python -m tools.verify_ch3_final
+python experiments_ch3/run_ch3_queue.py --recipe baseline --variants iasffm_no_hf iasffm_no_lf iasffm_o2m_v3 iasffm_std iasffm_no_res --seed 0 --device 0 --data /path/to/tomato_clean_v2/tomato_clean_v2.yaml --skip-verify --resume-incomplete
+```
+
 ## 一、先看懂原模型：`U8.0.201_RT-DETR-R18` 的 27 层分工
 
 原生基线 [rtdetr-r18.yaml](ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml) 共有 **27 层（编号 `0 ~ 26`）**，全网输出 3 个尺度的特征图送入解码器：

@@ -61,6 +61,7 @@ class IASFFM(nn.Module):
         eca_k: int = 5,
         init_lambda: float = 0.1,
         magnitude_pool: bool = False,
+        ablation: str = 'full',
     ) -> None:
         super().__init__()
         if eca_k % 2 == 0 or eca_k < 1:
@@ -70,6 +71,9 @@ class IASFFM(nn.Module):
         self.alpha = float(alpha)
         self.beta_h = float(beta_h)
         self.magnitude_pool = bool(magnitude_pool)
+        if ablation not in ('full', 'no_lf', 'no_hf', 'std', 'no_res'):
+            raise ValueError(f'Unknown IA-SFFM ablation: {ablation}')
+        self.ablation = ablation
         self.eca_k = int(eca_k)
 
         # Fixed 1-level orthogonal 2D Haar kernels (4*C, 1, 2, 2).
@@ -108,6 +112,14 @@ class IASFFM(nn.Module):
         # Outer approximate-identity residual gate: Y = X + lambda * (Z - X)
         self.res_lambda = nn.Parameter(torch.tensor(float(init_lambda), dtype=torch.float32))
 
+        # Construct in the same order to preserve RNG for downstream layers.
+        if ablation == 'no_lf':
+            del self.lf_mlp
+        elif ablation == 'no_hf':
+            del self.hf_eca, self.hf_spatial
+        elif ablation == 'no_res':
+            del self.res_lambda
+
     def dwt(self, x: torch.Tensor):
         """Orthogonal 1-level Haar DWT returning (F_LL, F_LH, F_HL, F_HH)."""
         b, c, h, w = x.shape
@@ -134,26 +146,39 @@ class IASFFM(nn.Module):
         f_h = torch.cat([f_lh, f_hl, f_hh], dim=1)  # (B, 3C, H/2, W/2)
 
         # 2. Low-frequency branch: Mean + MAD bounded residual affine calibration
-        mu = f_ll.mean(dim=(2, 3), keepdim=True)
-        mad = (f_ll - mu).abs().mean(dim=(2, 3), keepdim=True)
-        stat = torch.cat([mu, mad], dim=1).flatten(1)  # (B, 2C)
-        gamma, beta = self.lf_mlp(stat).view(b, 2 * c, 1, 1).chunk(2, dim=1)
-        f_ll_hat = (1.0 + self.alpha * torch.tanh(gamma)) * f_ll + beta
+        mode = getattr(self, 'ablation', 'full')  # checkpoints predating the ablations
+        if mode == 'no_lf':
+            f_ll_hat = f_ll
+        else:
+            mu = f_ll.mean(dim=(2, 3), keepdim=True)
+            delta = f_ll - mu
+            if mode == 'std':
+                dispersion = delta.square().mean(dim=(2, 3), keepdim=True).clamp_min(1e-12).sqrt()
+            else:
+                dispersion = delta.abs().mean(dim=(2, 3), keepdim=True)
+            stat = torch.cat([mu, dispersion], dim=1).flatten(1)  # (B, 2C)
+            gamma, beta = self.lf_mlp(stat).view(b, 2 * c, 1, 1).chunk(2, dim=1)
+            f_ll_hat = (1.0 + self.alpha * torch.tanh(gamma)) * f_ll + beta
 
-        # 3. High-frequency branch: low-frequency-guided bounded bidirectional modulation
-        # Only change the descriptor. Keep signed coefficients for modulation and IDWT.
-        descriptor = f_h.abs() if getattr(self, 'magnitude_pool', False) else f_h
-        gap_h = descriptor.mean(dim=(2, 3)).unsqueeze(1)                # (B, 1, 3C)
-        s_c = self.hf_eca(gap_h).transpose(1, 2).unsqueeze(-1)          # (B, 3C, 1, 1)
-        s_s = self.hf_spatial(f_ll_hat)                                 # (B, 1, H/2, W/2)
-        a_h = torch.tanh(s_c + s_s)                                     # (-1, 1)
-        f_h_hat = f_h * (1.0 + self.beta_h * a_h)                       # (0.5, 1.5)
+        if mode == 'no_hf':
+            f_h_hat = f_h
+        else:
+            # 3. High-frequency branch: low-frequency-guided bounded bidirectional modulation
+            # Only change the descriptor. Keep signed coefficients for modulation and IDWT.
+            descriptor = f_h.abs() if getattr(self, 'magnitude_pool', False) else f_h
+            gap_h = descriptor.mean(dim=(2, 3)).unsqueeze(1)                # (B, 1, 3C)
+            s_c = self.hf_eca(gap_h).transpose(1, 2).unsqueeze(-1)          # (B, 3C, 1, 1)
+            s_s = self.hf_spatial(f_ll_hat)                                 # (B, 1, H/2, W/2)
+            a_h = torch.tanh(s_c + s_s)                                     # (-1, 1)
+            f_h_hat = f_h * (1.0 + self.beta_h * a_h)                       # (0.5, 1.5)
 
         # 4. Symmetric multi-subband reconstruction & residual fusion
         f_lh_hat, f_hl_hat, f_hh_hat = f_h_hat.chunk(3, dim=1)
         z = self.idwt(f_ll_hat, f_lh_hat, f_hl_hat, f_hh_hat)
         if pad_h or pad_w:
             z = z[:, :, :h, :w]
+        if mode == 'no_res':
+            return z
         return x + self.res_lambda * (z - x)
 
 

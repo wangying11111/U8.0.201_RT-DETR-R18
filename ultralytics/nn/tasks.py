@@ -419,6 +419,7 @@ class RTDETRDetectionModel(DetectionModel):
             loss_iou=getattr(self, 'ch3_loss_iou', 'giou'),
             inner_ratio=getattr(self, 'ch3_inner_ratio', 0.8),
             o2m_k=getattr(self, 'ch3_o2m_k', 4),
+            o2m_scale_aware=getattr(self, 'ch3_o2m_scale_aware', False),
             o2m_loss_weight=getattr(self, 'ch3_o2m_weight', 1.0),
             ordinal_mode=getattr(self, 'ch3_ordinal_mode', 'off'),
             ordinal_weight=getattr(self, 'ch3_ordinal_weight', 0.0),

@@ -61,6 +61,7 @@ class VariantSpec:
     o2m_weight_end: float = 0.0
     o2m_anneal_ratio: float = 0.6
     o2m_align_bias: bool = False
+    o2m_scale_aware: bool = False
     loss_cls: str = 'vfl'
     loss_iou: str = 'giou'
     inner_ratio: float = 0.8
@@ -569,6 +570,16 @@ VARIANT_REGISTRY.update({
         'Full 3-Component Synergy: IA-SFFM (P3) + P4-MSC-v2 (P4 bypass) + COMS-v2 (conditional IoU-aligned ordinal)',
     ),
 })
+
+
+for _mode in ('no_hf', 'no_lf', 'std', 'no_res'):
+    _name = f'iasffm_{_mode}'
+    VARIANT_REGISTRY[_name] = replace(
+        _ia, name=_name, description=f'IA-SFFM internal ablation: {_mode}',
+        yaml_rel=f"ultralytics/cfg/models/rt-detr/rtdetr-r18-iasffm-{_mode.replace('_', '-')}.yaml")
+VARIANT_REGISTRY['iasffm_o2m_v3'] = replace(
+    VARIANT_REGISTRY['iasffm_o2m_anneal_v2'], name='iasffm_o2m_v3', o2m_scale_aware=True,
+    description='IA-SFFM + O2M-v3: one auxiliary copy for small targets, two otherwise')
 
 
 def _extract_source_state_dict(source: Union[str, Path, dict, nn.Module]) -> Dict[str, torch.Tensor]:

@@ -275,6 +275,16 @@ class WIoUv3Loss(nn.Module):
         return r_focus * r_wiou * iou_loss
 
 
+def scale_aware_indices(boxes, capacity):
+    """Normalized post-augmentation xywh, projected to the fixed 1280x720 source canvas."""
+    n = len(boxes)
+    if n > capacity:
+        raise ValueError('More original ground truths than O2M queries')
+    area = boxes[:, 2].float() * boxes[:, 3].float()
+    extra = torch.where(area >= 1024.0 / (1280 * 720))[0][:capacity - n]
+    return torch.cat((torch.arange(n, device=boxes.device), extra))
+
+
 class DETRLoss(nn.Module):
     """
     DETR (DEtection TRansformer) Loss class. This class calculates and returns the different loss components for the
@@ -314,6 +324,7 @@ class DETRLoss(nn.Module):
         ordinal_margin=0.5,
         coms_weight=0.0,
         coms_mode='v1',
+        o2m_scale_aware=False,
     ):
         """
         DETR loss function.
@@ -344,6 +355,7 @@ class DETRLoss(nn.Module):
         self.loss_iou = str(loss_iou)
         self.inner_ratio = float(inner_ratio)
         self.o2m_k = int(o2m_k)
+        self.o2m_scale_aware = bool(o2m_scale_aware)
         self.o2m_loss_weight = float(o2m_loss_weight)
         self.ordinal_mode = ordinal_mode
         self.ordinal_weight = float(ordinal_weight)
@@ -673,6 +685,12 @@ class RTDETRDetectionLoss(DETRLoss):
                 for c_img, b_img, g_n in zip(cls_chunks, box_chunks, gt_groups):
                     if g_n == 0:
                         o2m_groups.append(0)
+                        continue
+                    if getattr(self, 'o2m_scale_aware', False):
+                        indices = scale_aware_indices(b_img, o2m_nq)
+                        o2m_cls_list.append(c_img[indices])
+                        o2m_box_list.append(b_img[indices])
+                        o2m_groups.append(indices.numel())
                         continue
                     k_i = max(1, min(self.o2m_k, o2m_nq // g_n))
                     o2m_cls_list.append(c_img.repeat(k_i))
