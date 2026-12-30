@@ -1,0 +1,78 @@
+{
+  "models": {
+    "iasffm_o2m_v3": {
+      "exp_dir": "/home/esir/ssd_2t/wy/u_RTdetr_v18/experiments/ch3_final/r18_iasffm_o2m_v3_baseline_seed0",
+      "coco": {
+        "AP": 0.7088143245417524,
+        "AP50": 0.8408280672633403,
+        "AP75": 0.7957210701310771,
+        "AP_S": 0.41987749218232095,
+        "AP_M": 0.7319327775024712,
+        "AP_L": 0.6622954668430534,
+        "sodium_AP": 0.6011089225296884,
+        "sodium_ripe_AP": 0.5588816384338757,
+        "med_per_class": {
+          "immature": 0.7590097235656095,
+          "half": 0.727229373850638,
+          "ripe": 0.7095592350911663
+        },
+        "med_iou": {
+          "AP_M50": 0.8575268658498342,
+          "AP_M75": 0.8211144597473211,
+          "AP_M90": 0.558047204367348,
+          "AP_M95": 0.1659366581918486
+        },
+        "AP_all_agnostic": 0.776163166706946,
+        "AP_M_agnostic": 0.8018563271091351,
+        "AP_M_cls_gap": 0.06992354960666392
+      },
+      "confusion_med": {
+        "med_matrix": [
+          [
+            1473,
+            31,
+            0
+          ],
+          [
+            41,
+            749,
+            38
+          ],
+          [
+            0,
+            73,
+            571
+          ]
+        ],
+        "med_correct": 2793,
+        "med_imm_half": 72,
+        "med_half_ripe": 111,
+        "med_ripe_to_half": 73,
+        "med_half_to_ripe": 38,
+        "med_adjacent_total": 183,
+        "med_non_adjacent": 0,
+        "med_unmatched_gt": 143,
+        "matched_discrete_mae_all": 0.02947305745757666,
+        "matched_discrete_mae_med": 0.030745967741935484
+      },
+      "equal_recall": {
+        "best_f1": 0.8128176171654432,
+        "best_f1_thr": 0.46464,
+        "FP_R80": 612,
+        "FP_R80_thr": 0.47082,
+        "FP_R85": 960,
+        "FP_R85_thr": 0.34654,
+        "FP_R87": 1236,
+        "FP_R87_thr": 0.28725
+      },
+      "train": {
+        "best_epoch": 23,
+        "total_epochs": 63,
+        "cls_min_epoch": 7,
+        "cls_min_val": 0.53071,
+        "cls_rebound_pct": 11.300710369128144
+      }
+    }
+  },
+  "coms_offline": null
+}
