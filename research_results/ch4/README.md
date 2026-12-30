@@ -7,3 +7,5 @@
 | 顺序 | 模块 | 实验问题与入口 |
 |---|---|---|
 | 01 | 结构化剪枝与通道对齐 | [四档 LAMP 骨架及未剪枝参照](../../工控机交付/ch4_align_probe/)用于检查同等计算量下降时的硬件速度差异。 |
+| 02 | Taylor 剪枝与普通微调 | [剪枝清单](smoke_iasffm_proxy/pruned_30_taylor.pruning.json)与[三组训练配置](smoke_iasffm_proxy/ch4_run_config.json)，none 作为无蒸馏对照。 |
+| 03 | 特征与响应蒸馏 | [五轮校验报告](smoke_iasffm_proxy/smoke_report.md)、[损失与梯度](smoke_iasffm_proxy/kd_losses.csv)、[验证曲线](smoke_iasffm_proxy/results.csv)。按 mode 区分 feat_d1 与 feat_d2。 |

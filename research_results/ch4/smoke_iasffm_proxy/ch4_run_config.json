@@ -1,0 +1,76 @@
+{
+  "source_commit": "29a72865e0df7b54b8335daf8d36eddfbc4794fe",
+  "seed": 0,
+  "batch": 8,
+  "imgsz": 640,
+  "epochs": 5,
+  "amp": false,
+  "split": "val",
+  "dataset": "tomato_clean_v2",
+  "taylor_batches": 64,
+  "runs": {
+    "none": {
+      "student_pt": "pruned_30_taylor.pt",
+      "teacher_pt": "best.pt",
+      "distill_cfg": {
+        "mode": "none",
+        "feat_weight": 0.5,
+        "resp_weight": 0.5,
+        "topk_k": 100,
+        "min_teacher_iou": 0.3,
+        "min_teacher_conf": 0.1,
+        "temperature": 2.0,
+        "bg_weight": 0.05,
+        "rms_floor": 0.25,
+        "decay": "none",
+        "grad_probe_interval": 50
+      },
+      "grad_clip": 10.0,
+      "disable_student_coms": false,
+      "disable_student_o2m": false,
+      "save_period": -1
+    },
+    "feat_d1": {
+      "student_pt": "pruned_30_taylor.pt",
+      "teacher_pt": "best.pt",
+      "distill_cfg": {
+        "mode": "feat_d1",
+        "feat_weight": 0.5,
+        "resp_weight": 0.5,
+        "topk_k": 100,
+        "min_teacher_iou": 0.3,
+        "min_teacher_conf": 0.1,
+        "temperature": 2.0,
+        "bg_weight": 0.05,
+        "rms_floor": 0.25,
+        "decay": "none",
+        "grad_probe_interval": 50
+      },
+      "grad_clip": 10.0,
+      "disable_student_coms": false,
+      "disable_student_o2m": false,
+      "save_period": -1
+    },
+    "feat_d2": {
+      "student_pt": "pruned_30_taylor.pt",
+      "teacher_pt": "best.pt",
+      "distill_cfg": {
+        "mode": "feat_d2",
+        "feat_weight": 0.5,
+        "resp_weight": 0.5,
+        "topk_k": 100,
+        "min_teacher_iou": 0.3,
+        "min_teacher_conf": 0.1,
+        "temperature": 2.0,
+        "bg_weight": 0.05,
+        "rms_floor": 0.25,
+        "decay": "none",
+        "grad_probe_interval": 50
+      },
+      "grad_clip": 10.0,
+      "disable_student_coms": false,
+      "disable_student_o2m": false,
+      "save_period": -1
+    }
+  }
+}
