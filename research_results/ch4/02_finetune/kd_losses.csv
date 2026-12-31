@@ -1,0 +1,6 @@
+mode,epoch,iteration,det_loss,kd_feat,kd_resp,weighted_kd_feat,weighted_kd_resp,grad_norm_det,grad_norm_feat,grad_norm_resp,grad_ratio_feat,grad_ratio_resp,rms_teacher,rms_student,peak_memory_gb
+none,1,389,8.926545,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.1379
+none,2,778,5.871894,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.1454
+none,3,1167,3.69012,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.1454
+none,4,1556,4.558146,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.1454
+none,5,1945,4.886448,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.1471

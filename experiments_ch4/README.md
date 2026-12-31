@@ -2,6 +2,18 @@
 
 本章用 [IA-SFFM seed 0](../research_results/ch3/r18_iasffm_baseline_seed0/) 做代理模型。先用未微调骨架测试目标机速度，再用短程训练验证剪枝学生能否稳定学习。代理实验不决定最终架构或正式精度。训练只使用 train，开发评估只使用 val，test 封存。
 
+## 按模块查看代码和结果
+
+| 模块 | 源码 | 对应记录 |
+|---|---|---|
+| 01 结构化剪枝 | [pruner.py](pruner.py) | [Taylor 通道清单](../research_results/ch4/01_pruning/) · [LAMP 对齐骨架](../工控机交付/ch4_align_probe/) |
+| 02 普通微调 | [train_ch4.py](train_ch4.py) | [无蒸馏对照](../research_results/ch4/02_finetune/) |
+| 03 特征蒸馏与 GT 匹配 | [distill.py](distill.py) | [D1](../research_results/ch4/03_distill_d1/) |
+| 04 特征蒸馏与教师查询注入 | [distill.py](distill.py) | [D2](../research_results/ch4/04_distill_d2/) |
+| 共用验证 | [verify_ch4.py](verify_ch4.py) | [配置与五轮核验](../research_results/ch4/00_shared/) |
+
+D1、D2 共用特征监督和训练入口。运行命令见第 4 节。[返回第四章实验总表](../research_results/ch4/summary_table.md)
+
 ## 1. 推理时运行的模型
 
 ```mermaid

@@ -23,9 +23,9 @@ def archived(folder):
     if not all(path.is_file() for path in files.values()):
         return False
     try:
-        remote = git('ls-remote', '--exit-code', 'thesis', 'refs/heads/ch3-code').split()[0]
-        if remote != git('rev-parse', 'thesis/ch3-code'):
-            git('fetch', 'thesis', 'ch3-code')
+        remote = git('ls-remote', '--exit-code', 'thesis', 'refs/heads/ch3').split()[0]
+        if remote != git('rev-parse', 'thesis/ch3'):
+            git('fetch', 'thesis', 'ch3')
         for name,path in files.items():
             subdir = 'ch3/' if folder == A2 else '02_training_parameters/lr_study/'
             obj = f'{remote}:research_results/{subdir}{folder.name}/{name}'

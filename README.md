@@ -1,10 +1,12 @@
-# U8.0.201_RT-DETR-R18
+# 第四章 · RT-DETR-R18 剪枝与蒸馏
+
+**[实验结果](research_results/ch4/)** · **[源码与复现](experiments_ch4/)** · [工控机测速骨架](工控机交付/ch4_align_probe/) · [第三章最新归档](https://github.com/wangying11111/U8.0.201_RT-DETR-R18/tree/ch3/research_results/ch3)
 
 [论文实验总览与三类结果入口](research_results/README.md)
 
 **[第三章消融索引](research_results/ch3/README.md)** · **[第三章新模型技术手册](README_CH3_4070TI.md)** · [论文实验导航](research_results/README.md) · [工控机交付](工控机交付/README.md)
 
-本分支为 `ch3-code`。查看训练机当前实验，在本仓库执行 `python3 -m experiments_ch3.status`。已完成的实验按编号归档。
+本分支为 `ch4`。下文保留第三章开发阶段的架构背景，第三章最终结果以 `ch3` 分支为准。
 
 ## 第三章改进模型总览（与原基线的架构联系）
 

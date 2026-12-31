@@ -112,7 +112,7 @@ def main() -> None:
     parser.add_argument('--out-root', default=str(ROOT / 'runs_ch3'))
     parser.add_argument('--finish-evaluated', action='store_true',
                         help='Finish reporting a trained run with completed standalone val predictions')
-    parser.add_argument('--publish', action='store_true', help='Archive completed runs on thesis/ch3-code')
+    parser.add_argument('--publish', action='store_true', help='Archive completed runs on thesis/ch3')
     parser.add_argument('--skip-verify', action='store_true')
     parser.add_argument('--resume-incomplete', action='store_true', help='Resume existing unfinished runs from last.pt')
     parser.add_argument('--skip-dataset-verify', action='store_true')

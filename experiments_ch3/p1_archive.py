@@ -70,8 +70,8 @@ def archive(mode):
             path.write_text(body)
         return [idx,report,table,*[dest/src.name for src in sources]]
     publish_changes(ROOT,[REL/name],edit,f'Archive P1-{mode} loader diagnostic and matched first 20 epochs')
-    git(ROOT,'fetch','-q','thesis','ch3-code')
+    git(ROOT,'fetch','-q','thesis','ch3')
     for src in sources:
-        assert git(ROOT,'rev-parse',f'thesis/ch3-code:{REL}/{name}/{src.name}')==git(ROOT,'hash-object',src)
+        assert git(ROOT,'rev-parse',f'thesis/ch3:{REL}/{name}/{src.name}')==git(ROOT,'hash-object',src)
     print('Verified',name,line,flush=True)
 if __name__=='__main__':archive(sys.argv[1])
