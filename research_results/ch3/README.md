@@ -7,6 +7,7 @@
 | 检测器在统一后处理下表现如何 | [双口径复评与消融](双口径全量复评总表.md) | [JSON](双口径全量复评.json) |
 | 匹配果实的成熟度分类是否可靠 | [离线 COMS](离线COMS选择性采摘评估.md) | [JSON](离线COMS选择性采摘评估.json) |
 | 计入背景、重复和漏检后，采摘策略表现如何 | [全图 COMS-Risk](COMS-Risk.md) | [JSON](COMS-Risk.json) |
+| 同卡测速与等纯度召回表现如何 | [第三章补测](ch3_supplement_eval/ch3_supplement_report.md) | [图 3-9 数据](ch3_supplement_eval/fig3_9_purity_recall_curves.csv) |
 
 各项均使用 tomato_clean_v2 验证集。原始训练记录与统一复评分别保留，跨模型比较请使用相同评价口径。
 
