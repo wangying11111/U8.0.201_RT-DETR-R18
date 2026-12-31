@@ -85,7 +85,7 @@ def report(results, out):
         for k in results['R18']['conditional']:
             a=[results[l]['conditional'][k] for l in labels]
             md.append(row(g,k,*[fmt([x[f] for x in a],f=='accuracy') for f in ['accuracy','nll','brier','ece']]))
-    md+=['','## 冻结与导出核验','','各组模型评估前后状态哈希相同，并已验证钩子不改变验证集原始输出。ONNX 误差对应有序探针，完整策略尚未在工控机实测。见 [原始数据](COMS-Risk.json) 和 [技术说明](../../README_CH3_4070TI.md)。','']+table('检测器 权重SHA256 双温度 ONNX最大误差')
+    md+=['','## 冻结与导出核验','','各组模型评估前后状态哈希相同，并已验证钩子不改变验证集原始输出。ONNX 误差对应有序探针，完整策略尚未在工控机实测。见 [原始数据](COMS-Risk.json) 和 [技术说明](../../experiments_ch3/README.md)。','']+table('检测器 权重SHA256 双温度 ONNX最大误差')
     for label,r in results.items():
         md.append(row(label,r['detector_sha256'],','.join(f'{t:.4f}' for t in r['policy']['temps']['coms']),f"{r['deploy']['ort_max_abs']:.3g}"))
     dump(out/'COMS-Risk.json',dict(conclusion=verdict,detectors=results,groups=groups))
