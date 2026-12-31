@@ -84,8 +84,8 @@ def run(v,seed):
             return seed_edit(work,folder,seed)
         return deep(work,folder,v,edit(work,folder,v))
     publish_changes(ROOT,[TOPICS],documents,f'Add {name} to the unified comparison and review its validation results')
-    git(ROOT,'fetch','-q','thesis','ch3-code')
-    ref = 'thesis/ch3-code:research_results/ch3/'
+    git(ROOT,'fetch','-q','thesis','ch3')
+    ref = 'thesis/ch3:research_results/ch3/'
     for src in [best,result,folder/'summary.json']:
         if git(ROOT,'rev-parse',ref+name+'/'+src.name) != git(ROOT,'hash-object',src):
             raise ValueError('Remote file mismatch')

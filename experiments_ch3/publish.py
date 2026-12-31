@@ -35,10 +35,10 @@ def publish_changes(root, paths, edit, message):
     for delay in (0, 10, 30, 90):
         time.sleep(delay)
         try:
-            git(root, 'fetch', '-q', 'thesis', 'ch3-code')
+            git(root, 'fetch', '-q', 'thesis', 'ch3')
             with TemporaryDirectory(prefix='publish_ch3_') as temp:
                 work = Path(temp) / 'repo'
-                git(root, 'worktree', 'add', '-q', '--no-checkout', '--detach', work, 'thesis/ch3-code')
+                git(root, 'worktree', 'add', '-q', '--no-checkout', '--detach', work, 'thesis/ch3')
                 try:
                     git(work, 'sparse-checkout', 'set', '--cone', *paths)
                     git(work, 'checkout', '-q')
@@ -48,13 +48,13 @@ def publish_changes(root, paths, edit, message):
                         return
                     parent = git(work, 'rev-parse', 'HEAD')
                     git(work, 'commit', '-qm', message)
-                    git(work, 'pull', '--rebase', 'thesis', 'ch3-code')
+                    git(work, 'pull', '--rebase', 'thesis', 'ch3')
                     # A clean rebase can still change numbering or the table schema.
                     if parent != git(work, 'rev-parse', 'FETCH_HEAD'):
                         if delay == 90:
                             raise RuntimeError('Remote changed during publication')
                         continue
-                    git(work, '-c', 'http.postBuffer=134217728', 'push', 'thesis', 'HEAD:ch3-code')
+                    git(work, '-c', 'http.postBuffer=134217728', 'push', 'thesis', 'HEAD:ch3')
                     return
                 finally:
                     git(root, 'worktree', 'remove', '--force', work)

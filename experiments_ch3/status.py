@@ -61,7 +61,7 @@ def describe():
                 lines.append(f'\n最近完整记录为第 {int(rows[-1][0])} 轮。')
         lines += ['', f'逐轮记录 `{csv_file}`', '']
     lines += ['## 本轮五组 · 按运行顺序', '', '|实验|本机状态|验证 AP50–95|远端归档记录|', '|---|---|---:|---|']
-    files = subprocess.run(['git', 'ls-tree', '-r', '--name-only', 'thesis/ch3-code:research_results/ch3'],
+    files = subprocess.run(['git', 'ls-tree', '-r', '--name-only', 'thesis/ch3:research_results/ch3'],
                            cwd=ROOT, capture_output=True, text=True)
     archived = set(files.stdout.splitlines())
     for tag, key, label, *_ in PHASE:
@@ -77,7 +77,7 @@ def describe():
         if name + '/summary.json' in archived:
             published = '结果和权重' if name + '/best.pt' in archived else '已传结果，权重待传'
         lines.append(f'|{tag} {label}|{state}|{score}|{published}|')
-    lines += ['', '轮次为最佳轮 / 停止轮。归档状态使用本地最近同步的 thesis/ch3-code 记录。']
+    lines += ['', '轮次为最佳轮 / 停止轮。归档状态使用本地最近同步的 thesis/ch3 记录。']
     return '\n'.join(lines) + '\n'
 
 

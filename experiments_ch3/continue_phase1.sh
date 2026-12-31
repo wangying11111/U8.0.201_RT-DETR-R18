@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Run from the ch3-code worktree in the RTdetr environment, one training process on device 0.
+# Run from the ch3 worktree in the RTdetr environment, one training process on device 0.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-[[ "$(git branch --show-current)" == ch3-code ]]
+[[ "$(git branch --show-current)" == ch3 ]]
 mkdir -p runs_ch3
 exec 9>runs_ch3/.phase1.lock
 flock -n 9 || { echo "Another phase 1 queue already owns this worktree"; exit 1; }
@@ -13,7 +13,7 @@ data="$PWD/../dataset/tomato_clean_v2/tomato_clean_v2.yaml"
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" YOLO_AUTOINSTALL=false
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 GIT_TERMINAL_PROMPT=0
 variants=(iasffm_dysample iasffm_magnitude ordinal_batch ordinal_image iasffm_o2m_t)
-echo "[WAIT] $(date -Is) ch3_s31 -> ${variants[*]} | baseline seed=0 device=0 val only | publish thesis/ch3-code"
+echo "[WAIT] $(date -Is) ch3_s31 -> ${variants[*]} | baseline seed=0 device=0 val only | publish thesis/ch3"
 while tmux has-session -t ch3_s31 2>/dev/null; do sleep 20; done
 echo "[BEGIN] $(date -Is) switching to checked revision $revision"
 if ! git merge-base --is-ancestor "$revision" HEAD; then git merge --ff-only "$revision"; fi
@@ -26,8 +26,8 @@ for variant in mal_inner_mpdiou hilo_aifi "${variants[@]}"; do
     name=r18_${variant}_baseline_seed0
     exp=runs_ch3/$name
     archived=research_results/ch3/$name/summary.json
-    if [[ -f "$exp/summary.json" ]] && git cat-file -e "thesis/ch3-code:$archived" 2>/dev/null &&
-        git show "thesis/ch3-code:$archived" | cmp -s - "$exp/summary.json"; then
+    if [[ -f "$exp/summary.json" ]] && git cat-file -e "thesis/ch3:$archived" 2>/dev/null &&
+        git show "thesis/ch3:$archived" | cmp -s - "$exp/summary.json"; then
         echo "[ARCHIVED] $name"
         continue
     fi
@@ -37,8 +37,8 @@ for variant in mal_inner_mpdiou hilo_aifi "${variants[@]}"; do
     fi
     echo "[RUN] $(date -Is) $name"
     "${queue[@]}" --variants "$variant" "${extra[@]}"
-    git show "thesis/ch3-code:$archived" | cmp -s - "$exp/summary.json"
+    git show "thesis/ch3:$archived" | cmp -s - "$exp/summary.json"
     echo "[VERIFIED] $(date -Is) $name"
 done
 echo "[DONE] $(date -Is) archived all requested runs"
-git merge --ff-only thesis/ch3-code
+git merge --ff-only thesis/ch3

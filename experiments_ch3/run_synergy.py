@@ -57,8 +57,8 @@ def run(label):
     def documents(work):
         return edit(work,folder,label)
     publish_changes(ROOT,[TOPICS],documents,f'Add {name} to the unified comparison and review its validation results')
-    git(ROOT,'fetch','-q','thesis','ch3-code')
-    ref = 'thesis/ch3-code:research_results/ch3/'
+    git(ROOT,'fetch','-q','thesis','ch3')
+    ref = 'thesis/ch3:research_results/ch3/'
     for src in [best,result,folder/'summary.json']:
         if git(ROOT,'rev-parse',ref+name+'/'+src.name) != git(ROOT,'hash-object',src):
             raise ValueError('Remote file mismatch')
@@ -94,4 +94,4 @@ if __name__=='__main__':
             failed.append(label)
     if failed:
         raise RuntimeError(f'Check training or publication: {failed}')
-    print('Four results verified on ch3-code')
+    print('Four results verified on ch3')
