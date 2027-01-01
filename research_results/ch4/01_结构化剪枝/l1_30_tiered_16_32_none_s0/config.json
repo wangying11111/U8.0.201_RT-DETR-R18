@@ -1,0 +1,22 @@
+{
+  "distill_cfg": {
+    "mode": "none",
+    "feat_weight": 0.0,
+    "resp_weight": 0.0,
+    "topk_k": 100,
+    "min_teacher_iou": 0.3,
+    "min_teacher_conf": 0.1,
+    "temperature": 2.0,
+    "bg_weight": 0.05,
+    "rms_floor": 0.25,
+    "decay": "none",
+    "grad_probe_interval": 50
+  },
+  "grad_clip": 10.0,
+  "disable_student_coms": true,
+  "disable_student_o2m": true,
+  "save_period": -1,
+  "seed": 0,
+  "recipe": "configs/train-r18-v2-e150-p40.yaml",
+  "recipe_sha256": "350aef4d4b367fddd88dc28f6977aa6787127d9fabcb6c61dfdc300eda5ad992"
+}

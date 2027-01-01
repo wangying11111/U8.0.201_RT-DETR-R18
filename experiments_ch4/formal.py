@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from experiments_ch4.refresh_results import KD, PRUNE, refresh, update_stage
+
 ROOT = Path.cwd()
 H = Path(os.environ['H'])
 DATA = Path(os.environ['DATA4'])
@@ -22,8 +24,8 @@ GT = Path(os.environ['GT4'])
 T = H / 'teacher.pt'
 S = H / 'pruned_30_taylor_o2mv2.pt'
 OUT = ROOT / 'research_results/ch4'
-CAL = OUT / '00_shared/weight_calib_o2mv2'
-LOG = OUT / '00_shared/DECISION_LOG.md'
+CAL = OUT / KD / 'weight_calib_o2mv2'
+LOG = OUT / '数据分析.md'
 ALIGN = 'tiered_16_32'
 DEPLOY = ROOT / '工控机交付'
 
@@ -40,11 +42,6 @@ def save(path, value):
     tmp = path.with_suffix('.tmp')
     tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n')
     tmp.replace(path)
-
-
-def append(path, line):
-    with path.open('a') as f:
-        f.write(line.rstrip() + '\n')
 
 
 def run(tag, module, *args):
@@ -145,13 +142,10 @@ def probes(folder):
 
 
 def archive(stage, title, note, files):
-    if not LOG.exists():
-        LOG.write_text('# 第四章决策记录\n')
     if '## ' + stage + ' ' not in LOG.read_text():
-        append(LOG, f'\n## {stage} {title} · {datetime.now():%Y-%m-%d %H:%M}\n\n' +
+        update_stage(LOG, stage, f'## {stage} {title} · {datetime.now():%Y-%m-%d %H:%M}\n\n' +
                '\n'.join('- ' + item for item in note))
-        append(OUT / 'README.md', f'\n[{stage} {title}](00_shared/DECISION_LOG.md) · {note[-1]}')
-        append(OUT / '数据分析.md', f'\n## {stage} {title}\n\n' + '\n\n'.join(note))
+        refresh(OUT)
         subprocess.run(['git', 'add', '-f', '--', str(OUT), *map(str, files)], check=True)
         subprocess.run([str(H / 'commit'), stage, 'Archive Chapter 4 ' + stage + ' validation and selection'], check=True)
 
@@ -209,8 +203,6 @@ def calibrate():
             *[f"{m} 梯度比中位数为 {rows[n]['grad_ratio_feat']:.2%} / {rows[n]['grad_ratio_resp']:.2%}。" for m,n in chosen.items()],
             f'权重（特征、响应）{weights}。' + ('通过，进入 30% 对齐准则对照。' if ok else '未满足共同校准条件，停止正式训练。')]
     (CAL / 'calib_report.md').write_text('\n'.join(lines + ['', *note]) + '\n')
-    if not LOG.exists() or '## S1 ' not in LOG.read_text():
-        append(OUT / 'summary_table.md', '\n## 正式教师校准\n\n[梯度与双口径复评](00_shared/weight_calib_o2mv2/calib_report.md)')
     archive('S1','五轮校准',note,[])
     if not ok:
         raise RuntimeError('Calibration failed; no formal runs permitted')
@@ -220,7 +212,7 @@ def calibrate():
 def experiment(stage, student, mode, weights, seed=0):
     z = check_student(student)
     label = f"{z['criterion']}_{round(z['target_flops_drop']*100)}_{z['align_mode']}_{mode}_s{seed}"
-    group = dict(S2A='02_finetune', S2B='02_finetune', S2C='05_distillation', S3='06_replicates')[stage]
+    group = dict(S2A=PRUNE, S2B=PRUNE, S2C=KD, S3=KD + '/06_replicates')[stage]
     dest = OUT / group / label
     if (dest / 'summary.json').exists():
         prev = load(dest / 'summary.json')
@@ -274,15 +266,8 @@ def rank(row):
 def decision(stage, title, rows, selected, note, extra=()):
     if '## ' + stage + ' ' in LOG.read_text():
         return
-    lines = [f'## {stage} {title}', '',
-             '|实验|轮次|A AP|B AP|B 小|B 中|B 成熟|B 钠黄光|B F1|B FP85|参数 M|融合 GFLOPs|',
-             '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
-    for r in rows:
-        b = r['B']
-        lines.append(f"|[{r['run']}]({r['directory']}/summary.json)|{r['epochs']}|{r['A']['AP']:.2%}|"
-                     + '|'.join(f'{b[k]:.2%}' for k in ('AP','AP_S','AP_M','ripe','sodium','best_f1'))
-                     + f"|{b['FP_R85'] if b['FP_R85'] is not None else '不可达'}|{r['params']/1e6:.4f}|{r['gflops']:.4f}|")
-    append(OUT / 'summary_table.md', '\n' + '\n'.join(lines))
+    for row in rows:
+        assert load(OUT / row['directory'] / 'summary.json') == row
     summary = [f"选定 {selected['run']}，A/B AP 为 {selected['A']['AP']:.2%}/{selected['B']['AP']:.2%}。",
                f"实际参数减少 {selected['params_drop']:.2%}，融合计算量减少 {selected['flops_drop']:.2%}。",
                f"仅 val 选型，B 小目标 AP {selected['B']['AP_S']:.2%}，成熟 AP {selected['B']['ripe']:.2%}。"]
@@ -336,7 +321,7 @@ def plot(rows, student):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    dest = OUT / '06_replicates'
+    dest = OUT / KD / '06_replicates'
     groups = check_student(student)['groups']
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.bar([g['name'] for g in groups], [g['kept_ratio'] * 100 for g in groups])
@@ -408,7 +393,7 @@ def matrix(weights, teacher):
         for metric in ('AP','AP50','AP_S','AP_M','ripe','sodium','best_f1','FP_R85'):
             values = [r[k][metric] for r in rows]
             scores[k][metric] = [mean(values), stdev(values)] if None not in values else None
-    dest = OUT / '06_replicates'
+    dest = OUT / KD / '06_replicates'
     save(dest / 'mean_sd.json', scores)
     plot(rows,student)
     candidate = DEPLOY / 'ch5_final_candidate'

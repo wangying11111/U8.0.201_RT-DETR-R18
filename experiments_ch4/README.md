@@ -1,16 +1,16 @@
 # 第四章｜面向工控机的 RT-DETR-R18 结构化剪枝与协同蒸馏
 
-本章用 [IA-SFFM seed 0](../research_results/ch3/r18_iasffm_baseline_seed0/) 做代理模型。先用未微调骨架测试目标机速度，再用短程训练验证剪枝学生能否稳定学习。代理实验不决定最终架构或正式精度。训练只使用 train，开发评估只使用 val，test 封存。
+正式教师为 IA-SFFM + A-O2M。前期用 [IA-SFFM seed 0](../research_results/ch3/r18_iasffm_baseline_seed0/) 做代理模型。先用未微调骨架测试目标机速度，再用短程训练验证剪枝学生能否稳定学习。代理实验不决定最终架构或正式精度。训练只使用 train，开发评估只使用 val，test 封存。
 
 ## 按模块查看代码和结果
 
 | 模块 | 源码 | 对应记录 |
 |---|---|---|
-| 01 结构化剪枝 | [pruner.py](pruner.py) | [Taylor 通道清单](../research_results/ch4/01_pruning/) · [LAMP 对齐骨架](../工控机交付/ch4_align_probe/) |
-| 02 普通微调 | [train_ch4.py](train_ch4.py) | [无蒸馏对照](../research_results/ch4/02_finetune/) |
-| 03 特征蒸馏与 GT 匹配 | [distill.py](distill.py) | [D1](../research_results/ch4/03_distill_d1/) |
-| 04 特征蒸馏与教师查询注入 | [distill.py](distill.py) | [D2](../research_results/ch4/04_distill_d2/) |
-| 共用验证 | [verify_ch4.py](verify_ch4.py) | [配置与五轮核验](../research_results/ch4/00_shared/) |
+| 01 结构化剪枝 | [pruner.py](pruner.py) | [剪枝对比](../research_results/ch4/01_结构化剪枝/) · [LAMP 对齐骨架](../工控机交付/ch4_align_probe/) |
+| 02 普通微调 | [train_ch4.py](train_ch4.py) | [无蒸馏对照](../research_results/ch4/01_结构化剪枝/) |
+| 03 特征蒸馏与 GT 匹配 | [distill.py](distill.py) | [D1](../research_results/ch4/02_知识蒸馏/) |
+| 04 特征蒸馏与教师查询注入 | [distill.py](distill.py) | [D2](../research_results/ch4/02_知识蒸馏/) |
+| 共用验证 | [verify_ch4.py](verify_ch4.py) | [配置与五轮核验](../research_results/ch4/02_知识蒸馏/smoke_report.md) |
 
 D1、D2 共用特征监督和训练入口。运行命令见第 4 节。[返回第四章实验总表](../research_results/ch4/summary_table.md)
 
@@ -112,3 +112,7 @@ python -m experiments_ch4.evaluate --weights "$T" --data "$DATA" --gt "$GT" --ou
 [launch.sh](launch.sh) 需在 ch4 工作树根目录执行。外部运行目录 H 存放 teacher.pt、verify.log、pruned_30_taylor_o2mv2.pt、同名剪枝 JSON、feat_d1 和 feat_d2 运行目录与各自同名日志。两组都成功退出后由校准队列写入 calib.done。指定 GT4 为冻结 val_gt.json，DATA4 为只含训练和验证路径的 YAML。脚本通过 [gpu.sh](gpu.sh) 串行调用 GPU，独立检查计算进程和剩余显存。归档适配器 H/commit 接收阶段名、提交说明两项，在本地核验后提交暂存文件。远端网络重试由设备端独立管理，公开代码不携带凭据。
 
 完整训练使用锁定的 150 轮上限与 40 轮耐心。表 4-1 比较相同对齐下的三种准则。表 4-2 复用主档结果并补齐其他三档与无对齐组。表 4-3 固定同一学生做五种蒸馏，优先 B AP，再看 A AP、小目标、成熟果与误报。选出最佳蒸馏配置后仅更换训练种子，交付使用事先指定的 seed 0。工控机上的真实速度需另行测量。
+
+## 结果维护
+
+在仓库根目录运行 `python -m experiments_ch4.refresh_results`，从两专题的正式 summary.json 重算表格及当前结论。手写分析放在自动区域之外。普通微调按起始学生 SHA256 与种子关联，原始 CSV 只保存一份。
