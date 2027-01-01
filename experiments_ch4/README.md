@@ -104,3 +104,11 @@ CUDA_VISIBLE_DEVICES="" python -m experiments_ch4.verify_ch4 --weights "$T" --ch
 ```bash
 python -m experiments_ch4.evaluate --weights "$T" --data "$DATA" --gt "$GT" --out teacher_val.json
 ```
+
+### 阶段调度与止损
+
+[formal.py](formal.py) 读取已有校准记录，先检查五轮曲线、FP32 权重和实际抽样梯度，再分别回测锁定教师和各校准学生。以共享 Neck 的加权梯度相对检测梯度的中位数判断，特征目标 5%–12%，响应目标 7%–12%。最多对一个未达标的分支追加一次调整。若两分支无法共用同一特征权重或校准不通过，保存诊断并停止。五轮结果不用于决定 D1 或 D2 胜负。
+
+[launch.sh](launch.sh) 需在 ch4 工作树根目录执行。外部运行目录 H 存放 teacher.pt、verify.log、pruned_30_taylor_o2mv2.pt、同名剪枝 JSON、feat_d1 和 feat_d2 运行目录与各自同名日志。两组都成功退出后由校准队列写入 calib.done。指定 GT4 为冻结 val_gt.json，DATA4 为只含训练和验证路径的 YAML。脚本通过 [gpu.sh](gpu.sh) 串行调用 GPU，独立检查计算进程和剩余显存。归档适配器 H/commit 接收阶段名、提交说明两项，在本地核验后提交暂存文件。远端网络重试由设备端独立管理，公开代码不携带凭据。
+
+完整训练使用锁定的 150 轮上限与 40 轮耐心。表 4-1 比较相同对齐下的三种准则。表 4-2 复用主档结果并补齐其他三档与无对齐组。表 4-3 固定同一学生做五种蒸馏，优先 B AP，再看 A AP、小目标、成熟果与误报。选出最佳蒸馏配置后仅更换训练种子，交付使用事先指定的 seed 0。工控机上的真实速度需另行测量。
