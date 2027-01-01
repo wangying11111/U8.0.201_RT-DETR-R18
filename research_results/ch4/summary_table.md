@@ -25,3 +25,7 @@
 | [feat_d2](04_distill_d2/) | 6.013 | 5.50106 | 0.13028 | 1.13414 | 0.0161 | 0.0451 |
 
 [五轮校验记录](00_shared/smoke_report.md)。仅验证实现、数值与资源需求，不用于最终精度排名。
+
+## 正式教师校准
+
+[梯度与双口径复评](00_shared/weight_calib_o2mv2/calib_report.md)
