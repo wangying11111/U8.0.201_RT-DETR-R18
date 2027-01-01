@@ -84,3 +84,23 @@ for m in none feat_d1 feat_d2; do
   python -m experiments_ch4.train_ch4 --student "$S" --teacher "$T" --data "$D" --distill-mode "$m" --name "$m" --device 0 --batch 8 --seed 0 --epochs 5 --topk-k 100
 done
 ```
+
+## 正式实验与验证口径
+
+上面的五轮冒烟使用早期 IA-SFFM 代理。正式教师为第三章 `r18_iasffm_o2m_anneal_v2_baseline_seed0`。从历史提交只读提取，校验 SHA256 后保存在工作树外。
+
+```bash
+export NVIDIA_TF32_OVERRIDE=0
+T=../teacher.pt
+git show 4843ab9:research_results/ch3/r18_iasffm_o2m_anneal_v2_baseline_seed0/best.pt > "$T"
+echo "3304b368a0d58484c1de3e0d11c31fc2992212205749f11219549dfed3a0e9f1  $T" | sha256sum -c -
+CUDA_VISIBLE_DEVICES="" python -m experiments_ch4.verify_ch4 --weights "$T" --check-onnx
+```
+
+剪枝 CLI 默认启用 `--strip-train-aux`，在 Taylor 梯度采样前对独立学生副本移除 O2M、COMS 及缓存损失对象。COMS 用属性存在性判断，必须删除属性。O2M 同时关闭激活位、查询数与辅助损失，保留推理路径及 FR-CRR。直接调用底层剪枝函数时须先对私有副本调用 `strip_train_aux`。蒸馏训练默认关闭学生辅助头，教师仅提供冻结输出。
+
+[双口径验证](evaluate.py)固定读取 385 幅验证图，原始查询按全局类别排名取 300 项（A）或按框取最高类别再排序（B），分数下限 0.001。沿用第三章 COCO 评测与等召回误报实现。环境变量 DATA 指向冻结划分根目录，GT 指向原始验证标注 JSON。
+
+```bash
+python -m experiments_ch4.evaluate --weights "$T" --data "$DATA" --gt "$GT" --out teacher_val.json
+```

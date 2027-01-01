@@ -501,13 +501,26 @@ def gate_9_onnx_640_and_800(weights_pt: Path, tmp_dir: Path) -> None:
     print('\n[Gate 9] Static FP32 ONNX export & ORT parity check at BOTH 640 and 800 resolutions...')
     import onnx
     import onnxruntime as ort
-    from experiments_ch4.pruner import export_skeleton_onnx
+    from experiments_ch4.pruner import export_skeleton_onnx, strip_train_aux, strict_fp32
+    from copy import deepcopy
+    strict_fp32()
 
     model, ckpt = load_source_model_fp32(weights_pt)
+    source = model.eval()
+    model = deepcopy(source)
+    removed = strip_train_aux(model)
+    if hasattr(source.model[-1], 'o2m'):
+        assert removed == 265991 and sum(p.numel() for p in model.parameters()) == 20118916
+        with torch.no_grad():
+            x = torch.rand(1, 3, 640, 640)
+            assert torch.equal(source(x)[0], model(x)[0])
+        print(f'Locked teacher: removed={removed}, clean=20118916, output delta=0')
     for sz in (640, 800):
         pruned, rep = apply_structural_pruning(
             model, criterion='lamp', target_flops_drop=0.35, align_mode='tiered_16_32', imgsz=sz
         )
+        print('real', sz, rep['base_params'], rep['verification'])
+        assert not any('.o2m.' in k or '.coms.' in k for k in pruned.state_dict())
         assert abs(rep['actual_flops_drop'] - 0.35) <= 0.01, f'{sz}px drop outside 35%±1%'
         pruned_pt = tmp_dir / f'real_pruned_35_{sz}.pt'
         save_pruned_checkpoint_fp32(pruned, pruned_pt, rep, source_ckpt=ckpt)

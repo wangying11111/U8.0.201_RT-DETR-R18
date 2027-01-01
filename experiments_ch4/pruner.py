@@ -896,6 +896,29 @@ def _slice_conv_in(conv: nn.Conv2d, keep_in_idx: torch.Tensor) -> nn.Conv2d:
     return new_conv
 
 
+def strip_train_aux(student):
+    """Call only on a private copy, before Taylor gradients or parameter counting."""
+    head = student.model[-1]
+    count = sum(p.numel() for p in student.parameters())
+    for key in ('o2m', 'coms'):
+        if hasattr(head, key):
+            delattr(head, key)
+    head.o2m_num_queries = 0
+    head.o2m_active = head.coms_enabled = False
+    head._last_eval_coms_logits = None
+    student.ch3_o2m_weight = student.ch3_coms_weight = 0.0
+    if hasattr(student, 'criterion'):
+        del student.criterion
+    assert not any('.o2m.' in k or '.coms.' in k for k in student.state_dict())
+    return count - sum(p.numel() for p in student.parameters())
+
+
+def strict_fp32():
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    assert not torch.backends.cuda.matmul.allow_tf32 and not torch.backends.cudnn.allow_tf32
+
+
 def apply_structural_pruning(
     model: RTDETRDetectionModel,
     criterion: str = 'lamp',
@@ -906,6 +929,7 @@ def apply_structural_pruning(
     imgsz: int = 640,
 ) -> Tuple[RTDETRDetectionModel, dict]:
     """Return a newly pruned FP32 RTDETRDetectionModel copy and detailed pruning report."""
+    strict_fp32()
     # Compute scores on original model (so parameter ids match taylor_accum)
     orig_groups = discover_prunable_groups(model, include_neck_convs=include_neck_convs)
     base_layer_breakdown, prunable_flops_ratio = compute_layer_breakdown(model, orig_groups, imgsz=imgsz)
@@ -1139,12 +1163,16 @@ def main() -> None:
     parser.add_argument('--taylor-batches', type=int, default=64)
     parser.add_argument('--batch', type=int, default=8)
     parser.add_argument('--device', default='0' if torch.cuda.is_available() else 'cpu')
+    parser.add_argument('--strip-train-aux', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--export-skeleton-onnx', action='store_true', help='Also export static FP32 skeleton ONNX')
     parser.add_argument('--opset', type=int, default=16)
     parser.add_argument('--simplify', action='store_true')
     args = parser.parse_args()
 
+    strict_fp32()
     model, ckpt = load_source_model_fp32(Path(args.weights))
+    model = deepcopy(model).float()
+    removed = strip_train_aux(model) if args.strip_train_aux else 0
     dev = torch.device(f'cuda:{args.device}' if str(args.device).isdigit() and torch.cuda.is_available() else str(args.device))
     model.to(dev)
 
@@ -1191,6 +1219,8 @@ def main() -> None:
         taylor_accum=taylor_accum,
         imgsz=args.imgsz,
     )
+    report.update(stripped_aux_params=removed, strip_train_aux=args.strip_train_aux,
+                  taylor_batches=args.taylor_batches if args.criterion == 'taylor' else 0)
     out_pt = save_pruned_checkpoint_fp32(pruned, Path(args.output), report, source_ckpt=ckpt)
     print(json.dumps({
         'saved_pt': str(out_pt),

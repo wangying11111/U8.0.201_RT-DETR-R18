@@ -37,7 +37,7 @@ import torch
 import torch.nn as nn
 
 from experiments_ch4.distill import Ch4DistillEngine, DistillConfig
-from experiments_ch4.pruner import load_source_model_fp32
+from experiments_ch4.pruner import load_source_model_fp32, strip_train_aux, strict_fp32
 from ultralytics import __version__
 from ultralytics.models.rtdetr.train import RTDETRTrainer
 from ultralytics.nn.tasks import torch_safe_load
@@ -97,8 +97,8 @@ class Ch4PrunedRTDETRTrainer(RTDETRTrainer):
         teacher_pt: Optional[str] = None,
         distill_cfg: Optional[DistillConfig] = None,
         grad_clip: float = 10.0,
-        disable_student_coms: bool = False,
-        disable_student_o2m: bool = False,
+        disable_student_coms: bool = True,
+        disable_student_o2m: bool = True,
     ) -> None:
         self.student_pt = str(student_pt) if student_pt else None
         self.teacher_pt = str(teacher_pt) if teacher_pt else None
@@ -137,7 +137,10 @@ class Ch4PrunedRTDETRTrainer(RTDETRTrainer):
         """Return deepcopy of the variable-channel pruned model in FP32, preserving Ch3 attrs."""
         if not isinstance(weights, nn.Module):
             raise TypeError(f'Expected loaded pruned nn.Module in weights, got {type(weights)}')
+        strict_fp32()
         model = deepcopy(weights).float()
+        if self.disable_student_coms and self.disable_student_o2m:
+            strip_train_aux(model)
         if not hasattr(model, 'nc'):
             model.nc = int(model.model[-1].nc)
         if self.disable_student_coms:
@@ -341,8 +344,8 @@ def main() -> None:
     parser.add_argument('--kd-decay', choices=('none', 'cosine', 'linear'), default='none')
     parser.add_argument('--grad-probe-interval', type=int, default=50)
     parser.add_argument('--grad-clip', type=float, default=10.0)
-    parser.add_argument('--disable-student-coms', action='store_true')
-    parser.add_argument('--disable-student-o2m', action='store_true')
+    parser.add_argument('--disable-student-coms', action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument('--disable-student-o2m', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--device', default='0')
     for key in ('epochs', 'patience', 'batch', 'imgsz', 'workers', 'seed'):
         parser.add_argument('--' + key, type=int, default=None)
@@ -360,6 +363,7 @@ def main() -> None:
     overrides['mode'] = 'train'
     overrides['task'] = 'detect'
     overrides['resume'] = False
+    overrides['amp'] = False
     overrides['save_period'] = -1  # AGENTS.md: keep only best.pt & last.pt
 
     for key in ('epochs', 'patience', 'batch', 'imgsz', 'workers', 'seed'):
